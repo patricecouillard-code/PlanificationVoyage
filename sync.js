@@ -44,8 +44,9 @@ let D=vide();try{const d=JSON.parse(localStorage.getItem(CLE));if(valide(d))D=d}
 const ecrire=()=>{try{localStorage.setItem(CLE,txt(D));return true}catch{dire('Cet appareil n’a plus de place pour enregistrer.',1);return false}};
 let ici=D.courant?.[1]||null; // voyage ouvert sur cet appareil
 const la=k=>k&&D.voyages[k]&&Object.values(D.voyages[k]).some(c=>c.length>1);
-const lireDoc=p=>p=='plan/etat'?(la(ici)?regrouper(D.voyages[ici]):undefined):p.startsWith('voyages/')?(la(p.slice(8))?regrouper(D.voyages[p.slice(8)]):undefined):D.autres[p]?.[1];
+const lireDoc=p=>p=='plan/etat'?(la(ici)?regrouper(D.voyages[ici]):D.courant?.[1]===''?{...regrouper({}),file:'',titre:'',at:'',reg:D.autres['plan/dernier']?.[1]?.reg||{},dernier:D.autres['plan/dernier']?.[1]||null}:undefined):p.startsWith('voyages/')?(la(p.slice(8))?regrouper(D.voyages[p.slice(8)]):undefined):D.autres[p]?.[1];
 async function ecrireDoc(p,v){const t=Date.now();let n=0;
+  if(p=='plan/etat'&&!v.file&&v.dernier){if(D.courant?.[1]===''&&!ici)return;ici=null;D.courant=[t,''];D.autres['plan/dernier']=[t,cop(v.dernier)];n++}else
   if(p=='plan/etat'||p.startsWith('voyages/')){const k=p=='plan/etat'?cleV(v.file):p.slice(8);n=noter(D.voyages[k]??={},v,t);
     if(p=='plan/etat'&&ici!=k){ici=k;if(v.file)D.courant=[t,k];n++}}
   else if(txt(D.autres[p]?.[1])!==txt(v)){D.autres[p]=[t,cop(v)];n++}
@@ -67,8 +68,8 @@ async function lire(c){const r=await gh(c,'/contents/'+FICHIER);if(r.status==404
   let d;try{d=JSON.parse(de64(t||''))}catch{}if(!valide(d))throw Error('Le fichier de données sur GitHub est illisible. Je n’y touche pas, pour ne rien effacer.');return{sha:j.sha,d}}
 let cours=null,minut=null;
 const occupe=()=>document.activeElement?.matches?.('input,select,textarea')&&!document.activeElement.closest('#p-sync');
-function appliquer(R,ouverture){const av=ici&&txt(regrouper(D.voyages[ici]||{})),df=txt(D.autres['plan/defauts']),k0=ici;D=fusionner(D,R);if((ouverture||!la(ici))&&D.courant&&la(D.courant[1]))ici=D.courant[1];ecrire();
-  const e=la(ici)?regrouper(D.voyages[ici]):null,det={};if(e&&(ici!=k0||txt(e)!==av))det.etat=e;if(txt(D.autres['plan/defauts'])!==df)det.defauts=D.autres['plan/defauts'][1];
+function appliquer(R,ouverture){const av=ici&&txt(regrouper(D.voyages[ici]||{})),df=txt(D.autres['plan/defauts']),k0=ici;D=fusionner(D,R);if((ouverture||!la(ici))&&D.courant&&la(D.courant[1]))ici=D.courant[1];if(ouverture&&D.courant?.[1]==='')ici=null;ecrire();
+  const e=lireDoc('plan/etat')||null,det={};if(e&&(ici!=k0||ici&&txt(e)!==av))det.etat=e;if(txt(D.autres['plan/defauts'])!==df)det.defauts=D.autres['plan/defauts'][1];
   if(det.etat||det.defauts)g.dispatchEvent(new CustomEvent('voyage:donnees',{detail:det}));liste()}
 async function faire(ouverture,main){const c=cfg();if(!c.jeton||!c.depot){if(main)dire('Entre d’abord le dépôt et le jeton dans Réglages.',1);return}
   clearTimeout(minut);minut=null;$('syb').disabled=true;$('syb').textContent='Synchronisation…';
