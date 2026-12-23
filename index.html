@@ -68,12 +68,12 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
   <div class="band"><div class="in">
     <div class="barre">
       <p><b id="entete">Planification de Voyage</b><br><span id="fic">Chargement…</span></p>
-      <span class="barre"><label class="btn" for="xls" tabindex="0" id="xlsl">Sélectionner un voyage</label><input id="xls" type="file" accept=".xls,.xlsx" hidden><button type="button" id="nv">Créer un nouveau voyage</button></span>
+      <span class="barre"><button type="button" id="xlsl">Sélectionner un voyage</button><input id="xls" type="file" accept=".xls,.xlsx" aria-label="Fichier de voyage" hidden><input id="dos" type="file" webkitdirectory multiple aria-label="Dossier des voyages" hidden><button type="button" id="nv">Créer un nouveau voyage</button></span>
     </div>
     <p id="msg" role="status" class="sous"></p><button type="button" id="reprendre" hidden>Reprendre mes ajouts et ma progression</button>
     <div id="vide" class="vide" hidden>
       <h1>Aucune case cochée pour l'instant</h1>
-      <p>Coche tes arrêts dans « Arrets US-66 a cocher v5.xls », enregistre le fichier, puis clique sur « Sélectionner un voyage ». Tes journées se calculent aussitôt.</p>
+      <p>Coche tes arrêts dans le fichier .xls de ton voyage, enregistre-le, puis clique sur « Sélectionner un voyage ». Tes journées se calculent aussitôt.</p>
       <button type="button" data-sug>Suggérer un trajet</button>
     </div>
     <div id="jour" hidden>
@@ -288,6 +288,12 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 #nvd .vc{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}#nvd .vc>div:first-child{flex:1 1 260px;overflow-wrap:anywhere}#nvd .vc .bt{margin:0;align-items:center}
 #nvd .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#nvd ol{list-style:none;margin:14px 0 0;padding:0}#nvd ol li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}#nvd ol li span:last-child{color:var(--mut);text-align:right;font-size:15px}#nvd ul{margin:8px 0 0;padding-left:20px;font-size:15px}
 </style>
+<style>
+#svd{width:min(760px,100vw - 20px);max-width:none;max-height:min(900px,100dvh - 20px);border:0;border-radius:14px;padding:22px 24px;background:var(--bg);color:var(--ink);overflow:auto}#svd::backdrop{background:#06262ac0}@media(max-width:520px){#svd{padding:18px 16px}}
+#svd h3{font-size:18px;font-weight:800;margin:20px 0 4px}#svd p{font-size:15px;color:var(--mut)}#svd p.er{color:var(--red);font-weight:700}#svd .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#svd .vc{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:8px 16px;align-items:center;justify-content:space-between}#svd .vc>div{flex:1 1 auto;overflow-wrap:anywhere}#svd .vc button,#svd .vc>b{flex:none}
+</style>
+<dialog id="svd" aria-labelledby="svt"><h2 id="svt">Sélectionner un voyage</h2><div id="sv-c"></div></dialog>
 <dialog id="nvd" aria-labelledby="nvt"><h2 id="nvt">Créer un nouveau voyage</h2><div id="nv-c"></div></dialog>
 <dialog id="sug" aria-labelledby="sugt"><header><h2 id="sugt">Trajet suggéré</h2><button type="button" id="s-x">Fermer</button></header>
   <div class="corps"><div class="opts">
@@ -774,7 +780,38 @@ async function charger(f){
 }
 $('xls').onchange=e=>{charger(e.target.files[0]);e.target.value=''};
 $('reprendre').onclick=()=>{if(!ancien)return;const a=JSON.parse(JSON.stringify(ancien));for(const k of['gel','pleins','odo0','fait','ajouts','retires','perso','sleep','dur'])etat[k]=a[k];ancien=null;noter('voyage',`Ajouts et progression repris de « ${a.file} »`);$('reprendre').hidden=true;$('msg').textContent='Tes arrêts ajoutés et ta progression sont repris dans ce voyage.';garder();calc()};
-$('xlsl').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();$('xls').click()}};
+
+// ---- Sélectionner un voyage : liste des fichiers du dossier choisi ----
+{const dl=$('svd'),C=$('sv-c');let doss=null,nomD='',L=null,lu=0,cache=0,er='',tour=0;
+// Le navigateur ne permet de retenir un dossier que hors d'un cadre (appli installée ou page GitHub)
+const peut=()=>{try{return'showDirectoryPicker'in self&&self===self.top}catch{return false}};
+const idb=(m,v)=>new Promise((ok,ko)=>{const o=indexedDB.open('pv-dossier',1);o.onupgradeneeded=()=>o.result.createObjectStore('d');o.onerror=()=>ko(o.error);o.onsuccess=()=>{const t=o.result.transaction('d',m),q=v===undefined?t.objectStore('d').get('d'):t.objectStore('d').put(v,'d');t.oncomplete=()=>{o.result.close();ok(q.result)};t.onerror=()=>ko(t.error)}});
+const sauter=n=>n.startsWith('.')||/^(PlanificationVoyage(-Data)?|node_modules|source)$/i.test(n),bon=n=>/\.xlsx?$/i.test(n)&&!/^(~\$|\.)/.test(n);
+async function*marche(d,ch,p){for await(const[n,h]of d.entries()){if(h.kind=='file'){if(bon(n))yield{ch:ch+n,f:()=>h.getFile()}}else if(p<3&&!sauter(n))yield*marche(h,ch+n+'/',p+1)}}
+function info(b){const wb=XLSX.read(new Uint8Array(b),{type:'array'});let n=0,c=0;
+  for(const nm of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''}),t=a.findIndex(r=>String(r[0]).trim()=='Choix'&&String(r[1]).trim()=='Code');if(t<0)continue;for(const r of a.slice(t+1))if(/^(VG|VP|[HWTGCANER])\d+$/.test(String(r[1]).trim())){n++;if(coche(r[0]))c++}}
+  const w=wb.Sheets[wb.SheetNames[0]]?.A1;return n?{titre:String(w?.w??w?.v??'').trim(),n,c}:null}
+async function lire(src){const moi=++tour;L=null;lu=0;cache=0;er='';dessiner();const R=[];
+  try{await biblio();for await(const x of src){if(moi!=tour)return;if(R.length+cache>=80)break;try{const f=await x.f(),i=info(await f.arrayBuffer());if(i)R.push({...i,titre:i.titre||f.name.replace(/\.[^.]+$/,''),ch:x.ch,f:x.f,d:f.lastModified,nom:f.name});else cache++}catch{cache++}lu++;if(moi==tour&&!L)$('sv-m')&&($('sv-m').textContent=`Lecture des fichiers… ${lu}`)}}
+  catch(e){er=e?.name=='NotFoundError'?'Ce dossier n’existe plus à cet endroit. Choisis-le de nouveau.':e?.name=='NotAllowedError'?'Le navigateur n’a pas donné accès au dossier.':`Le dossier n’a pas pu être lu : ${e?.message||e}.`}
+  if(moi!=tour)return;L=R.sort((a,b)=>b.d-a.d);dessiner()}
+function dessiner(){const g=self.VOYAGES_GARDES?.()||[];
+  C.innerHTML=`${nomD?`<h3>Dossier « ${E(nomD)} »</h3>`:''}${er?`<p class="er" role="alert">${E(er)}</p>`:''}${!nomD?`<p style="margin-top:12px">Choisis le dossier où sont tes fichiers de voyage. La page lit aussi ses sous-dossiers et affiche la liste.${peut()?' Elle le retiendra pour les prochaines fois.':' Ici, le navigateur demande de le choisir à chaque visite.'}</p>`:!L?'<p id="sv-m" role="status">Lecture des fichiers…</p>':L.length?L.map((x,i)=>`<div class="vc"><div><b>${E(x.titre)}</b><p>${E(x.ch)}<br>Modifié le ${E(new Date(x.d).toLocaleString('fr-CA',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}))}. ${x.c} ${x.c>1?'cases cochées':'case cochée'} sur ${x.n} arrêts.</p></div><button type="button" data-s="f" data-i="${i}" aria-label="Ouvrir ${E(x.nom)}">Ouvrir</button></div>`).join(''):er?'':'<p>Aucun fichier de voyage dans ce dossier.</p>'}${nomD&&L&&cache?`<p style="margin-top:8px">${cache} ${cache>1?'autres fichiers .xls ne sont pas affichés : ils n’ont pas':'autre fichier .xls n’est pas affiché : il n’a pas'} de liste d’arrêts à cocher.</p>`:''}
+    ${g.length?`<h3>Voyages déjà dans l’appli</h3><p>Avec tes cases cochées et ta progression, même sans le fichier .xls.</p>${g.map(x=>`<div class="vc"><div><b>${E(x.titre)}</b><p>${E(x.file)}</p></div>${x.ici?'<b>Ouvert</b>':`<button type="button" data-s="g" data-i="${E(x.k)}" aria-label="Ouvrir ${E(x.titre)}">Ouvrir</button>`}</div>`).join('')}`:''}
+    <div class="bt"><button type="button" data-s="d">${nomD?'Changer de dossier':'Choisir le dossier'}</button><button type="button" data-s="x">Choisir un seul fichier</button><button type="button" data-s="z">Fermer</button></div>`}
+async function choisir(){if(peut()){let h;try{h=await self.showDirectoryPicker({id:'voyages',startIn:'documents'})}catch(e){if(e?.name=='AbortError')return;return $('dos').click()}
+    doss=h;nomD=h.name;idb('readwrite',h).catch(()=>{});return lire(marche(h,'',0))}$('dos').click()}
+$('dos').onchange=e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;nomD=F[0].webkitRelativePath.split('/')[0]||'Dossier';const G=F.map(f=>({f,p:f.webkitRelativePath.split('/').slice(1)})).filter(x=>bon(x.f.name)&&x.p.length<5&&!x.p.slice(0,-1).some(sauter)).map(x=>({ch:x.p.join('/'),f:async()=>x.f}));doss=null;lire((async function*(){yield*G})())};
+$('xlsl').onclick=async()=>{if(!dl.open)dl.showModal();er='';dessiner();
+  if(!doss&&peut())try{doss=await idb('readonly')||null}catch{}
+  if(!doss){return}
+  try{let p=await doss.queryPermission?.({mode:'read'})??'granted';if(p!='granted')p=await doss.requestPermission({mode:'read'});nomD=doss.name;if(p!='granted'){L=[];er='Le navigateur n’a pas donné accès au dossier. Rouvre cette fenêtre pour réessayer.';return dessiner()}lire(marche(doss,'',0))}catch{nomD='';doss=null;dessiner()}};
+C.onclick=async e=>{const b=e.target.closest('[data-s]'),a=b?.dataset.s;if(!a)return;
+  if(a=='z')dl.close();if(a=='d')choisir();if(a=='x')$('xls').click();
+  if(a=='g'){dl.close();self.OUVRIR_GARDE(b.dataset.i)}
+  if(a=='f'){const x=L[+b.dataset.i];b.disabled=true;try{const f=await x.f();dl.close();charger(f)}catch{er='Ce fichier a changé ou a été déplacé. Choisis le dossier de nouveau.';dessiner()}}};
+$('xls').addEventListener('change',()=>dl.close(),true)}
+
 addEventListener('dragover',e=>{e.preventDefault();$('haut').classList.add('depot')});addEventListener('dragleave',()=>$('haut').classList.remove('depot'));
 addEventListener('drop',e=>{e.preventDefault();$('haut').classList.remove('depot');charger(e.dataTransfer.files[0])});
 const aller=n=>{no=Math.max(0,Math.min(res.jours.length-1,n));choisi=true;dessiner()};

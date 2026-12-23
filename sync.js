@@ -53,6 +53,8 @@ async function ecrireDoc(p,v){const t=Date.now();let n=0;
 g.claude={use:async n=>n=='db'?{doc:p=>({get:async()=>{const v=cop(lireDoc(p));return{exists:v!==undefined,data:()=>v}},set:v=>ecrireDoc(p,v),delete:async()=>{if(D.autres[p]?.length>1){D.autres[p]=[Math.max(Date.now(),D.autres[p][0]+1)];if(!ecrire())throw Error('plein');attente(true);planifier(8000)}}}),
   collection:n=>({get:async()=>({docs:Object.keys(D.autres).filter(k=>k.startsWith(n+'/')&&D.autres[k].length>1).map(k=>({id:k.slice(n.length+1),data:()=>cop(D.autres[k][1])}))})})}:null};
 g.VOYAGE_APP=true;
+g.VOYAGES_GARDES=()=>Object.entries(D.voyages).filter(([,V])=>V.file?.[1]).map(([k,V])=>({k,titre:V.titre?.[1]||V.file[1],file:V.file[1],ici:k==ici}));
+g.OUVRIR_GARDE=k=>{if(!la(k))return;ici=k;D.courant=[Date.now(),k];ecrire();attente(true);planifier(8000);g.dispatchEvent(new CustomEvent('voyage:donnees',{detail:{etat:regrouper(D.voyages[k])}}));liste();scrollTo({top:0})};
 
 // ---- GitHub ----
 const cfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem(CFG))||{}}catch{}return{depot:g.VOYAGE_DEPOT||'',jeton:'',...c}};
@@ -102,7 +104,7 @@ g.addEventListener('DOMContentLoaded',()=>{
   $('sy-o').onclick=()=>{try{localStorage.removeItem(CFG)}catch{}$('sy-j').value='';etatS();dire('Le jeton est effacé de cet appareil. Tes données restent ici.')};
   $('sy-v').onclick=e=>{const x=e.target.closest('[data-x]'),o=e.target.closest('[data-o]')?.dataset.o;if(x){eff=x.dataset.x||null;liste();return}
     if(o&&o!=ici){eff=null;effacer(D.voyages[o],Date.now());ecrire();attente(true);planifier(8000);liste();return}
-    const k=e.target.closest('[data-v]')?.dataset.v;if(!k)return;ici=k;D.courant=[Date.now(),k];ecrire();attente(true);planifier(8000);g.dispatchEvent(new CustomEvent('voyage:donnees',{detail:{etat:regrouper(D.voyages[k])}}));liste();scrollTo({top:0})}});
+    const k=e.target.closest('[data-v]')?.dataset.v;if(!k)return;g.OUVRIR_GARDE(k)}});
 g.addEventListener('load',()=>{const d=D.autres['plan/defauts'];if(d)g.dispatchEvent(new CustomEvent('voyage:donnees',{detail:{defauts:d[1]}}));setTimeout(()=>synchroniser(true),300)});
 g.addEventListener('online',()=>synchroniser());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(minut){clearTimeout(minut);minut=null;synchroniser()}}else synchroniser()});
