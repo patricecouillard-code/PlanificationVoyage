@@ -48,7 +48,28 @@ const codesDe=j=>[...j.lignes.filter(l=>l.c).map(l=>l.c),...(j.nuit?[j.nuit.c]:[
 const bref=x=>x&&{c:x.c,nom:x.nom,ville:x.ville,cat:x.cat,km:x.km,min:x.min,h:x.h,abs:x.abs,cle:x.cle,fixe:x.fixe,meme:x.meme,route:x.route||'',cout:x.cout||''};
 const geler=(j,reel)=>JSON.parse(JSON.stringify({gele:1,reel:reel||null,no:j.no,date:[j.date.getFullYear(),j.date.getMonth(),j.date.getDate()],depart:{nom:j.depart.nom,ville:j.depart.ville},kmDebut:j.kmDebut,kmFin:j.kmFin,lignes:j.lignes.map(l=>l.t=='route'?l:{t:'arret',...bref(l)}),route:j.route,arrets:j.arrets,km:j.km,total:j.total,cats:j.cats,arrivee:j.arrivee,absFin:j.absFin,fuseau:j.fuseau,libre:j.libre,pres:j.pres,vid:j.vid,vidFaite:!!j.vidFaite,fini:!!j.fini,dep:j.dep,nuit:bref(j.nuit)||null,apres:j.apres}));
 const degeler=(g,par)=>{const p=x=>x&&{det:'',...(par[x.c]||{}),...x};return{...g,date:new Date(...g.date),lignes:g.lignes.map(l=>l.t=='route'?l:p(l)),nuit:g.nuit?{...p(g.nuit),planB:[]}:null,alertes:[]}};
+// Journées verrouillées : seulement celles vraiment cochées. Une journée « ouverte », placée avant une journée cochée,
+// se recalcule, mais elle doit finir là où la journée cochée suivante commence. Trois essais : (A) calcul normal,
+// (B) calcul arrêté à cette nuitée, (C) jour par jour, avec les mêmes endroits de départ et d'arrivée qu'avant.
 function calculer(rows,ticks,o){
+  const G=o.gel||[];if(!G.some(g=>g.ouvert))return calculer1(rows,ticks,o);
+  const P=[],vif=new Map(),fermes=G.filter(g=>!g.ouvert),tk=[...ticks];let i=0;
+  while(i<G.length){
+    if(!G[i].ouvert){P.push(G[i++]);continue}
+    let k=i;while(k<G.length&&G[k].ouvert)k++;
+    if(k>=G.length)break; // rien de coché plus loin : la suite normale
+    const g=G[k],D=k-i,dates={},prec=fermes.filter(f=>f.no<g.no),apres=new Set(fermes.filter(f=>f.no>=g.no).flatMap(codesDe));
+    for(let q=i;q<k;q++)dates[q+1]=new Date(...G[q].date);
+    const oo={...o,gel:P,auj:0,dates},bon=J=>{const L=J.slice(i,i+D);return L.length==D&&Math.abs(L[D-1].kmFin-g.kmDebut)<=1&&!L.some(j=>j.fini||j.lignes.some(l=>l.c&&l.c!='DOUANE'&&apres.has(l.c)))?L:null};
+    let L=bon(calculer1(rows,tk,oo).jours);
+    if(!L){const n=G[k-1].nuit?.c,km=Object.fromEntries(rows.map(x=>[x[0],+x[5]]));if(n&&tk.includes(n))L=bon(calculer1(rows,tk.filter(c=>c==n||!apres.has(c)&&km[c]<=g.kmDebut),{...oo,sleep:{...o.sleep,[n]:true}}).jours)}
+    if(!L){L=[];const P2=[...P];for(let q=i;q<k;q++){const j=calculer1(rows,tk,{...oo,gel:P2,borne:G[q],hors:apres}).jours[q];L.push(j);P2.push(geler(j,null))}}
+    L.forEach((j,q)=>{vif.set(i+q,j);P.push(geler(j,null))});i=k}
+  const R=calculer1(rows,tk,{...o,gel:P});
+  if(!R.jours.length)return R;
+  R.jours=R.jours.map((j,q)=>vif.get(q)||j);return R}
+function calculer1(rows,ticks,o){
+  const B=o.borne||null;
   const reg={max:10,dep:510,debut:new Date().toLocaleDateString('en-CA'),vit:88,lente:60,...o.reg},sleep=o.sleep||{},T=new Set(ticks),notes=[];
   const tous=rows.map(r=>lire(r,o.dur)),par={};tous.forEach(x=>par[x.c]=x);
   const dbl=[];for(const a in DOUBLE)if(T.has(a)&&T.has(DOUBLE[a])){T.delete(a);dbl.push(`${a} = ${DOUBLE[a]}`)}
@@ -70,11 +91,14 @@ function calculer(rows,ticks,o){
     const s=[...cand].sort((a,b)=>note(a)-note(b)||a.km-b.km);
     nuits.push({...s[0],cat:'nuit',min:0,planB:s.slice(1)});
   }
-  const suite=[...choix.filter(x=>x.cat!='nuit'&&(!dg||!vus.has(x.c)&&x.km>=k0-30)),...nuits];
-  const fin=Math.max(0,...suite.map(x=>x.km));
+  let suite=[...choix.filter(x=>x.cat!='nuit'&&(!dg||!vus.has(x.c)&&x.km>=k0-30)),...nuits];
+  if(B){const pn=nu.filter(x=>sleep[x.c]===true&&x.c!=B.nuit?.c&&Math.abs(x.km-B.kmFin)<=25)[0],n=pn||(B.nuit&&ticks.includes(B.nuit.c)?{...(par[B.nuit.c]||{}),...B.nuit}:null),ns=new Set(nuits.map(x=>x.c));
+    suite=choix.filter(x=>x.cat!='nuit'&&!(x.cat=='epicerie'&&ns.has(x.c)&&sleep[x.c]===true)&&x.c!=n?.c&&!vus.has(x.c)&&!o.hors?.has(x.c)&&x.km>=k0-30&&x.km<=B.kmFin);
+    if(n)suite.push({...n,cat:'nuit',min:0,km:B.kmFin,planB:[]})}
+  const fin=B?B.kmFin:Math.max(0,...suite.map(x=>x.km));
   if(!AUTRE&&fin>810&&k0<808)suite.push({c:'DOUANE',nom:'Douane américaine, pont Blue Water',ville:'Sarnia, ON à Port Huron, MI',km:808,cat:'passage',min:45,base:45,det:'Pont à péage. Formulaire CDC de chaque chien en main.',cout:'',route:'402 / I-94'});
   suite.sort((a,b)=>a.km-b.km||RANG[a.cat]-RANG[b.cat]);
-  const max=(reg.max-(reg.voulu||0))*60,tol=max<600?30:0,libre=(reg.libre??2)*60;
+  const max=B?1e9:(reg.max-(reg.voulu||0))*60,tol=max<600?30:0,libre=(reg.libre??2)*60;
   // Une nuitée cochée trop tôt est sautée si une autre nuitée choisie, plus loin, tient dans la journée.
   const plusLoin=(i,x,u)=>{let k=x.km,t=u;for(let q=i+1;q<suite.length;q++){const n=suite[q],d=n.dkm||DET[n.c]||0;const leg=(n.km==k&&!d)?0:Math.max(d?0:5,minKm(k,n.km))+d*.8;t+=leg+Math.floor(leg/120)*15+(n.seul?30:0)+n.min;if(t>max+(n.cat=='nuit'?tol:0))return false;if(n.cat=='nuit')return true;k=n.km}return false};
   const D0=reg.debut.split('-').map(Number),jours=[];
@@ -83,8 +107,8 @@ function calculer(rows,ticks,o){
     // Date de la suite : le lendemain de l'arrivée réelle, ou aujourd'hui si on est resté sur place
     const J1=864e5,pr=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+1);let d=pr(dg.date);const reel=dg.reel?new Date(dg.reel):null;if(reel&&reel>=dg.date){const q=pr(reel);if(q>d)d=q;if(o.auj){const t=new Date(o.auj);t.setHours(0,0,0,0);if(t>d&&t-d<60*J1&&!(o.fait||{})['dep-'+d.toDateString()])d=t}}
     repos=Math.round((d-new Date(D0[0],D0[1]-1,D0[2]+dg.no))/J1)}
-  while(i<suite.length&&jourNo<400){
-    jourNo++;const date=new Date(D0[0],D0[1]-1,D0[2]+jourNo-1+repos);
+  while((i<suite.length||B&&jourNo<B.no)&&jourNo<400){
+    jourNo++;const date=o.dates?.[jourNo]||new Date(D0[0],D0[1]-1,D0[2]+jourNo-1+repos);
     const j={no:jourNo,date,depart:lieu,kmDebut:km,lignes:[],route:0,arrets:0,km:0,alertes:[],nuit:null,cats:{tour:0,essence:0,epicerie:0,vidange:0,passage:0,prep:0}};
     let abs=0,used=0,vide=false;essAl=false;const f0=fuseau(km,date).dec,hor=k=>reg.dep+abs+fuseau(k,date).dec-f0;
     const rouler=(vers,det,min)=>{const p=Math.floor(min/120)*15,d=Math.abs(vers-km)+det;j.lignes.push({t:'route',km:d,min:min+p,pause:p,det,lent:lents.some(([a,b])=>km<b&&vers>a)});
@@ -119,9 +143,10 @@ function calculer(rows,ticks,o){
       if(x.cat=='vidange')vide=true;
       alerter(x,j,h);i++;
     }
+    if(B&&km<B.kmFin)rouler(B.kmFin,0,minKm(km,B.kmFin));
     j.total=used;j.absFin=abs;j.arrivee=hor(km);j.fuseau=fuseau(km,date).nom;j.kmFin=km;
     if(!j.nuit){
-      if(i>=suite.length&&clos==false)j.fini=true;
+      if(i>=suite.length&&clos==false&&!B)j.fini=true;
       if(prevNuit&&Math.abs(prevNuit.km-km)<=40&&!j.fini)j.nuit={...prevNuit,h:j.arrivee,meme:true,planB:[]};
       else{j.choisir=tous.filter(x=>(x.cat=='nuit'||x.cat=='epicerie')&&!T.has(x.c)&&x.km>=km-130&&x.km<=km+30&&x.km>j.kmDebut-1).sort((a,b)=>Math.abs(a.km-km)-Math.abs(b.km-km)).slice(0,6);
         const p=tous.filter(x=>!/ à |Près|\//.test(x.ville)).reduce((a,b)=>Math.abs(b.km-km)<Math.abs(a.km-km)?b:a);j.pres=km==0?lieu.ville:p.ville}
@@ -132,7 +157,7 @@ function calculer(rows,ticks,o){
     if(used>600)j.alertes.unshift({n:'mal',x:'Journée de plus de 10 h. Raccourcir un arrêt ou cocher une nuitée plus tôt.'});
     else if(used>reg.max*60+10)j.alertes.unshift({n:'att',x:`Journée un peu plus longue que ta limite de ${reg.max} h.`});
     j.libre=Math.max(0,reg.max*60-used);
-    if(max-used>libre&&!j.fini&&j.nuit&&!j.nuit.meme)j.alertes.push({n:'att',x:`Il reste ${Math.floor(j.libre/60)} h ${String(Math.round(j.libre%60)).padStart(2,'0')} de temps libre, plus que voulu : aucune nuitée choisie plus loin ne tient dans la journée.`});
+    if(!B&&max-used>libre&&!j.fini&&j.nuit&&!j.nuit.meme)j.alertes.push({n:'att',x:`Il reste ${Math.floor(j.libre/60)} h ${String(Math.round(j.libre%60)).padStart(2,'0')} de temps libre, plus que voulu : aucune nuitée choisie plus loin ne tient dans la journée.`});
     prevNuit=j.nuit;lieu=j.nuit||{nom:`Nuitée à choisir, près de ${j.pres}`,ville:j.pres};
     j.dep=reg.dep;j.apres={km,vidJour,essKm,seulKm:seulKm<0?null:seulKm,oat,amb};
     jours.push(j);
