@@ -20,8 +20,9 @@ function regrouper(V){const e={ticks:[],ajouts:[],retires:[],dur:{},sleep:{},fai
     if(i<0)e[k]=v;else if(ENS.includes(k))e[k].push(n);else if(MAP.includes(k)||k=='reg')e[k][n]=v;else e[k].push(v)}
   e.hist.sort((a,b)=>a.t-b.t);e.hist=e.hist.slice(-300);e.pleins.sort((a,b)=>a.km-b.km);return e}
 // Note les changements entre l'état gardé et le nouvel état
-function noter(V,e,t){const o=aplatir(e);let n=0;
-  for(const k in o)if(!V[k]||V[k].length<2||txt(V[k][1])!==txt(o[k])){V[k]=[Math.max(t,(V[k]?.[0]||0)+1),cop(o[k])];n++}
+function noter(V,e,t){const o=aplatir(e),neuf=!Object.keys(V).length;let n=0;
+  // Voyage tout neuf sur cet appareil : ses réglages de départ ne doivent jamais l'emporter sur ceux déjà gardés sur GitHub.
+  for(const k in o)if(!V[k]||V[k].length<2||txt(V[k][1])!==txt(o[k])){V[k]=[neuf&&(k.startsWith('reg|')||k=='gel'||k=='odo0')?1:Math.max(t,(V[k]?.[0]||0)+1),cop(o[k])];n++}
   for(const k in V)if(V[k].length>1&&!(k in o)&&!k.startsWith('hist|')){V[k]=[Math.max(t,V[k][0]+1)];n++}
   const H=Object.keys(V).filter(k=>k.startsWith('hist|'));if(H.length>300)H.sort((a,b)=>V[a][1].t-V[b][1].t).slice(0,H.length-300).forEach(k=>delete V[k]);
   return n}
