@@ -153,12 +153,17 @@ function alerter(x,j,h){const d=j.date.getDay(),a=(n,t)=>j.alertes.push({n,x:t})
   if(x.c=='N8')a('info','Grand Canyon : 235 $ US à deux, ou laissez-passer annuel à 250 $ US qui couvre aussi les autres parcs.');
   if(x.cat=='epicerie'){if(ETAT0.includes(x.etat))a('bon',`Épicerie à ${x.ville} : 0 % de taxe de l’État, bon endroit pour les grosses provisions.`);else if(ETATX.includes(x.etat))a('info',`Épicerie à ${x.ville} : État qui taxe la nourriture, acheter le minimum.`)}
 }
+// Prix au litre en $ CA. Autre voyage : le prix noté dans la colonne Coût (ex. « 1,55 $/L », « 3,10 $ US/gal »), sinon la moyenne connue.
+function prixDe(x,prix){
+  const m=AUTRE&&String(x.cout||'').match(/(\d+(?:[.,]\d+)?)\s*(\$|¢)\s*(CA|US)?\s*(?:\/|par |le )\s*(L\b|litre|gal)/i);
+  if(m){let v=+m[1].replace(',','.');if(m[2]=='¢')v/=100;if(/us/i.test(m[3]||''))v*=prix.taux;if(/gal/i.test(m[4]))v/=3.78541;if(v>.4&&v<6)return v}
+  return(AUTRE?null:prix.station[x.c])??prix.ca[x.etat]??(prix.us[x.etat]?prix.us[x.etat]*prix.taux/3.78541:null)}
 // Essence : quantité à prendre à chaque poste pour payer le moins possible jusqu'à Santa Monica.
 function essence(tous,choix,prix,o){
   const cap=Math.round(o.tank),conso=o.conso/100,res=Math.round(cap*.2),mini=Math.round(cap*.08),FIN=AUTRE?Math.max(1,...choix.map(x=>x.km)):5234;
   const det=choix.filter(x=>x.dkm||DET[x.c]).map(x=>({km:x.km,l:(x.dkm||DET[x.c])*conso*(x.seul?.57:1)}));
   const cum=k=>Math.round(k*conso+det.reduce((a,d)=>a+(d.km<k?d.l:0),0));
-  const p=x=>(AUTRE?null:prix.station[x.c])??prix.ca[x.etat]??(prix.us[x.etat]?prix.us[x.etat]*prix.taux/3.78541:null);
+  const p=x=>prixDe(x,prix);
   const L=tous.filter(x=>x.cat=='essence'&&!tropLoin(x,o.detour)&&p(x)!=null&&x.km<FIN).sort((a,b)=>a.km-b.km).map(x=>({x,prix:p(x),c:cum(x.km)}));
   const malus=(f)=>f<mini?1e6*(mini-f+1):f<res?(res-f)*.6:0; // sous la réserve de 20 % : permis au besoin, mais évité
   let V=new Map([[cap,0]]),av=0;const T=[];
@@ -226,6 +231,6 @@ function proposer(rows,ticks,o,cfg,prix){
     if(cfg.portee=='jour')break;
   }
   r=sim();return{aj:[...aj].map(([c,k])=>({c,k,x:P[c]})),r,sleep}}
-return{sortie,tropLoin,geler,codesDe,proposer,essence,calculer,lire,cat,uni,generique,get DOUBLE(){return DOUBLE},get SITE(){return SITE},get DET(){return DET}};
+return{prixDe,sortie,tropLoin,geler,codesDe,proposer,essence,calculer,lire,cat,uni,generique,get DOUBLE(){return DOUBLE},get SITE(){return SITE},get DET(){return DET}};
 })();
 if(typeof module!='undefined')module.exports=PLAN;
