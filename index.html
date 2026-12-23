@@ -348,7 +348,7 @@ const cleDep=j=>'dep-'+j.date.toDateString(),cleFin=j=>'fin-'+j.date.toDateStrin
 function kmFaits(j){ // km du jour jusqu'à la dernière étape cochée, et arrêts du jour
   const f=F();let k=0,km=0,etapes=f[cleDep(j)]?1:0;const pts=[];
   for(const l of j.lignes){if(l.t=='route'){k+=l.km;continue}const ok=!!f[l.cle];if(ok){km=k;etapes++}if(l.cat!='prep')pts.push({km:k,ok,nom:l.nom})}
-  if(f[cleFin(j)]||j.gele){km=j.km;etapes++}
+  if(f[cleFin(j)]){km=j.km;etapes++}
   return{km,etapes,pts,faits:pts.filter(p=>p.ok).length,total:pts.length}}
 function suivre(j){
   const f=F(),S=[{cle:cleDep(j),abs:0,h:depDe(j),min:0},...j.lignes.filter(l=>l.t=='arret'),{cle:cleFin(j),abs:j.absFin,h:j.arrivee,min:0}];
@@ -382,17 +382,17 @@ function calc(){
 function dessiner(){
   const J=res.jours,ok=J.length>0;
   
-  const rien=!etat.file&&!ok;{const q=ok&&tousFaits();$('fin').hidden=!q;if(q)$('fin-t').textContent=auBout()?'Toutes les journées de ce voyage sont terminées.':`Toutes les journées prévues sont terminées, mais ton trajet s’arrête près de ${J.at(-1).pres||'la dernière étape'}, avant la destination. Ajoute des arrêts pour continuer, ou termine le voyage ici.`}$('entete').textContent=titreDe(etat);$('entete').classList.toggle('rien',rien);$('v-coche').hidden=rien;$('v-fini').hidden=!(rien&&etat.dernier);$('v-nom').textContent=etat.dernier?`« ${etat.dernier.titre} » est terminé.`:'';
+  const rien=!etat.file&&!ok;{const q=ok&&aLaFin(),o=q?oublis():[];$('fin').hidden=!q;if(q)$('fin-t').textContent=o.length?`La dernière journée est cochée, mais « Arrivé » n’est pas coché pour ${o.length>1?`${o.length} journées (jours ${o.slice(0,12).join(', ')}${o.length>12?'…':''})`:`le jour ${o[0]}`}. Coche ${o.length>1?'celles que tu as faites':'cette journée si tu l’as faite'}, ou termine le voyage quand même.`:auBout()?'Toutes les journées de ce voyage sont terminées.':`Toutes les journées prévues sont terminées, mais ton trajet s’arrête près de ${J.at(-1).pres||'la dernière étape'}, avant la destination. Ajoute des arrêts pour continuer, ou termine le voyage ici.`}$('entete').textContent=titreDe(etat);$('entete').classList.toggle('rien',rien);$('v-coche').hidden=rien;$('v-fini').hidden=!(rien&&etat.dernier);$('v-nom').textContent=etat.dernier?`« ${etat.dernier.titre} » est terminé.`:'';
   $('fic').textContent=etat.file?`${etat.file} : ${etat.ticks.length} ${etat.ticks.length>1?'cases cochées':'case cochée'}, lu le ${etat.at}`:'Aucun voyage ouvert';
   $('vide').hidden=ok;$('jour').hidden=$('onglets').hidden=!ok;
-  $('r-debut').disabled=!!etat.gel.length;$('lock').textContent=etat.gel.length?`${etat.gel.length>1?`Les ${etat.gel.length} premières journées sont terminées et gelées`:'La première journée est terminée et gelée'} : les réglages changent seulement la suite. La date de départ est verrouillée.`:'';
+  $('r-debut').disabled=!!etat.gel.length;$('lock').textContent=etat.gel.length?`${etat.gel.length>1?`Les ${etat.gel.length} premières journées sont verrouillées`:'La première journée est verrouillée'} : les réglages changent seulement la suite. La date de départ est verrouillée.`:'';
   for(const k of ['debut','max','voulu','vit','lente','tank','conso','detour'])if(document.activeElement!=$('r-'+k))$('r-'+k).value=etat.reg[k];
   libelle(etat.reg.voulu);$('rgd').disabled=Object.keys(REG).every(k=>etat.reg[k]===REG[k]||k=='debut'&&etat.gel.length);
   $('r-dep').value=`${String(Math.floor(etat.reg.dep/60)).padStart(2,'0')}:${String(etat.reg.dep%60).padStart(2,'0')}`;
   if(!ok){montrer();return}
   const j=J[no],vers=j.nuit?j.nuit.ville:j.pres;
   const auj0=new Date().toDateString();
-  $('bande').innerHTML=J.map((x,i)=>{const fi=F()[cleFin(x)]||x.gele,au=x.date.toDateString()==auj0,pb=!fi&&x.alertes.some(a=>a.n=='mal');return`<li><button type="button" data-j="${i}" class="${fi?'fini':au?'auj':''}${pb?' pb':''}"${pb?' aria-describedby="bulle"':''} aria-current="${i==no}" aria-label="Jour ${x.no}, ${E(jolie(x.date,{day:'numeric',month:'long'}))}, ${E(x.nuit?x.nuit.ville:x.pres)}, ${D(x.total)}${fi?', terminé':''}${au?', aujourd’hui':''}${pb?', point à corriger':''}">${fi?'✓ ':''}${x.no}<small>${E(jolie(x.date,{day:'numeric',month:'short'}))}</small></button></li>`}).join('');
+  $('bande').innerHTML=J.map((x,i)=>{const fi=!!F()[cleFin(x)],au=x.date.toDateString()==auj0,pb=!fi&&x.alertes.some(a=>a.n=='mal');return`<li><button type="button" data-j="${i}" class="${fi?'fini':au?'auj':''}${pb?' pb':''}"${pb?' aria-describedby="bulle"':''} aria-current="${i==no}" aria-label="Jour ${x.no}, ${E(jolie(x.date,{day:'numeric',month:'long'}))}, ${E(x.nuit?x.nuit.ville:x.pres)}, ${D(x.total)}${fi?', terminé':''}${au?', aujourd’hui':''}${pb?', point à corriger':''}">${fi?'✓ ':''}${x.no}<small>${E(jolie(x.date,{day:'numeric',month:'short'}))}</small></button></li>`}).join('');
   {const b=$('bande'),c=b.querySelector('[aria-current=true]');if(c)b.scrollLeft=c.offsetLeft-b.offsetLeft-(b.clientWidth-c.offsetWidth)/2}
   $('prec').disabled=no==0;$('suiv').disabled=no==J.length-1;
   const v=suivre(j),f=F();
@@ -406,7 +406,7 @@ function dessiner(){
   // Progression : km parcourus jusqu'à la dernière étape cochée
   const av=J.map(kmFaits),kv=av.reduce((a,x)=>a+x.km,0),kt=J.reduce((a,x)=>a+x.km,0),a0=av[no];
   const pc=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0,rail=(p,x,l)=>`<div class="rail" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i>${x}<em style="left:clamp(13px,${p}%,100% - 13px)"></em></div>`;
-  let cu=0;const p1=pc(a0.km,j.km),p2=pc(kv,kt),jf=J.filter(x=>F()[cleFin(x)]||x.gele).length,fini1=!!F()[cleFin(j)]||!!j.gele;
+  let cu=0;const p1=pc(a0.km,j.km),p2=pc(kv,kt),jf=J.filter(x=>F()[cleFin(x)]).length,fini1=!!F()[cleFin(j)];
   $('prog').innerHTML=`<div><p><b>Jour ${j.no} : ${fini1?'terminé':Math.round(p1)+' %'}</b><span>${KM(a0.km)} sur ${KM(j.km)}${a0.total?`, ${a0.faits} ${a0.faits>1?'arrêts faits':'arrêt fait'} sur ${a0.total}`:''}</span></p>${rail(p1,a0.pts.map(q=>`<u class="${q.ok?'ok':''}" style="left:${pc(q.km,j.km)}%" title="${E(q.nom)}"></u>`).join(''),'Progression du jour')}</div>
     <div><p><b>Voyage complet : ${Math.round(p2)} %</b><span>${KM(kv)} sur ${KM(kt)}, ${jf} ${jf>1?'journées terminées':'journée terminée'} sur ${J.length}</span></p>${rail(p2,J.slice(0,-1).map(x=>`<s style="left:${pc(cu+=x.km,kt)}%"></s>`).join(''),'Progression du voyage')}</div>`;
   $('chif').innerHTML=[[D(j.total),'total de la journée'],[D(j.route),'sur la route'],[D(j.arrets),`en arrêts (${nb})`],[KM(j.km),'à parcourir']].map(([a,b])=>`<div><strong>${a}</strong>${b}</div>`).join('');
@@ -429,7 +429,7 @@ function dessiner(){
   $('fil').innerHTML=h;
   // Nuitée
   const n=j.nuit;$('ajn').textContent=j.no;
-  if(j.gele)$('nuit').innerHTML=(n?`<p><b>${E(n.nom)}</b> (${E(n.c)})<br>${E(n.ville)}. ${E(n.cout)}</p>${liens(n)}`:`<p>Nuitée non notée, près de ${E(j.pres)}.</p>`)+'<p style="margin-top:12px"><b>Journée terminée et gelée.</b> Les réglages et les suggestions ne la changent plus. Pour la rouvrir, décoche « Arrivé ».</p>';else
+  if(j.gele)$('nuit').innerHTML=(n?`<p><b>${E(n.nom)}</b> (${E(n.c)})<br>${E(n.ville)}. ${E(n.cout)}</p>${liens(n)}`:`<p>Nuitée non notée, près de ${E(j.pres)}.</p>`)+`<p style="margin-top:12px">${F()[cleFin(j)]?'<b>Journée terminée et verrouillée.</b> Les réglages et les suggestions ne la changent plus. Pour la rouvrir, décoche « Arrivé » ici et dans les journées suivantes.':'<b>« Arrivé » n’est pas coché.</b> Une journée plus loin est cochée, alors celle-ci est verrouillée et ne se recalcule plus.'}</p>`;else
   $('nuit').innerHTML=n?`<p><b>${E(n.nom)}</b> (${E(n.c)})<br>${E(n.ville)}. ${E(n.cout)}${n.meme?'<br>Même endroit que la veille.':''}</p><p>${E(n.det)}</p>${liens(n)}${n.planB.length?`<p style="margin-top:12px"><b>Plans B cochés tout près</b></p>${n.planB.map(b=>`<button type="button" data-dormir="${E(b.c)}" data-pas="${E(n.c)}">Dormir plutôt à ${E(b.nom)}</button>`).join('')}`:''}${(j.sautes||[]).length?`<p style="margin-top:12px"><b>Nuitée cochée, mais sautée</b></p>${j.sautes.map(b=>`<p>${E(b.nom)} (${E(b.c)}) : t’y arrêter laisserait trop de temps libre.</p><button type="button" data-nuit="${E(b.c)}">Y dormir quand même</button>`).join('')}`:''}<p style="margin-top:12px">Pourquoi ici : arrivée vers ${H(j.arrivee)}, ${D(j.libre)} de temps libre${n.gratuit?', gratuit':''}.</p><button type="button" data-autre="1">Changer de nuitée</button>`
    :`<p>${j.fini?'Fin des arrêts cochés. ':''}Aucune nuitée cochée ne convient ici.</p>${(j.choisir||[]).length?`<p style="margin-top:8px"><b>Dans ton fichier, à proximité</b></p><ul class="sug">${j.choisir.map(b=>`<li>${E(b.c)}, ${E(b.nom)}, ${E(b.ville)} : ${E(b.cout.toLowerCase())}<br><button type="button" data-nuit="${E(b.c)}">Finir la journée ici</button></li>`).join('')}</ul>`:'<p>Le fichier ne contient aucune nuitée à proximité.</p>'}`;
   const al=[...j.alertes];if(j.vidFaite&&j.vid<=3)al.push({n:'bon',x:`Vidange possible aujourd'hui (jour ${j.vid} du cycle).`});
@@ -488,7 +488,7 @@ $('chgf').onclick=()=>{$('chg').hidden=true;avant=null};
 $('fil').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if(b)retirer(b.dataset.ret)});
 const sansAcc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function candidats(){
-  $('ajd').hidden=!!res.jours[no].gele;$('ajt').disabled=$('ajq').disabled=!!res.jours[no].gele;if(res.jours[no].gele){$('ret').innerHTML='';$('cand').innerHTML='<li><p>Cette journée est terminée et gelée. Choisis une journée à venir pour ajouter un arrêt.</p></li>';return}
+  $('ajd').hidden=!!res.jours[no].gele;$('ajt').disabled=$('ajq').disabled=!!res.jours[no].gele;if(res.jours[no].gele){$('ret').innerHTML='';$('cand').innerHTML='<li><p>Cette journée est verrouillée. Choisis une journée à venir pour ajouter un arrêt.</p></li>';return}
   const j=res.jours[no],k=$('ajt').value,q=sansAcc($('ajq').value.trim()),pris=new Set(res.choix.map(x=>x.c)),dbl=new Set([...pris].flatMap(c=>[PLAN.DOUBLE[c],inv[c]]));
   const nx=res.jours[no+1],haut=q?1/0:j.kmFin+(k=='nuit'?90:25);
   let L=res.tous.filter(x=>x.c!='R210'&&!(k=='essence'&&PLAN.tropLoin(x,etat.reg.detour))&&!dbl.has(x.c)&&(x.cat==k||k=='nuit'&&x.cat=='epicerie')&&(!pris.has(x.c)||k=='nuit'&&x.cat=='epicerie'&&j.nuit?.c!=x.c)&&(q?x.km>=(etat.gel.at(-1)?.apres.km??-1)&&sansAcc([x.c,x.nom,x.ville].join(' ')).includes(q):(no?x.km>j.kmDebut:1)&&x.km<=haut));
@@ -748,7 +748,8 @@ const titreDe=e=>e.titre||(e.file=='Arrets US-66 a cocher v5.xls'?'Voyage US-66 
 let dbh=null,ancien=null;const cleV=n=>'v-'+(sansAcc(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'voyage');
 async function archiver(e){if(!e.file)return false;let ok=false;const c=cleV(e.file),d=JSON.parse(JSON.stringify(e));try{localStorage.setItem('r66-'+c,JSON.stringify(d));ok=true}catch{}if(dbh)try{await dbh.doc('voyages/'+c).set(d);ok=true}catch{ok=false}return ok}
 // Terminé = toutes les journées du voyage sont faites ET la dernière arrive à destination.
-const tousFaits=()=>!!etat.file&&!ex&&res.jours.length>0&&etat.gel.length>=res.jours.length;
+const oublis=()=>res.jours.filter(j=>!etat.fait[cleFin(j)]).map(j=>j.no);
+const aLaFin=()=>!!etat.file&&!ex&&res.jours.length>0&&etat.gel.length>=res.jours.length,tousFaits=()=>aLaFin()&&!oublis().length;
 const auBout=()=>res.jours.at(-1).kmFin>=Math.max(...toutes(M()).map(x=>+x[5]||0))-60;
 // Voyage terminé : on le garde à part, puis la page se vide jusqu'au prochain choix.
 async function finir(){const v=JSON.parse(JSON.stringify(etat)),titre=titreDe(v);if(!v.file)return;await file;if(!await archiver(v)){$('msg').textContent='Voyage terminé, mais il n’a pas pu être gardé à part. Il reste donc affiché.';return}if(etat.file!=v.file||etat.gel.length!=v.gel.length)return;
@@ -756,7 +757,9 @@ async function finir(){const v=JSON.parse(JSON.stringify(etat)),titre=titreDe(v)
 async function archive(n){const c=cleV(n);if(dbh)try{const s=await Promise.race([dbh.doc('voyages/'+c).get(),new Promise((_,x)=>setTimeout(x,6000))]);if(s.exists)return JSON.parse(JSON.stringify(s.data()))}catch{}try{return JSON.parse(localStorage.getItem('r66-'+c))}catch{return null}}
 function garder(){if(ex)return;const s=JSON.parse(JSON.stringify(etat));try{localStorage.setItem('r66',JSON.stringify(s))}catch{}
   if(dbdoc)file=file.then(()=>dbdoc.set(s)).catch(()=>{$('msg').textContent="Enregistré sur cet appareil seulement : la sauvegarde partagée n'a pas répondu."})}
-const appliquer=s=>{etat={...etat,...s,reg:{...REG,...s.reg,libre:2,voulu:Math.min(5,+(s.reg?.voulu??REG.voulu)||0)},dur:{...s.dur},sleep:{...s.sleep},fait:{...s.fait},ajouts:[...(s.ajouts||[])],retires:[...(s.retires||[])],pleins:[...(s.pleins||[])],odo0:s.odo0??null,gel:[...(s.gel||[])],hist:[...(s.hist||[])],autre:s.autre||null,dernier:s.dernier||null,perso:[...(s.perso||[])],ticks:[...(s.ticks||[])],extra:[...(s.extra||[])]}};
+// Le verrou s'arrête à la dernière journée dont « Arrivé » est vraiment coché.
+const degel=(g,f)=>{let n=g.length;while(n&&!f['fin-'+new Date(...g[n-1].date).toDateString()])n--;return g.slice(0,n)};
+const appliquer=s=>{etat={...etat,...s,reg:{...REG,...s.reg,libre:2,voulu:Math.min(5,+(s.reg?.voulu??REG.voulu)||0)},dur:{...s.dur},sleep:{...s.sleep},fait:{...s.fait},ajouts:[...(s.ajouts||[])],retires:[...(s.retires||[])],pleins:[...(s.pleins||[])],odo0:s.odo0??null,gel:[...(s.gel||[])],hist:[...(s.hist||[])],autre:s.autre||null,dernier:s.dernier||null,perso:[...(s.perso||[])],ticks:[...(s.ticks||[])],extra:[...(s.extra||[])]};etat.gel=degel(etat.gel,etat.fait)};
 
 function biblio(){return self.XLSX?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src='xlsx.full.min.js';s.onload=r;s.onerror=()=>x(Error('lecteur .xls non chargé, vérifier la connexion'));document.head.append(s)})}
 const coche=v=>/[☑✓✔✅☒]/.test(v)||/^(x|oui|1|vrai|true)$/i.test(String(v).trim());
@@ -859,10 +862,9 @@ function bulle(b){const j=b&&res.jours[+b.dataset.j],B=$('bulle');if(!j||!b.clas
   document.addEventListener('pointerdown',e=>{if(!S.contains(e.target))cacher()});addEventListener('keydown',e=>{if(e.key=='Escape')cacher()})}
 $('bande').onclick=e=>{const b=e.target.closest('[data-j]');if(b){aller(+b.dataset.j);$('bande').querySelector('[aria-current=true]')?.focus({preventScroll:true})}};
 $('fil').onchange=e=>{const q=e.target.dataset.f;if(q){const f=F();maint=Date.now();const id=e.target.id,J=res.jours,jx=J[no],fin=q==cleFin(jx);
-  if(fin&&!e.target.checked&&J[no+1]?.gele){e.target.checked=true;$('etat').textContent='Décoche d’abord « Arrivé » des journées suivantes : elles sont gelées à partir de celle-ci.';return}
   if(e.target.checked)f[q]=maint;else delete f[q];
   {const l=jx.lignes.find(l=>l.cle==q),w=fin?`Arrivé : ${jx.nuit?.nom||jx.pres}`:q==cleDep(jx)?`Parti : ${jx.depart.nom}`:`Fait : ${l?.nom||q}`;noter('suivi',e.target.checked?w:w.replace(' : ',' décoché : '),`Jour ${jx.no}.`)}
-  if(fin){avant=null;$('chg').hidden=true;etat.gel=e.target.checked?[...etat.gel,...J.slice(etat.gel.length,no+1).map(x=>PLAN.geler(x,x==jx?maint:null))]:etat.gel.slice(0,no);choisi=true;garder();calc();if(e.target.checked&&tousFaits()&&auBout())finir();else $(id)?.focus({preventScroll:true});return}
+  if(fin){avant=null;$('chg').hidden=true;etat.gel=e.target.checked?[...etat.gel,...J.slice(etat.gel.length,no+1).map(x=>PLAN.geler(x,x==jx?maint:null))]:degel(etat.gel,f);choisi=true;garder();calc();if(e.target.checked&&tousFaits()&&auBout())finir();else $(id)?.focus({preventScroll:true});return}
   garder();dessiner();$(id)?.focus({preventScroll:true});return}const c=e.target.dataset.c;if(!c)return;const v=Math.max(0,Math.min(720,Math.round(+e.target.value||0)));const av=res.jours[no].no;{const l=res.tous.find(x=>x.c==c)||res.jours[no].lignes.find(x=>x.cle==c),a=l?.min;if(a!==v)noter('duree',`${l?.nom||c} : ${a!=null?D(a)+' → ':''}${D(v)}`)}M().dur[c]=v;choisi=true;garder();calc();
   const k=res.jours.findIndex(j=>j.lignes.some(l=>l.c==c));if(k>=0&&k!=no){no=k;dessiner()}if(res.jours[no].no!=av)$('msg').textContent=`Cet arrêt passe au jour ${res.jours[no].no}.`};
 $('nuit').onclick=e=>{const n1=e.target.closest('[data-nuit]');if(n1)return ajouter(n1.dataset.nuit,'nuit');if(e.target.closest('[data-autre]')){$('ajt').value='nuit';$('ajq').value='';candidats();ouvrir('ajouter',1);return}const b=e.target.closest('[data-dormir]');if(!b)return;{const q=c=>res.tous.find(x=>x.c==c)?.nom||c;noter('nuit',`Nuitée choisie : ${q(b.dataset.dormir)}`,`Au lieu de ${q(b.dataset.pas)}.`)}delete M().sleep[b.dataset.pas];M().sleep[b.dataset.dormir]=true;choisi=true;garder();calc()};
