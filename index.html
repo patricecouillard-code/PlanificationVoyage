@@ -296,6 +296,11 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 #svd h3{font-size:18px;font-weight:800;margin:20px 0 4px}#svd p{font-size:15px;color:var(--mut)}#svd p.er{color:var(--red);font-weight:700}#svd .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 #svd .vc{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:8px 16px;align-items:center;justify-content:space-between}#svd .vc>div{flex:1 1 auto;overflow-wrap:anywhere}#svd .vc{flex-wrap:wrap}#svd .vc>div{flex:1 1 260px}#svd .vc button,#svd .vc>b{flex:none}#svd .vb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#svd .op{display:grid;grid-template-columns:250px 1fr;gap:12px 18px;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}#svd .op p{color:var(--ink)}@media(max-width:600px){#svd .op{grid-template-columns:1fr;gap:6px}#svd .op p{margin-bottom:12px}}
 </style>
+<style>
+#tourne{position:fixed;inset:0;z-index:50;background:#0b6e74;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:28px}#tourne[hidden]{display:none}#tourne h2{color:#fff;font-size:26px}#tourne p{color:#fff;max-width:32ch}
+@media(orientation:landscape) and (max-width:940px){.onglets{padding:0 12px}.onglets button{white-space:nowrap;font-size:15px;padding-left:10px;padding-right:10px}}
+</style>
+<div id="tourne" role="dialog" aria-modal="true" aria-labelledby="tou-t" hidden><svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="44" width="72" height="42" rx="7"/><path d="M40 12a34 34 0 0 1 36 20M78 18l-2 15-14-4" stroke="#ffc933"/></svg><h2 id="tou-t">Tourne ton appareil à l’horizontale</h2><p>Si l’écran ne tourne pas, active la rotation automatique de ton téléphone ou de ta tablette.</p><button type="button" id="tou-b">Continuer à la verticale</button></div>
 <dialog id="svd" aria-labelledby="svt"><h2 id="svt">Sélectionner un voyage</h2><div id="sv-c"></div></dialog>
 <dialog id="nvd" aria-labelledby="nvt"><h2 id="nvt">Créer un nouveau voyage</h2><div id="nv-c"></div></dialog>
 <dialog id="sug" aria-labelledby="sugt"><header><h2 id="sugt">Trajet suggéré</h2><button type="button" id="s-x">Fermer</button></header>
@@ -794,6 +799,11 @@ $('fin-b').onclick=()=>finir();
 $('v-ret').onclick=async()=>{const d=etat.dernier;if(!d)return;const a=await archive(d.file);if(!a){$('msg').textContent='Ce voyage n’a pas pu être rouvert. Vérifie ta connexion Internet, puis réessaie.';return}appliquer(a);choisi=false;no=0;garder();calc()};
 $('reprendre').onclick=()=>{if(!ancien)return;const a=JSON.parse(JSON.stringify(ancien));for(const k of['gel','pleins','odo0','fait','ajouts','retires','perso','sleep','dur'])etat[k]=a[k];ancien=null;noter('voyage',`Ajouts et progression repris de « ${a.file} »`);$('reprendre').hidden=true;$('msg').textContent='Tes arrêts ajoutés et ta progression sont repris dans ce voyage.';garder();calc()};
 
+// ---- Téléphones et tablettes : à l'horizontale ----
+{let passe=false;const o=self.screen?.orientation,tact=matchMedia('(hover:none) and (pointer:coarse)'),mq=matchMedia('(orientation:portrait)');
+const voir=()=>{const p=o?.type?o.type.startsWith('portrait'):mq.matches;if(!p)passe=false;$('tourne').hidden=!(tact.matches&&p&&!passe)};
+$('tou-b').onclick=()=>{passe=true;voir()};o?.addEventListener?.('change',voir);mq.addEventListener('change',voir);tact.addEventListener('change',voir);voir();
+if(self.VOYAGE_APP&&tact.matches)try{o?.lock?.('landscape')?.catch?.(()=>{})}catch{}}
 // ---- Sélectionner un voyage : liste des fichiers du dossier choisi ----
 {const dl=$('svd'),C=$('sv-c');let doss=null,nomD='',L=null,lu=0,cache=0,er='',tour=0,aEff=null,ok_='',masq=[];
 const lireM=async()=>{if(dbh)try{const s=await dbh.doc('plan/masques').get();masq=s.exists?s.data().l||[]:[]}catch{}},ecrireM=async l=>{if(!dbh)throw Error('la sauvegarde ne répond pas');await dbh.doc('plan/masques').set({l});masq=l};
