@@ -66,6 +66,41 @@ async function gh(c,u,o={}){let r;try{r=await fetch('https://api.github.com/repo
 async function lire(c){const r=await gh(c,'/contents/'+FICHIER);if(r.status==404)return null;if(!r.ok)throw Error('GitHub a répondu '+r.status+'. Réessaie plus tard.');
   const j=await r.json();let t=j.content;if(!t&&j.size){const q=await gh(c,'/git/blobs/'+j.sha);if(!q.ok)throw Error('Le fichier de données n’a pas pu être lu.');t=(await q.json()).content}
   let d;try{d=JSON.parse(de64(t||''))}catch{}if(!valide(d))throw Error('Le fichier de données sur GitHub est illisible. Je n’y touche pas, pour ne rien effacer.');return{sha:j.sha,d}}
+
+// ---- Fichiers .xls : le dossier voyages/ du dépôt est la référence. Une copie reste dans l'appli (IndexedDB), pour choisir un voyage sans Internet. ----
+const RAC='voyages/',XLS=/\.xlsx?$/i;
+const base=(nom,mag,m,f)=>new Promise((ok,ko)=>{const o=indexedDB.open(nom,1);o.onupgradeneeded=()=>{for(const x of nom=='pv-dossier'?['d']:['f','m'])o.result.createObjectStore(x)};o.onerror=()=>ko(o.error);o.onsuccess=()=>{const t=o.result.transaction(mag,m),q=f(t.objectStore(mag));t.oncomplete=()=>{o.result.close();ok(q?.result)};t.onerror=t.onabort=()=>{o.result.close();ko(t.error)}}});
+const copies=()=>base('pv-fichiers','f','readonly',s=>s.getAll()),garderF=x=>base('pv-fichiers','f','readwrite',s=>s.put(x,x.p)),oterF=p=>base('pv-fichiers','f','readwrite',s=>s.delete(p));
+const vusF=async()=>await base('pv-fichiers','m','readonly',s=>s.get('vus'))||{},garderV=v=>base('pv-fichiers','m','readwrite',s=>s.put(v,'vus'));
+const shaGit=async b=>{const e=new TextEncoder().encode('blob '+b.byteLength+'\0'),u=new Uint8Array(e.length+b.byteLength);u.set(e);u.set(new Uint8Array(b),e.length);return[...new Uint8Array(await crypto.subtle.digest('SHA-1',u))].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const oct64=b=>{const u=new Uint8Array(b);let o='';for(let i=0;i<u.length;i+=0x8000)o+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(o)},url=p=>'/contents/'+p.split('/').map(encodeURIComponent).join('/');
+const dateF=async(c,p)=>{try{const r=await gh(c,'/commits?per_page=1&path='+encodeURIComponent(p));return Date.parse((await r.json())[0].commit.committer.date)||Date.now()}catch{return Date.now()}};
+async function envoyerF(c,p,b,sha,t){const r=await gh(c,url(p),{method:'PUT',body:txt({message:'Voyage : '+p.slice(RAC.length),content:oct64(b),...(sha?{sha}:{})})});if(!r.ok)throw Error('Un fichier de voyage n’a pas pu être envoyé : GitHub a répondu '+r.status+'.');const n=(await r.json()).content.sha;await garderF({p,sha:n,t,b});return n}
+// Dossier de l'ordinateur relié par « Relier un dossier » : seulement <dossier>/<voyage>/<fichier>.xls
+const permis=async h=>{try{return h&&(await h.queryPermission({mode:'readwrite'}))=='granted'}catch{return false}};
+async function locaux(h){const L=new Map();for await(const[n,d]of h.entries()){if(d.kind!='directory'||n.startsWith('.')||/^(PlanificationVoyage(-Data)?|node_modules|source)$/i.test(n))continue;for await(const[m,f]of d.entries())if(f.kind=='file'&&XLS.test(m)&&!/^(~\$|\.)/.test(m)){try{const x=await f.getFile(),b=await x.arrayBuffer();L.set(RAC+n+'/'+m,{b,t:x.lastModified,sha:await shaGit(b)})}catch{}}}return L}
+async function ecrireL(h,p,b){const[,v,...n]=p.split('/');if(!v||n.length!=1)return false;const d=await h.getDirectoryHandle(v,{create:true}),w=await(await d.getFileHandle(n[0],{create:true})).createWritable();await w.write(b);await w.close();return true}
+async function fichiers(c){
+  const r=await gh(c,'/git/trees/HEAD?recursive=1');if(r.status==404||r.status==409)return;if(!r.ok)throw Error('La liste des voyages n’a pas pu être lue. GitHub a répondu '+r.status+'.');
+  const R=new Map((await r.json()).tree.filter(x=>x.type=='blob'&&x.path.startsWith(RAC)&&XLS.test(x.path)).map(x=>[x.path,x.sha])),K=new Map((await copies()).map(x=>[x.p,x])),change=[];
+  let h=null,L=null,V=null;try{h=await base('pv-dossier','d','readonly',s=>s.get('d'))}catch{}
+  if(await permis(h)){V=await vusF();L=await locaux(h);
+    for(const[p,x]of L){const q=R.get(p);if(x.sha==q){V[p]=q;continue}
+      if(!q&&V[p]==x.sha)continue; // effacé du dépôt : ne pas le ramener
+      if(q&&V[p]==x.sha)continue; // changé dans le dépôt : recopié plus bas
+      if(q&&V[p]!=q&&x.t<=await dateF(c,p))continue; // différent, mais plus vieux que celui du dépôt
+      const n=await envoyerF(c,p,x.b,q,x.t);if(K.has(p))change.push(p);R.set(p,n);V[p]=n;K.set(p,{p,sha:n,t:x.t,b:x.b});x.sha=n}
+    await garderV(V)}
+  for(const[p,sha]of R){if(K.get(p)?.sha==sha)continue;const q=await gh(c,'/git/blobs/'+sha);if(!q.ok)throw Error('Un fichier de voyage n’a pas pu être téléchargé.');
+    const b=Uint8Array.from(atob((await q.json()).content.replace(/\s/g,'')),x=>x.charCodeAt(0)).buffer,x={p,sha,t:await dateF(c,p),b};await garderF(x);if(K.has(p))change.push(p);K.set(p,x)}
+  for(const p of K.keys())if(!R.has(p)){await oterF(p);K.delete(p)}
+  if(L){for(const[p,sha]of R){const l=L.get(p);if(l?l.sha!=sha&&V[p]==l.sha:!V[p])try{if(await ecrireL(h,p,K.get(p).b))V[p]=sha}catch{}}await garderV(V)}
+  // Le voyage ouvert a de nouvelles cases : on le relit, sans toucher à la progression
+  for(const p of change)g.RECHARGER?.(enFichier(K.get(p)))}
+const enFichier=x=>new File([x.b],x.p.split('/').at(-1),{lastModified:x.t});
+g.VOYAGES_DEPOT=async()=>{try{return(await copies()).map(x=>({ch:x.p.slice(RAC.length),f:async()=>enFichier(x)}))}catch{return[]}};
+g.EFFACER_DEPOT=async ch=>{const c=cfg(),p=RAC+ch,r=await gh(c,url(p));if(r.status!=404){if(!r.ok)throw Error('GitHub a répondu '+r.status);const d=await gh(c,url(p),{method:'DELETE',body:txt({message:'Voyage effacé : '+ch,sha:(await r.json()).sha})});if(!d.ok)throw Error('GitHub a répondu '+d.status)}await oterF(p)};
+g.SYNCHRONISER=()=>synchroniser(false,true);
 let cours=null,minut=null;
 const occupe=()=>document.activeElement?.matches?.('input,select,textarea')&&!document.activeElement.closest('#p-sync');
 function appliquer(R,ouverture){const av=ici&&txt(regrouper(D.voyages[ici]||{})),df=txt(D.autres['plan/defauts']),k0=ici;D=fusionner(D,R);if((ouverture||!la(ici))&&D.courant&&la(D.courant[1]))ici=D.courant[1];if(ouverture&&D.courant?.[1]==='')ici=null;ecrire();
@@ -80,6 +115,7 @@ async function faire(ouverture,main){const c=cfg();if(!c.jeton||!c.depot){if(mai
       if(r.ok){if(txt(D)!==v)planifier(8000);break}
       if((r.status==409||r.status==422)&&i<3)continue;
       throw Error(r.status==404?'Dépôt introuvable. Vérifie son nom et les droits du jeton.':'GitHub a répondu '+r.status+'. Réessaie plus tard.')}
+    await fichiers(c);
     try{localStorage.setItem(DERN,Date.now())}catch{}if(!minut)attente(false);dire('')
   }catch(e){dire(e.message,1)}finally{$('syb').disabled=false;$('syb').textContent='Synchroniser';etatS()}}
 const synchroniser=(o,m)=>cours=(cours||Promise.resolve()).then(()=>faire(o,m)).catch(()=>{});
@@ -106,7 +142,7 @@ g.addEventListener('DOMContentLoaded',()=>{
   $('sy-v').onclick=e=>{const x=e.target.closest('[data-x]'),o=e.target.closest('[data-o]')?.dataset.o;if(x){eff=x.dataset.x||null;liste();return}
     if(o&&o!=ici){eff=null;effacer(D.voyages[o],Date.now());ecrire();attente(true);planifier(8000);liste();return}
     const k=e.target.closest('[data-v]')?.dataset.v;if(!k)return;g.OUVRIR_GARDE(k)}});
-g.addEventListener('load',()=>{const d=D.autres['plan/defauts'];if(d)g.dispatchEvent(new CustomEvent('voyage:donnees',{detail:{defauts:d[1]}}));setTimeout(()=>synchroniser(true),300)});
+g.addEventListener('load',()=>{const d=D.autres['plan/defauts'];if(d)g.dispatchEvent(new CustomEvent('voyage:donnees',{detail:{defauts:d[1]}}));setTimeout(()=>synchroniser(true),300);navigator.storage?.persist?.().catch(()=>{})});
 g.addEventListener('online',()=>synchroniser());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(minut){clearTimeout(minut);minut=null;synchroniser()}}else synchroniser()});
 })(typeof window=='undefined'?globalThis:window);
