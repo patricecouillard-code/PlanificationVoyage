@@ -85,7 +85,9 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <div class="trajet"><div><span>Départ</span><strong id="d-nom"></strong><p id="d-det"></p></div><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h52M44 3l11 9-11 9" fill="none" stroke="#f2b632" stroke-width="4"/></svg><div><span>Arrivée prévue</span><strong id="a-nom"></strong><p id="a-det"></p></div></div>
       <p id="etat" role="status"></p>
       <p id="sys" role="status" style="font-size:15px;margin:0 0 4px"></p><p id="sye" role="alert" style="font-weight:700;margin:0 0 10px"></p>
-      <div class="direct"><button type="button" id="syb">Synchroniser</button><button type="button" id="raf">Rafraîchir les temps</button><button type="button" class="sug-b" data-sug>Suggérer un trajet</button></div>
+      <div class="direct"><button type="button" id="syb">Synchroniser</button><button type="button" id="raf">Rafraîchir les temps</button><button type="button" class="sug-b" data-sug>Suggérer un trajet</button><button type="button" id="par" hidden>Partager mon trajet</button></div>
+      <div id="gs" hidden><label for="gs-k">Essai dans Claude : glisse pour simuler ta position sur le trajet<input type="range" id="gs-k" min="0" max="100" step="1" value="0"></label></div>
+      <div id="gp" role="status" hidden></div>
       <div class="prog" id="prog"></div>
       <details class="rep"><summary>Voir la répartition du temps</summary><div class="chif" id="chif"></div><div class="jauge" id="jauge"></div><div class="cle" id="cle"></div></details>
     </div>
@@ -231,6 +233,10 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <label class="li" for="r-detour"><span>Détour maximum pour un plein</span><span class="un"><input type="number" id="r-detour" min="0" max="50" step="0.1"><em>km</em></span></label>
       <p id="r-dd"></p>
     </section>
+    <section class="rc"><h3>Suivi en route</h3>
+      <label class="li cu" for="g-auto"><span>Suivre ma position en route<small>De « Parti » à « Arrivé », sur cet appareil seulement</small></span><input type="checkbox" id="g-auto" checked></label>
+      <p id="g-non" hidden>Pas offert pour ce voyage : son fichier n’a pas de tracé précis.</p>
+    </section>
     <section class="rc large" id="p-sync"><h3>Mes voyages</h3><div id="sy-v"></div></section>
     <section class="rc large"><h3>Synchronisation avec GitHub</h3>
       <p>Tes données restent sur cet appareil et sont copiées dans ton dépôt privé. À faire une fois par appareil.</p>
@@ -248,6 +254,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
   <details style="margin-top:28px"><summary style="font-size:21px;font-weight:800;cursor:pointer;min-height:44px">Comment c'est calculé</summary>
   <ul class="notes">
     <li>Tous les temps sont des estimations. Les distances viennent des « Km approx. » du fichier, sans GPS. Vérifier la route du jour dans un GPS pour roulotte.</li>
+    <li>Le suivi de ta position démarre quand tu coches « Parti » et s’arrête quand tu coches « Arrivé ». Il marche seulement quand l’appli est ouverte à l’écran, et il ne coche rien à ta place.</li>
     <li>« Rafraîchir les temps » repart du dernier arrêt coché « Fait » et de l'heure de ton appareil. La circulation en direct n'est pas prise en compte : voir Google Maps.</li>
     <li>Une pause de 15 minutes est ajoutée à chaque 2 h de route. Un arrêt « Restauration » remplace ces pauses dans la même journée.</li>
     <li>Le coût d’essence suppose les pleins au coût le plus bas parmi les postes du fichier, avec la réserve choisie dans Réglages. Pour la US-66, ce sont des prix moyens par État : comparer le prix du jour sur GasBuddy.</li>
@@ -313,6 +320,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 <div id="ibulle" popover="manual" role="tooltip"></div>
 <dialog id="svd" aria-labelledby="svt"><h2 id="svt">Sélectionner un voyage</h2><div id="sv-c"></div></dialog>
 <dialog id="nvd" aria-labelledby="nvt"><h2 id="nvt">Créer un nouveau voyage</h2><div id="nv-c"></div></dialog>
+<dialog id="ptd" aria-labelledby="ptt"><h2 id="ptt">Partager mon trajet</h2><div id="pt-c"></div></dialog>
 <dialog id="sug" aria-labelledby="sugt"><header><h2 id="sugt">Trajet suggéré</h2><button type="button" id="s-x">Fermer</button></header>
   <div class="corps"><div class="opts">
     <label class="l" for="s-por">Pour quelle partie du voyage?<select id="s-por"><option value="tout">Trajet complet, jusqu'à Santa Monica</option><option value="coches">Jusqu'à mon dernier arrêt choisi</option><option value="jour">La journée affichée seulement</option></select></label>
@@ -405,6 +413,17 @@ button:disabled{opacity:1;background:light-dark(#dfe8e8,#22393d);border-color:li
 .rb{position:sticky;bottom:12px;z-index:5;margin-top:18px;box-shadow:0 4px 18px #0005}
 .cu{cursor:pointer}.cu small,#r-resd{display:block;font-size:var(--t-comp);color:var(--mut)}#p-reglages .cu input{width:26px;height:26px;min-height:0;margin:0;flex:none;accent-color:#0b6e74}
 .haut .vide{max-width:none}.haut .vide p{max-width:62ch}
+/* Partage et contacts */
+#vue{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg)}#vue[hidden]{display:none}#vue .vb{background:#ffc933;color:#2a1d00;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:8px 16px}#par[aria-pressed=true]{background:#f2b632;color:#2a1d00;border-color:#f2b632}
+#ptd .pa{background:var(--pan);border-radius:10px;padding:12px 16px;margin-top:10px}#ptd .pa .bt{margin-top:10px}#ptd .pa b{font-size:17px}
+#ptd{width:min(640px,100vw - 20px);max-width:none;max-height:min(900px,100dvh - 20px);border:0;border-radius:14px;padding:22px 24px;background:var(--bg);color:var(--ink);overflow:auto}#ptd::backdrop{background:#06262ac0}
+#ptd p{font-size:var(--t-comp);line-height:1.45;color:var(--mut);margin:4px 0}#ptd p.er{color:var(--red);font-weight:700}#ptd h3{font-size:var(--t-bloc);font-weight:800;margin:20px 0 6px}
+#ptd .ct{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}#ptd .ct>label,#ptd .ct>div:first-child{flex:1 1 220px;display:flex;gap:12px;align-items:center;min-height:46px;overflow-wrap:anywhere}#ptd .ct b{display:block;font-size:17px;line-height:1.35}#ptd .ct input{width:26px;height:26px;min-height:0;margin:0;flex:none;accent-color:#0b6e74}
+#ptd .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}#ptd .ct .bt{margin:0}#ptd .ch{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}#ptd .ch label{font-size:15px;font-weight:600}#ptd .ch input{display:block;width:100%;margin-top:4px;border:1px solid var(--champ)}
+#ptd .ms{background:var(--pan);border-radius:10px;padding:12px 16px;margin-top:8px;color:var(--ink);overflow-wrap:anywhere}#ptd button:disabled{opacity:.5;cursor:default}@media(max-width:520px){#ptd{padding:18px 16px}#ptd .ch{grid-template-columns:1fr}}
+/* Suivi GPS */
+#gp{background:#07484c;border-radius:10px;padding:14px 18px;margin:14px 0 4px;max-width:720px}#gp p{margin:0 0 6px;font-size:16px}#gp p:last-child{margin:0}#gp .gm{font-size:14px;opacity:.85}#gp .ga{color:#ffd54a;font-weight:700}
+#gs{margin-top:14px;max-width:720px;font-size:15px}#gs input{display:block;width:100%;min-height:44px;padding:0;margin:0;border:0;background:none;accent-color:#f2b632}#gp button{margin-top:6px}
 /* Choix des postes d'essence */
 .ajf label.ck{display:flex;gap:10px;align-items:center;min-height:46px}.ajf label.ck input{width:26px;height:26px;min-height:0;margin:0;flex:none;padding:0;accent-color:#0b6e74}#rf[hidden]{display:none}#liv{margin-top:16px}
 .cpt2{font-size:var(--t-bloc);font-weight:800;margin:26px 0 4px}
@@ -417,6 +436,8 @@ a.st{font-weight:700;color:var(--ink,#14282b);text-decoration:underline;text-dec
 button.ib::before{content:"";position:absolute;width:24px;height:24px;border:2px solid currentColor;border-radius:50%}
 #ibulle{position:fixed;inset:auto;margin:0;width:max-content;max-width:min(680px,calc(100vw - 24px));border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fff;color:#14282b;box-shadow:0 6px 24px #0007;font-size:15px;line-height:1.5;overflow-wrap:anywhere;pointer-events:none}#ibulle div{padding-left:12px;text-indent:-12px}
 </style>
+<div id="vue" hidden><div class="vb"><b>Essai : ce que ton contact verra</b><button type="button" id="vue-x">Revenir à mon tableau de bord</button></div><div id="vue-c"></div></div>
+<script src="suivi.js"></script>
 <script src="sync.js"></script>
 <script src="plan.js"></script>
 <script>
@@ -466,6 +487,18 @@ function noter(k,x,d){if(!ex)etat.hist=[...etat.hist,{t:Date.now(),k,x,...(d?{d}
 const cleDep=j=>'dep-'+j.date.toDateString(),cleFin=j=>'fin-'+j.date.toDateString();
 // L'arrivée est la destination, pas un arrêt à cocher : seule la case « Arrivé » la termine.
 const estArr=l=>!!etat.autre&&/^Arrivée/.test(l.nom||''),arrive=j=>!j.nuit&&j.fini&&j.lignes.some(estArr);
+function progres(){const J=res.jours,j=J[no];if(!j)return;
+  const nb=j.lignes.filter(l=>l.t=='arret'&&!estArr(l)&&l.cat!='prep').length;
+  // Progression : km parcourus jusqu'à la dernière étape cochée
+  const av=J.map(kmFaits),kt=J.reduce((a,x)=>a+x.km,0),a0=av[no],gk=kmGps();let kv=av.reduce((a,x)=>a+x.km,0);
+  if(gk!=null&&!F()[cleFin(j)]){if(gk>=j.kmDebut&&gk<=j.kmFin)a0.km=gk-j.kmDebut;kv=Math.max(0,Math.min(kt,gk-J[0].kmDebut))}
+  const pc=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0,rail=(p,x,l)=>`<div class="rail" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i>${x}<em style="left:clamp(13px,${p}%,100% - 13px)"></em></div>`;
+  const rg=gk!=null&&!F()[cleFin(j)]?gk-j.kmDebut:null; // suivi GPS : le curseur passe par-dessus les points, un arrêt dépassé disparaît
+  let cu=0;const p1=pc(a0.km,j.km),p2=pc(kv,kt),jf=J.filter(x=>F()[cleFin(x)]).length,fini1=!!F()[cleFin(j)];
+  $('prog').innerHTML=`<div><p><b>Jour ${j.no} : ${fini1?'terminé':Math.round(p1)+' %'}</b><span>${KM(a0.km)} sur ${KM(j.km)}${a0.total?`, ${a0.faits} ${a0.faits>1?'arrêts faits':'arrêt fait'} sur ${a0.total}`:''}</span></p>${rail(p1,(n=>a0.pts.filter(q=>rg==null||q.ok||q.km>=rg-.7).map(q=>`<u class="${q.ok?'ok':''}" style="--k:var(--${q.cat});left:${q.ok||rg!=null?`clamp(13px,${pc(q.km,j.km)}%,100% - 13px)`:`min(100% - 9px,max(${pc(q.km,j.km)}%,clamp(13px,${p1}%,100% - 13px) + ${24+17*n++}px))`}" title="${E(q.nom)}"></u>`).join(''))(0),'Progression du jour')}</div>
+    <div><p><b>Voyage complet : ${Math.round(p2)} %</b><span>${KM(kv)} sur ${KM(kt)}, ${jf} ${jf>1?'journées terminées':'journée terminée'} sur ${J.length}</span></p>${rail(p2,J.slice(0,-1).map(x=>`<s style="left:${pc(cu+=x.km,kt)}%"></s>`).join(''),'Progression du voyage')}</div>`;
+  $('chif').innerHTML=[[D(j.total),'total de la journée'],[D(j.route),'sur la route'],[D(j.arrets),`en arrêts (${nb})`],[KM(j.km),'à parcourir']].map(([a,b])=>`<div><strong>${a}</strong>${b}</div>`).join('');
+}
 function kmFaits(j){ // km du jour jusqu'à la dernière étape cochée, et arrêts du jour
   const f=F();let k=0,km=0,etapes=f[cleDep(j)]?1:0;const pts=[];
   for(const l of j.lignes){if(l.t=='route'){k+=l.km;continue}if(estArr(l))continue;const ok=!!f[l.cle];if(ok){km=k;etapes++}if(l.cat!='prep')pts.push({km:k,ok,nom:l.nom,cat:l.cat})}
@@ -510,7 +543,7 @@ function dessiner(){
   for(const k of ['debut','max','voulu','vit','lente','tank','conso','detour','res'])if(document.activeElement!=$('r-'+k))$('r-'+k).value=regV()[k];
   libelle(regV().voulu);$('r-un').checked=!!regV().un;$('r-rou').checked=regV().rou!==false;{const r=regV();$('r-resd').textContent=`${Math.round(r.tank*r.res/100)} L, environ ${Math.round(r.tank*r.res/r.conso)} km`}$('r-max').disabled=$('r-voulu').disabled=!!regV().un;$('r-bar').hidden=!bro||!ok;$('rb-t').textContent=bro?(n=>`${n} ${n>1?'réglages changés, pas encore appliqués':'réglage changé, pas encore appliqué'}.`)(Object.keys(LR).filter(k=>bro[k]!==etat.reg[k]).length):'';$('rgd').disabled=Object.keys(REG).every(k=>regV()[k]===REG[k]||k=='debut'&&etat.gel.length);
   $('r-dep').value=`${String(Math.floor(regV().dep/60)).padStart(2,'0')}:${String(regV().dep%60).padStart(2,'0')}`;
-  if(!ok){montrer();return}
+  if(!ok){montrer();voirGps();return}
   const j=J[no],vers=j.nuit?j.nuit.ville:j.pres;
   const auj0=new Date().toDateString();
   $('bande').innerHTML=J.map((x,i)=>{const fi=!!F()[cleFin(x)],au=x.date.toDateString()==auj0,pb=!fi&&x.alertes.some(a=>a.n=='mal');return`<li><button type="button" data-j="${i}" class="${fi?'fini':au?'auj':''}${pb?' pb':''}"${pb?' aria-describedby="bulle"':''} aria-current="${i==no}" aria-label="Jour ${x.no}, ${E(jolie(x.date,{day:'numeric',month:'long'}))}, ${E(x.nuit?x.nuit.ville:x.pres)}, ${D(x.total)}${fi?', terminé':''}${au?', aujourd’hui':''}${pb?', point à corriger':''}">${fi?'✓ ':''}${x.no}<small>${E(jolie(x.date,{day:'numeric',month:'short'}))}</small></button></li>`}).join('');
@@ -524,13 +557,7 @@ function dessiner(){
   const dep0=f[cleDep(j)]?min0(f[cleDep(j)]):depDe(j),vraie=v.actif?j.total+v.ecart-(dep0-depDe(j)):0;
   const ec=v.ecart,ret=Math.abs(ec)<5?"à l'heure prévue":ec>0?`${D(ec)} de retard sur le plan`:`${D(-ec)} d'avance sur le plan`;
   $('etat').textContent=v.fini?`Journée terminée, ${ret}.`:v.actif?`Mis à jour à ${H(min0(maint))} : arrivée vers ${H(v.arr)}, ${ret}. ${v.n} ${v.n>1?'étapes faites':'étape faite'}.${vraie>etat.reg.max*60+10?` À ce rythme, la journée durerait ${D(vraie)}, plus que ta limite de ${etat.reg.max} h : choisis une nuitée plus proche.`:''}`:'Horaire prévu. Coche « Parti » au départ, puis chaque arrêt fait : les heures suivantes se recalculent.';
-  // Progression : km parcourus jusqu'à la dernière étape cochée
-  const av=J.map(kmFaits),kv=av.reduce((a,x)=>a+x.km,0),kt=J.reduce((a,x)=>a+x.km,0),a0=av[no];
-  const pc=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0,rail=(p,x,l)=>`<div class="rail" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i>${x}<em style="left:clamp(13px,${p}%,100% - 13px)"></em></div>`;
-  let cu=0;const p1=pc(a0.km,j.km),p2=pc(kv,kt),jf=J.filter(x=>F()[cleFin(x)]).length,fini1=!!F()[cleFin(j)];
-  $('prog').innerHTML=`<div><p><b>Jour ${j.no} : ${fini1?'terminé':Math.round(p1)+' %'}</b><span>${KM(a0.km)} sur ${KM(j.km)}${a0.total?`, ${a0.faits} ${a0.faits>1?'arrêts faits':'arrêt fait'} sur ${a0.total}`:''}</span></p>${rail(p1,(n=>a0.pts.map(q=>`<u class="${q.ok?'ok':''}" style="--k:var(--${q.cat});left:${q.ok?`clamp(13px,${pc(q.km,j.km)}%,100% - 13px)`:`min(100% - 9px,max(${pc(q.km,j.km)}%,clamp(13px,${p1}%,100% - 13px) + ${24+17*n++}px))`}" title="${E(q.nom)}"></u>`).join(''))(0),'Progression du jour')}</div>
-    <div><p><b>Voyage complet : ${Math.round(p2)} %</b><span>${KM(kv)} sur ${KM(kt)}, ${jf} ${jf>1?'journées terminées':'journée terminée'} sur ${J.length}</span></p>${rail(p2,J.slice(0,-1).map(x=>`<s style="left:${pc(cu+=x.km,kt)}%"></s>`).join(''),'Progression du voyage')}</div>`;
-  $('chif').innerHTML=[[D(j.total),'total de la journée'],[D(j.route),'sur la route'],[D(j.arrets),`en arrêts (${nb})`],[KM(j.km),'à parcourir']].map(([a,b])=>`<div><strong>${a}</strong>${b}</div>`).join('');
+  progres();
   const ech=Math.max(600,etat.reg.max*60,j.total),libre=etat.reg.max*60-j.total,parts=[['route',j.route],...Object.entries(j.cats)].filter(p=>p[1]>0);
   const vif={route:'#cfe3e3',resto:'#ffb27a',tour:'#ff8a78',essence:'#8fc0ff',epicerie:'#8ddc9a',vidange:'#f2b632',passage:'#fff',prep:'#fff'};
   $('jauge').innerHTML=`<div class="b" role="img" aria-label="${E(parts.map(p=>NOM[p[0]]+' '+D(p[1])).join(', '))}">${parts.map(p=>`<i style="width:${p[1]/ech*100}%;background:${vif[p[0]]}"></i>`).join('')}</div>`+[8,etat.reg.max>10?etat.reg.max:10].map(h=>`<u style="left:${h*60/ech*100}%;margin-left:-2px"><span${h*60/ech>.95?' style="transform:translateX(-100%)"':''}>${h} h</span></u>`).join('');
@@ -559,7 +586,7 @@ function dessiner(){
   const ord={mal:0,att:1,info:2,bon:3};al.sort((a,b)=>ord[a.n]-ord[b.n]);
   $('al').innerHTML=al.map(a=>`<li class="${a.n}"><b>${NIV[a.n]}</b>${E(a.x)}</li>`).join('')||'<li>Rien à signaler.</li>';
   $('tjt').textContent=`${J.length} ${J.length>1?'journées':'journée'}, ${KM(J.reduce((a,x)=>a+x.km,0))} en tout${J.some(x=>x.alertes.some(a=>a.n=='mal'))?'. « ! » : un point à corriger, passe la souris ou touche la case pour le voir.':''}`;
-  noteDetour();journal();candidats();montrer();
+  noteDetour();journal();candidats();montrer();voirGps();voirPar();diffuser();$('g-non').hidden=!!etat.trace;$('g-auto').disabled=!etat.trace;
 }
 // ---- Ravitaillement et ajout d'arrêts ----
 const $CA=v=>v.toLocaleString('fr-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0}),PL=v=>v.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $/L';
@@ -569,7 +596,7 @@ const loinTxt=x=>{const d=PLAN.sortie(x);return d==null?'distance de la sortie n
 const secs=()=>[...ess.filter(e=>e.manque).map(e=>e.x.ville),...(ess.finSec?[etat.autre?'la fin du trajet':'Santa Monica']:[])];
 function noteDetour(){const P=res.tous.filter(x=>x.cat=='essence'),k=P.filter(x=>!PLAN.tropLoin(x,etat.reg.detour)).length,q=secs();
   $('r-dd').innerHTML=`Distance entre la sortie, ou la route principale, et le poste (aller simple). ${k} postes sur ${P.length} respectent ta limite${P.some(x=>PLAN.sortie(x)==null)?etat.autre?', y compris ceux dont la distance n’est pas connue':', y compris Brockville, dont la distance n’a pas été trouvée':''}.${PX_&&q.length?` <b style="color:var(--red)">Limite trop courte : tu manquerais d’essence avant ${E(q[0])}.</b>`:''}`}
-// Tous les postes du jour, par ville : Patrice choisit.
+// Tous les postes du jour, par ville : la personne choisit.
 const ouverts=new Set();
 function choixPostes(j){const q=motCle();
   const T=res.tous.filter(x=>x.cat=='essence'&&!PLAN.tropLoin(x,etat.reg.detour)&&(q?x.km>=(etat.gel.at(-1)?.apres.km??-1):(no?x.km>j.kmDebut:1)&&x.km<=j.kmFin)&&cherche(x,q)).sort((a,b)=>a.km-b.km);if(!T.length)return`<p>${q?'Aucun poste avec ce mot.':'Aucun poste sur le trajet du jour.'}</p>`;
@@ -872,7 +899,8 @@ function placer(R=dernR){
   for(const g of [...gr].sort((a,b)=>(b.a.fort||0)-(a.a.fort||0)))txt(g.x,g.y,g.a.court.length>30?g.a.court.slice(0,29)+'…':g.a.court,'',g.w/2+6);
   for(const[n,a,c]of etat.autre?G.villes||[]:VILLES){const x=X([a,c]),y=Y([a,c]);if(x<0||y<0||x>w||y>h||!libre([x-4,y-4,x+4,y+4]))continue;S('circle',{cx:x,cy:y,r:3,fill:'var(--fond)'},o);txt(x,y,n,'v',8)}
   for(const g of gr){const e=S('g',{class:'m'},o);S('rect',{x:g.x-g.w/2,y:g.y-13,width:g.w,height:26,rx:13,fill:g.a.c,stroke:'#fff','stroke-width':2},e);const t=S('text',{x:g.x,y:g.y+5,class:'n'},e);t.textContent=g.t;S('title',{},e).textContent=g.L.map(r=>r.nom).join('\n');
-    e.addEventListener('click',()=>{if(bouge)return;if(g.a.jour!=null){mode='jour';aller(g.a.jour)}else if(g.L.length>1)zoomer(2.2,g.x,g.y);else if(g.a.cle){ouvrir('route');$('f-'+g.a.cle.replace(/\W/g,'_'))?.closest('li').scrollIntoView({block:'center'})}})}}
+    e.addEventListener('click',()=>{if(bouge)return;if(g.a.jour!=null){mode='jour';aller(g.a.jour)}else if(g.L.length>1)zoomer(2.2,g.x,g.y);else if(g.a.cle){ouvrir('route');$('f-'+g.a.cle.replace(/\W/g,'_'))?.closest('li').scrollIntoView({block:'center'})}})}
+  if(gOn&&GP){const x=X([GP.lon,GP.lat]),y=Y([GP.lon,GP.lat]);S('circle',{cx:x,cy:y,r:18,fill:'#1a73e8',opacity:.25,'pointer-events':'none'},o);const c=S('circle',{id:'moi',cx:x,cy:y,r:9,fill:'#1a73e8',stroke:'#fff','stroke-width':3,'pointer-events':'none'},o);S('title',{},c).textContent='Ta position'}}
 let bouge=false,att=0;const redessin=()=>{if(!att)att=requestAnimationFrame(()=>{att=0;placer()})};
 function zoomer(f,x,y){const b=$('svg').getBoundingClientRect();x=(x??b.width/2)-b.width/2;y=(y??b.height/2)-b.height/2;const k=Math.max(1,Math.min(400,vue.k*f));vue.x+=x/vue.k-x/k;vue.y+=y/vue.k-y/k;vue.k=k;redessin()}
 {const s=$('svg'),pt=new Map();let av=null;
@@ -923,6 +951,8 @@ async function completerB(){const f=etat.file;if(!f||!etat.autre)return;try{
   let t,b;if(self.VOYAGES_DEPOT){const y=(await self.VOYAGES_DEPOT()).find(y=>y.ch.split('/').at(-1)==f);if(!y)return;b=await y.f();t=b.lastModified;if(RB.v==2&&RB.f==f&&RB.t==t&&etat.trace)return;b=new Uint8Array(await b.arrayBuffer())}
   else{const y=(await(await fetch('copies.json')).json()).fichiers.find(y=>y.ch.split('/').at(-1)==f&&y.nb);if(!y||RB.v==2&&RB.f==f&&RB.t==y.t&&nbB()>=y.nb)return;t=y.t;b=Uint8Array.from(atob(y.b),c=>c.charCodeAt(0))}
   await biblio();const wb=XLSX.read(b,{type:'array'}),l=lireB(wb);if(etat.file!=f)return;
+  // Version Claude : le même fichier refait par Claude (départ ou km changés) est relu au complet. Arrêts, progression et réglages gardés.
+  if(!self.VOYAGES_DEPOT){const q=tracer(wb),z=etat.trace;if(q&&z&&(q.length!=z.length||q.at(-1)[2]!=z.at(-1).k)){await charger(new File([b],f,{lastModified:t}));$('msg').textContent='Le fichier de ton voyage a été corrigé. Tes arrêts, ta progression et tes réglages sont gardés.';return}}
   if(!etat.trace){const q=tracer(wb);if(q)etat.trace=q.map(([x,y,k])=>({x,y,k}))}
   etat.extra=[...etat.extra.filter(r=>!estB(r)),...l];garderB(t);const q=lireRg(wb);if(q&&!etat.reg.xls){etat.reg=poserRg(etat.reg,q);garder()}calc()}catch{}}
 function garder(){if(ex)return;const s=sansB(JSON.parse(JSON.stringify(etat)));try{localStorage.setItem('r66',JSON.stringify(s))}catch{}
@@ -1067,6 +1097,8 @@ $('fil').onchange=e=>{const q=e.target.dataset.f;if(q){const f=F();maint=Date.no
   if(e.target.checked)f[q]=maint;else delete f[q];
   {const l=jx.lignes.find(l=>l.cle==q),w=fin?`Arrivé : ${jx.nuit?.nom||jx.pres}`:q==cleDep(jx)?`Parti : ${jx.depart.nom}`:`Fait : ${l?.nom||q}`;noter('suivi',e.target.checked?w:w.replace(' : ',' décoché : '),`Jour ${jx.no}.`)}
   if(fin){avant=null;$('chg').hidden=true;etat.gel=e.target.checked?[...etat.gel,...J.slice(etat.gel.length,no+1).map(x=>PLAN.geler(x,x==jx?maint:null))]:degel(etat.gel,f);choisi=true;garder();calc();if(e.target.checked&&tousFaits()&&auBout())finir();else $(id)?.focus({preventScroll:true});return}
+  // Pas parti : aucun arrêt du jour ne peut être fait, le curseur revient au départ
+  if(q==cleDep(jx)&&!e.target.checked&&!f[cleFin(jx)]){const L=jx.lignes.filter(l=>l.t=='arret'&&f[l.cle]);for(const l of L){delete f[l.cle];noter('suivi',`Fait décoché : ${l.nom}`,`Jour ${jx.no}, avec « Parti ».`)}if(L.length)$('msg').textContent=L.length>1?`« Parti » décoché : les ${L.length} arrêts faits de la journée sont décochés aussi.`:'« Parti » décoché : l’arrêt fait de la journée est décoché aussi.'}
   garder();dessiner();$(id)?.focus({preventScroll:true});return}const c=e.target.dataset.c;if(!c)return;const v=Math.max(0,Math.min(720,Math.round(+e.target.value||0)));const av=res.jours[no].no;{const l=res.tous.find(x=>x.c==c)||res.jours[no].lignes.find(x=>x.cle==c),a=l?.min;if(a!==v)noter('duree',`${l?.nom||c} : ${a!=null?D(a)+' → ':''}${D(v)}`)}M().dur[c]=v;choisi=true;garder();calc();
   const k=res.jours.findIndex(j=>j.lignes.some(l=>l.c==c));if(k>=0&&k!=no){no=k;dessiner()}if(res.jours[no].no!=av)$('msg').textContent=`Cet arrêt passe au jour ${res.jours[no].no}.`};
 $('nuit').onclick=e=>{const n1=e.target.closest('[data-nuit]');if(n1)return ajouter(n1.dataset.nuit,'nuit');if(e.target.closest('[data-autre]')){$('ajt').value='nuit';$('ajq').value='';candidats();ouvrir('ajouter',1);return}const b=e.target.closest('[data-dormir]');if(!b)return;{const q=c=>res.tous.find(x=>x.c==c)?.nom||c;noter('nuit',`Nuitée choisie : ${q(b.dataset.dormir)}`,`Au lieu de ${q(b.dataset.pas)}.`)}delete M().sleep[b.dataset.pas];M().sleep[b.dataset.dormir]=true;choisi=true;garder();calc()};
@@ -1097,6 +1129,117 @@ $('r-rou').onchange=e=>changerReg({...regV(),rou:e.target.checked,res:e.target.c
 $('r-un').onchange=e=>changerReg(unJour(regV(),e.target.checked));
 $('rb-ok').onclick=()=>{if(bro)apercu(bro,['max','voulu','vit','lente','un'].some(k=>bro[k]!==etat.reg[k]))};
 $('rb-x').onclick=()=>{bro=null;dessiner()};
+// ---- Partage : contacts (un document par contact, contacts/<id>) et envoi du lien ----
+// Lien d'essai : il ouvre la page du contact dans Claude, avec le compte de la personne qui essaie. build_app.py le vide pour l'appli : les contacts et l'envoi y marchent avec un message d'essai, mais aucune position ne part tant que le vrai lien n'existe pas.
+let LIEN='',CTS=null,ctV='liste',ctId=null,ctEff=null,ctMsg='',ctErr=false;const ctSel=new Set(),ctOuv=new Set();
+// Un seul format : 418 555-0123 (10 chiffres), mis en place pendant la frappe. Le 1 du début est enlevé, un numéro collé est accepté.
+const telC=t=>String(t).replace(/\D/g,'').replace(/^1/,'').slice(0,10),telF=d=>d.slice(0,3)+(d.length>3?' '+d.slice(3,6):'')+(d.length>6?'-'+d.slice(6):'');
+const telN=t=>/^[2-9]\d{2}[2-9]\d{6}$/.test(telC(t))?'+1'+telC(t):'';
+const telB=n=>/^\+1\d{10}$/.test(n)?`${n.slice(2,5)} ${n.slice(5,8)}-${n.slice(8)}`:n;
+const ctTexte=()=>!LIEN?'Essai d’envoi à partir de Planification de Voyage. Le lien de suivi viendra plus tard.':`Bonjour! Tu peux suivre mon trajet${etat.autre?` de ${etat.autre.depart.split(',')[0]} à ${etat.autre.arrivee.split(',')[0]}`:''} ici : ${LIEN}`;
+const ctChoisis=()=>(CTS||[]).filter(c=>ctSel.has(c.id));
+function voirPar(){const o=partageOn();$('par').hidden=!res?.jours[no];$('par').setAttribute('aria-pressed',o);$('par').textContent=o?'Partage en marche':'Partager mon trajet'}
+// ---- Partage de la position. Deux documents : partage/voyage (trajet et arrêts) et partage/position. Rien ne part sans « Commencer le partage ».
+// Version Claude seulement pour l'instant : dans l'appli, peutPar() est faux tant que LIEN est vide, donc aucune position n'est écrite.
+const peutPar=()=>!!LIEN;
+let parE=false,PAR='',parV='',parA=null,parH=null,parF=Promise.resolve(),parP=null;try{PAR=localStorage.getItem('pv-partage')||''}catch{}
+const partageOn=()=>!!PAR&&PAR==etat.file&&peutPar();
+const garderPar=f=>{PAR=f;parV='';parP=null;try{f?localStorage.setItem('pv-partage',f):localStorage.removeItem('pv-partage')}catch{}};
+function paquet(){const J=res.jours,f=F(),e=enRoute(),der=J.findLastIndex(j=>f[cleFin(j)]),A=etat.autre;
+  const V={dep:A?.depart||J[0].depart.nom,arr:A?.arrivee||J.at(-1).nuit?.nom||J.at(-1).pres||'',km:Math.round(J.at(-1).kmFin),trace:etat.trace.map(p=>[p.x,p.y,p.k]),jours:J.map(j=>({no:j.no,a:Math.round(j.kmDebut),b:Math.round(j.kmFin),nuit:j.nuit?.nom||'',arrets:arretsDe(j).map(l=>({nom:l.nom,ville:l.ville||res.tous.find(x=>x.c==l.c)?.ville||'',km:l.km,cat:l.cat,fait:!!f[l.cle]}))}))};
+  let P=null;const lieu=parP?{lon:parP.lon,lat:parP.lat}:{};
+  if(e<0)P=der<0?{phase:'avant',j:0,k:0,t:Date.now()}:der==J.length-1&&auBout()?{phase:'fin',j:der,k:V.km,t:Date.now(),...lieu}:{phase:'nuit',j:der,k:J[der].kmFin,t:Date.now(),lieu:J[der].nuit?.nom||(J[der].pres?'Près de '+J[der].pres:''),...lieu};
+  else if(GP&&GP.ok!=null){const t0=min0(GP.t),x=etape(GP.ok,t0),h=m=>GP.t+(m-t0)*6e4;P={phase:'route',j:J.indexOf(x.jj),k:GP.ok,t:GP.t,lon:GP.lon,lat:GP.lat,ville:x.ville,ici:x.ici?.nom||'',hors:GP.d>HORS?GP.d:0,proch:x.v?{nom:x.v.nom,km:x.v.km-GP.ok,h:h(x.eta(x.v.km))}:null,fin:x.reste>1?{nom:x.fin,km:x.reste,h:h(x.eta(x.jj.kmFin))}:null}}
+  return{V,P}}
+function diffuser(){if(!partageOn()||!dbh||!etat.trace||!res?.jours.length)return;const{V,P}=paquet(),sv=JSON.stringify(V);
+  const memeP=P&&parP&&P.phase!='route'&&parP.phase==P.phase&&parP.j==P.j; // à l'arrêt : l'heure de la dernière nouvelle ne bouge pas
+  parA={V:sv!=parV?V:parA?.V||null,P:P&&!memeP?P:parA?.P||null};parV=sv;if(P&&!memeP)parP=P;
+  if((parA.V||parA.P)&&!parH)parH=setTimeout(envoyerPar,SIMU?700:12e4)}
+// Vrai si tout est parti. Un échec s'affiche sous le titre, et le prochain envoi reprend tout.
+function envoyerPar(){clearTimeout(parH);parH=null;const a=parA;parA=null;if(!a||!PAR)return parF;
+  return parF=parF.then(async()=>{if(!PAR)return false;if(a.V)await dbh.doc('partage/voyage').set(a.V);if(a.P)await dbh.doc('partage/position').set(a.P);if(parE){parE=false;$('msg').textContent=''}return true}).catch(()=>{parV='';parE=true;$('msg').textContent='Le partage n’a pas pu envoyer ta position. Il réessaiera au prochain changement.';return false})}
+async function commencerPar(){garderPar(etat.file);diffuser();const e=envoyerPar();voirPar();voirGps();return Promise.race([e,new Promise(r=>setTimeout(()=>r(false),1e4))])}
+async function arreterPar(){clearTimeout(parH);parH=null;parA=null;garderPar('');await parF;await dbh.doc('partage/voyage').delete();await dbh.doc('partage/position').delete()}
+// Essai : le même écran que la personne qui a le lien, mis à jour en direct par la base de données de la page
+let vueS=null,vueU=[];
+function ouvrirVue(){if(vueS)return;$('ptd').close();$('vue').hidden=false;document.body.style.overflow='hidden';$('vue').scrollTop=0;vueS=PageSuivi($('vue-c'));let v,p,vV=false,vP=false;const m=()=>{if(vV&&vP)vueS?.montrer(v,p)};
+  if(!dbh)return vueS.montrer(null,null);
+  vueU=[dbh.doc('partage/voyage').onSnapshot(s=>{v=s.exists?s.data():null;vV=true;m()},()=>{vV=vP=true;m()}),dbh.doc('partage/position').onSnapshot(s=>{p=s.exists?s.data():null;vP=true;m()},()=>{vP=true;m()})]}
+$('vue-x').onclick=()=>{vueU.forEach(u=>u?.());vueU=[];vueS?.fermer();vueS=null;$('vue').hidden=true;document.body.style.overflow='';if(location.hash=='#suivi')history.replaceState(null,'',location.pathname+location.search);$('par').focus({preventScroll:true})};
+async function lireCt(){try{const s=dbh?await dbh.collection('contacts').get():null;CTS=(s?.docs||[]).map(d=>({...d.data(),id:d.id}))}catch{CTS=CTS||[];ctMsg='Les contacts n’ont pas pu être lus. Vérifie ta connexion, puis réessaie.';ctErr=true}CTS.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'))}
+function dessinerCt(){const C=$('pt-c'),n=ctChoisis().length,m=ctMsg?`<p role="status"${ctErr?' class="er"':''}>${E(ctMsg)}</p>`:'';
+  if(ctV=='fiche'){const c=CTS.find(c=>c.id==ctId);C.innerHTML=`<h3>${c?'Modifier le contact':'Ajouter un contact'}</h3><form id="ct-f"><div class="ch"><label for="ct-n">Nom<input id="ct-n" maxlength="60" autocomplete="off" value="${E(c?.nom||'')}"></label><label for="ct-t">Cellulaire<input id="ct-t" type="tel" inputmode="tel" placeholder="418 555-0123" autocomplete="off" value="${E(c?telB(c.tel):'')}"></label></div>${m}<div class="bt"><button type="submit">Enregistrer</button><button type="button" data-ct="liste">Annuler</button></div></form>`;$('ct-n').focus();return}
+  if(ctV=='envoi'){C.innerHTML=`<p>Un texto par personne, pour que personne ne voie le numéro des autres. Ton téléphone ouvre le texto déjà écrit : il te reste à appuyer sur « Envoyer ».${LIEN?' Le partage commence dès le premier texto.':''}</p>${ctChoisis().map(c=>`<div class="ct"><div><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}${ctOuv.has(c.id)?', texto ouvert':''}</p></span></div><div class="bt"><button type="button" data-ct="texto" data-id="${E(c.id)}">${ctOuv.has(c.id)?'Rouvrir le texto':'Ouvrir le texto'}</button></div></div>`).join('')}${m}<h3>Message</h3><p class="ms">${E(ctTexte())}</p><div class="bt"><button type="button" data-ct="liste">Retour</button><button type="button" data-ct="fermer">Fermer</button></div>`;return}
+  const on=partageOn(),tr=!!etat.trace;C.innerHTML=`${!LIEN?'<div class="pa"><b>Essai d’envoi</b><p>Le lien de suivi n’existe pas encore. Un message d’essai sera envoyé, et ta position reste sur cet appareil.</p></div>':`<p>La personne qui ouvre le lien verra ta position exacte, tes arrêts et ton arrivée prévue.</p><div class="pa"><b>${on?'Partage en marche':'Partage arrêté'}</b><p>${!tr?'Pas offert pour ce voyage : son fichier n’a pas de tracé précis.':on?'Ta position part quand tu es en route, de « Parti » à « Arrivé ». Elle est effacée quand tu arrêtes.':'Personne ne voit ta position.'}</p><div class="bt"><button type="button" data-ct="${on?'stop':'go'}"${tr?'':' disabled'}>${on?'Arrêter le partage':'Commencer le partage'}</button>${SIMU?'<button type="button" data-ct="vue">Voir comme un contact</button>':''}</div></div>`}<h3>À qui l’envoyer</h3>${!CTS?'<p>Chargement…</p>':CTS.length?CTS.map(c=>`<div class="ct"><label for="ct-${E(c.id)}"><input type="checkbox" id="ct-${E(c.id)}" data-sel="${E(c.id)}"${ctSel.has(c.id)?' checked':''}><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}</p></span></label>${ctEff==c.id?`<div class="bt"><button type="button" data-ct="oui" data-id="${E(c.id)}">Oui, effacer</button><button type="button" data-ct="non">Non</button></div>`:`<div class="bt"><button type="button" data-ct="fiche" data-id="${E(c.id)}" aria-label="Modifier ${E(c.nom)}">Modifier</button><button type="button" data-ct="eff" data-id="${E(c.id)}" aria-label="Effacer ${E(c.nom)}">Effacer</button></div>`}</div>`).join(''):'<p>Aucun contact pour l’instant.</p>'}${m}
+    <div class="bt"><button type="button" data-ct="fiche"${CTS?'':' disabled'}>Ajouter un contact</button></div>
+    <h3>${LIEN?'Envoyer le lien':'Envoyer le message d’essai'}</h3><div class="bt" style="margin-top:8px"><button type="button" data-ct="envoi"${n?'':' disabled'}>Envoyer par texto${n?` (${n})`:''}</button><button type="button" data-ct="autre">Autre appli (Messenger…)</button><button type="button" data-ct="fermer">Fermer</button></div>`}
+const dire=(t,e=false)=>{ctMsg=t;ctErr=e;dessinerCt()};
+$('par').onclick=async()=>{ctV='liste';ctEff=null;ctMsg='';ctErr=false;ctOuv.clear();dessinerCt();$('ptd').showModal();await lireCt();for(const i of[...ctSel])if(!CTS.some(c=>c.id==i))ctSel.delete(i);if(ctV=='liste')dessinerCt()};
+$('pt-c').onchange=e=>{const i=e.target.dataset.sel;if(!i)return;e.target.checked?ctSel.add(i):ctSel.delete(i);ctMsg='';dessinerCt();$('ct-'+i)?.focus()};
+$('pt-c').oninput=e=>{const x=e.target;if(x.id!='ct-t')return;const fin=x.selectionStart==x.value.length,n=telC(x.value.slice(0,x.selectionStart)).length;x.value=telF(telC(x.value));if(fin)return;let i=0,k=0;while(k<n&&i<x.value.length)if(/\d/.test(x.value[i++]))k++;x.setSelectionRange(i,i)};
+$('pt-c').onsubmit=async e=>{e.preventDefault();const nom=$('ct-n').value.trim(),tel=telN($('ct-t').value),g=(t,q)=>{const a=$('ct-n').value,b=$('ct-t').value;dire(t,true);$('ct-n').value=a;$('ct-t').value=b;$(q).focus()};
+  if(!nom)return g('Écris le nom.','ct-n');if(!tel)return g(telC($('ct-t').value).length<10?'Il manque des chiffres. Le format est 418 555-0123.':'Ce numéro n’est pas valide. Vérifie l’indicatif régional et les 3 chiffres suivants.','ct-t');
+  const x=CTS.find(c=>c.tel==tel&&c.id!=ctId);if(x)return g(`Ce numéro est déjà dans tes contacts : ${x.nom}.`,'ct-t');
+  const id=ctId||'c'+Date.now();try{if(!dbh)throw 0;await dbh.doc('contacts/'+id).set({nom,tel})}catch{return g('Le contact n’a pas pu être enregistré. Réessaie.','ct-n')}
+  if(!ctId)ctSel.add(id);CTS=CTS.filter(c=>c.id!=id).concat({id,nom,tel}).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));ctV='liste';dire(`${nom} est enregistré.`)};
+$('pt-c').onclick=async e=>{const b=e.target.closest('[data-ct]');if(!b)return;const a=b.dataset.ct,id=b.dataset.id||null;
+  if(a=='fermer')return $('ptd').close();
+  if(a=='vue')return ouvrirVue();
+  if(a=='go'){if(!dbh)return dire('Le partage n’a pas pu commencer. Vérifie ta connexion, puis réessaie.',true);dire('Le partage commence…');return await commencerPar()?dire('Le partage est commencé. La personne qui ouvre le lien te voit maintenant.'):dire('Le partage est commencé, mais ta position n’est pas encore partie. Vérifie ta connexion.',true)}
+  if(a=='stop'){try{await arreterPar();voirPar();voirGps();return dire('Le partage est arrêté. Ta position est effacée.')}catch{voirPar();return dire('Le partage est arrêté sur cet appareil, mais la dernière position n’a pas pu être effacée. Réessaie avec Internet : commence, puis arrête.',true)}}
+  if(a=='liste'||a=='fiche'||a=='envoi'){ctV=a;ctId=a=='fiche'?id:null;ctEff=null;return dire('')}
+  if(a=='eff'||a=='non'){ctEff=a=='eff'?id:null;return dire('')}
+  if(a=='oui'){const c=CTS.find(c=>c.id==id);try{if(!dbh)throw 0;await dbh.doc('contacts/'+id).delete()}catch{return dire('Le contact n’a pas pu être effacé. Réessaie.',true)}CTS=CTS.filter(c=>c.id!=id);ctSel.delete(id);ctEff=null;return dire(`${c.nom} est effacé.`)}
+  if(a=='texto'){const c=CTS.find(c=>c.id==id);ctOuv.add(id);if(peutPar()&&!partageOn()&&etat.trace&&dbh)commencerPar();if(SIMU)return dire(`Essai dans Claude : aucun texto n’est parti. Dans l’appli, ton téléphone ouvrirait maintenant celui pour ${c.nom}.${partageOn()?' Le partage est commencé.':''}`);dire('');location.href=`sms:${c.tel}?body=${encodeURIComponent(ctTexte())}`;return}
+  if(a=='autre'){if(peutPar()&&!partageOn()&&etat.trace&&dbh)commencerPar();if(SIMU)return dire(`Essai dans Claude : rien n’est parti. Dans l’appli, ton téléphone ouvrirait maintenant son menu de partage.${partageOn()?' Le partage est commencé.':''}`);if(!navigator.share)return dire('Cet appareil n’a pas de menu de partage.',true);try{await navigator.share({text:ctTexte()})}catch(x){if(x.name!='AbortError')dire('Le menu de partage ne s’est pas ouvert. Réessaie.',true)}}};
+// ---- Suivi GPS : la position reste en mémoire, jamais enregistrée ni envoyée ----
+let gAuto=true,gRef='',gJour=null;try{gAuto=localStorage.getItem('pv-suivi')!='non'}catch{} // réglage propre à chaque appareil
+let gOn=false,GP=null,gId=null,gEr='',gEcran=null,gFich='',gMin=null;
+const SIMU=!self.VOYAGE_APP,HORS=2; // km du tracé au-delà desquels on n'est plus sur le trajet
+function surTrace(lon,lat){let b={d:1e9,k:0};const T=etat.trace,cx=Math.cos(lat*Math.PI/180)*111.32,cy=111.19;
+  for(let i=1;i<T.length;i++){const A=T[i-1],B=T[i],ax=(A.x-lon)*cx,ay=(A.y-lat)*cy,dx=(B.x-A.x)*cx,dy=(B.y-A.y)*cy,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0,d=Math.hypot(ax+t*dx,ay+t*dy);if(d<b.d)b={d,k:A.k+t*(B.k-A.k)}}return b}
+// Journée en cours : la dernière où « Parti » ou « Arrivé » est coché, si « Arrivé » ne l'est pas. -1 : pas en route.
+const enRoute=()=>{const J=res?.jours||[],f=F(),i=J.findLastIndex(j=>f[cleDep(j)]||f[cleFin(j)]);return i>=0&&!f[cleFin(J[i])]?i:-1};
+const kmGps=()=>gOn&&GP?.ok!=null?GP.ok:null;
+function recu(lon,lat,prec,t){if(!gOn||!etat.trace)return;const r=surTrace(lon,lat),prem=!GP;gEr='';
+  GP={lon,lat,prec,t,d:r.d,ok:r.d<=HORS?r.k:GP?.ok??null};
+  if(prem&&GP.ok!=null){const i=enRoute();if(i>=0&&i!=no){choisi=true;no=i;dessiner();return}}
+  progres();voirGps();diffuser();if(onglet=='carte'&&G&&$('monde'))redessin()}
+// Où on en est au km k : journée, arrêt où on est, prochain arrêt, heures (minutes du jour, à partir de t0)
+function etape(k,t0){const J=res.jours,ec=J[enRoute()],jj=ec&&k>=ec.kmDebut-1&&k<=ec.kmFin+1?ec:J.find(x=>k<=x.kmFin+.01&&k>=x.kmDebut-.01)||J.at(-1),f=F(),st=arretsDe(jj),ici=st.find(l=>!f[l.cle]&&Math.abs(l.km-k)<=.7),fait=st.find(l=>f[l.cle]&&Math.abs(l.km-k)<=.7),
+    k1=ici?ici.km:fait?Math.max(k,fait.km+.01):k,q=passage(jj),eta=x=>t0+Math.max(0,q(x)-q(k1)),v=st.filter(l=>!f[l.cle]&&l.km>k1+.01)[0],pr=res.tous.reduce((a,x)=>!a||Math.abs(x.km-k)<Math.abs(a.km-k)?x:a,null);
+  return{jj,ici,v,eta,ville:pr?.ville&&Math.abs(pr.km-k)<=25?pr.ville.split(',')[0]:'',fin:jj.nuit?jj.nuit.nom:arrive(jj)?etat.autre.arrivee:'la fin de la journée',reste:jj.kmFin-k}}
+const arretsDe=j=>j.lignes.filter(l=>l.t=='arret'&&!estArr(l)&&l.cat!='prep');
+// Appelée à chaque affichage : démarre ou arrête le suivi selon les cases « Parti » et « Arrivé »
+function voirGps(){const e=etat.trace&&gAuto?enRoute():-1,J=e<0?null:res.jours[e],cle=J?etat.file+'|'+cleDep(J):'';
+  if(gRef&&gRef!=cle){gRef='';gEr=''}
+  if(gOn&&(!J||gFich!=etat.file))return arreterGps();
+  if(J&&!gOn&&!gRef)return demarrerGps(J,cle);
+  if(gOn&&SIMU&&gJour!=cle){gJour=cle;$('gs-k').value=Math.round(J.kmDebut);return simuler_()}
+  gJour=cle;$('gs').hidden=!gOn||!SIMU;const p=$('gp');p.hidden=!gOn&&!gEr;if(p.hidden)return;
+  const h=[],al=t=>h.push(`<p class="ga">${E(t)}</p>`);if(gEr)al(gEr);if(gRef)h.push('<button type="button" id="g-re">Réessayer</button>');if(!GP){if(!gEr)h.push('<p>Recherche de ta position…</p>');p.innerHTML=h.join('');return}
+  const vieux=Date.now()-GP.t>9e4,k=GP.ok,t0=min0(GP.t);
+  if(vieux&&!gEr)al(`Signal GPS perdu. Dernière position à ${H(t0)}.`);
+  if(GP.d>HORS)al(`Tu es à ${KM(GP.d)} du trajet.${k==null?' Le suivi commencera quand tu y seras.':' La progression reprendra quand tu y reviendras.'}`);
+  if(k!=null){const{ville,ici,v,eta,fin,reste,jj}=etape(k,t0);
+    if(GP.d<=HORS)h.push(`<p><b>Km ${Math.round(k)}</b>${ville?`, près de ${E(ville)}`:''}</p>`);
+    if(ici)h.push(`<p>Tu es à ton arrêt : <b>${E(ici.nom)}</b></p>`);
+    if(v)h.push(`<p>Prochain arrêt : <b>${E(v.nom)}</b>, dans ${KM(v.km-k)}, vers ${H(eta(v.km))}</p>`);
+    h.push(reste<=1?`<p>Tu es arrivé : <b>${E(fin)}</b></p>`:`<p>Arrivée : <b>${E(fin)}</b>, dans ${KM(reste)}, vers ${H(eta(jj.kmFin))}</p>`)}
+  if(!vieux)h.push(`<p class="gm">${SIMU?'Position simulée':`Position reçue à ${H(t0)}, précise à environ ${Math.max(1,Math.round(GP.prec))} m`}. ${partageOn()?'Elle est envoyée aux personnes qui ont le lien':'Elle reste sur cet appareil'}.</p>`);
+  p.innerHTML=h.join('')}
+const eveiller=async()=>{if(SIMU||!gOn||document.hidden)return;try{gEcran=await navigator.wakeLock.request('screen')}catch{}};
+function arreterGps(er=''){gOn=false;GP=null;gEr=er;if(gId!=null)navigator.geolocation.clearWatch(gId);gId=null;clearInterval(gMin);gEcran?.release?.().catch(()=>{});gEcran=null;if(res?.jours.length)progres();voirGps();if(onglet=='carte'&&G&&$('monde'))redessin()}
+function simuler_(){const k=+$('gs-k').value,T=etat.trace;let i=1;while(i<T.length-1&&T[i].k<k)i++;const A=T[i-1],B=T[i],f=Math.max(0,Math.min(1,(k-A.k)/((B.k-A.k)||1)));recu(A.x+f*(B.x-A.x),A.y+f*(B.y-A.y),10,Date.now())}
+$('gs-k').oninput=simuler_;
+function demarrerGps(J,cle){gOn=true;GP=null;gEr='';gFich=etat.file;gJour=cle;clearInterval(gMin);gMin=setInterval(()=>{if(!SIMU)voirGps()},15e3);
+  if(SIMU){$('gs-k').max=Math.round(etat.trace.at(-1).k);$('gs-k').value=Math.round(J.kmDebut);voirGps();return simuler_()}
+  const refus=t=>{gRef=cle;arreterGps(t)}; // pas de nouvel essai avant « Réessayer » ou un autre « Parti »
+  if(!navigator.geolocation)return refus('Cet appareil ne donne pas sa position.');voirGps();eveiller();
+  gId=navigator.geolocation.watchPosition(p=>recu(p.coords.longitude,p.coords.latitude,p.coords.accuracy,p.timestamp),e=>{if(e.code==1)return refus('Localisation refusée. Permets la localisation à Voyage dans les réglages de ton appareil, puis réessaie.');gEr=e.code==2?'Position introuvable. Vérifie que la localisation est allumée.':GP?'':'Pas encore de signal GPS. Va dehors ou près d’une fenêtre.';voirGps()},{enableHighAccuracy:true,maximumAge:5e3,timeout:3e4})}
+$('gp').onclick=e=>{if(e.target.id=='g-re'){gRef='';gEr='';voirGps()}};
+$('g-auto').onchange=e=>{gAuto=e.target.checked;gRef='';gEr='';try{localStorage.setItem('pv-suivi',gAuto?'oui':'non')}catch{}voirGps()};$('g-auto').checked=gAuto;
+document.addEventListener('visibilitychange',eveiller);
 $('raf').onclick=async()=>{const b=$('raf');b.disabled=true;b.textContent='Mise à jour…';
   if(dbdoc&&!ex)try{await file;const s=await Promise.race([dbdoc.get(),new Promise((_,x)=>setTimeout(x,6000))]);if(s.exists)appliquer(s.data())}catch{$('msg').textContent='Heures recalculées, mais les données de tes autres appareils ne répondent pas.'}
   maint=Date.now();const g=no;choisi=true;calc();no=Math.min(g,res.jours.length-1);b.disabled=false;b.textContent='Rafraîchir les temps';
@@ -1113,7 +1256,7 @@ addEventListener('claude:export',e=>{try{e.detail.setRows('#bande',res.jours.map
   fetch('carte.json').then(r=>r.json()).then(g=>{G66=g;carte()}).catch(()=>{$('msg').textContent="La carte n'a pas chargé. Recharger la page."});
   // Données reçues d'un autre appareil (version appli) : la page les reprend sans perdre ta place.
   addEventListener('voyage:donnees',e=>{const d=e.detail;if(d.defauts){REG={...REG,...d.defauts.reg};adresse=d.defauts.adresse||adresse}if(d.etat){appliquer(d.etat);const g=no;avant=null;$('chg').hidden=true;try{localStorage.setItem('r66',JSON.stringify(etat))}catch{}calc();if(choisi)no=Math.min(g,Math.max(0,res.jours.length-1));if(res.jours.length)dessiner();if(onglet=='historique')historique();completerB()}});
-  try{const db=await self.claude?.use?.('db');if(!db)return;dbh=db;const d=db.doc('plan/etat');const s=await d.get();if(s.exists)appliquer(s.data());dbdoc=d;calc()}catch{}
+  try{const db=await self.claude?.use?.('db');if(!db)return;dbh=db;const d=db.doc('plan/etat');const s=await d.get();if(s.exists)appliquer(s.data());dbdoc=d;calc();if(SIMU&&location.hash=='#suivi')ouvrirVue()}catch{}
   if(!self.VOYAGE_APP)await self.REMPLACER?.();
   completerB()
 })();
