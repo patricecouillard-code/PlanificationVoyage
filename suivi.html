@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Suivi du trajet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b6e74"><meta name="color-scheme" content="light dark">
+<link rel="icon" href="icones/icone.svg">
+<style>
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(polices/overpass-400.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:700;font-display:swap;src:url(polices/overpass-700.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(polices/overpass-800.woff2) format('woff2')}
+:root{color-scheme:light dark}html,body{margin:0;height:100%;background:light-dark(#fff,#0f1f22)}
+</style>
+</head>
+<body><div id="s"></div>
+<script src="suivi.js"></script>
+<script>
+// Adresse : suivi.html#<gist>.<clé>. Lecture seule, sans compte. La clé reste dans ce navigateur : GitHub garde seulement du texte chiffré.
+(()=>{
+const S=PageSuivi(document.getElementById('s')),[id,cle]=location.hash.slice(1).split('.'),qui=location.hostname.split('.')[0];
+if(!/^[0-9a-f]{20,64}$/.test(id||'')||!cle)return S.montrer(null,null);
+const deB=t=>Uint8Array.from(atob(t.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let k=null,V=null,nv=0,vus=false,rate=0,cours=false,der=0;
+const lire1=async t=>{k??=await crypto.subtle.importKey('raw',deB(cle),'AES-GCM',false,['decrypt']);const b=deB(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},k,b.subarray(12))))};
+// L'API d'abord (toujours à jour, 60 lectures par heure par connexion), sinon les fichiers bruts (jusqu'à 5 min de retard)
+async function fichiers(){
+  try{const r=await fetch('https://api.github.com/gists/'+id,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(r.status==404)return null;
+    if(r.ok){const f=(await r.json()).files;if(f['position.txt']&&!f['position.txt'].truncated&&!f['voyage.txt']?.truncated)return{p:f['position.txt'].content,v:f['voyage.txt'].content}}}catch{}
+  const g=n=>fetch(`https://gist.githubusercontent.com/${qui}/${id}/raw/${n}.txt?t=${Date.now()}`,{cache:'no-store'}).then(r=>{if(r.status==404)throw{fini:1};if(!r.ok)throw 0;return r.text()});
+  try{return{p:await g('position'),v:await g('voyage')}}catch(x){if(x?.fini)return null;throw x}}
+async function tour(){if(cours)return;cours=true;der=Date.now();
+  try{const f=await fichiers();if(!f){rate=0;vus=true;V=null;S.montrer(null,null);return}
+    const{nv:n,...p}=await lire1(f.p);if(!V||n!=nv){V=await lire1(f.v);nv=n}vus=true;rate=0;S.montrer(V,p.phase?p:null)}
+  catch(x){if(!vus&&++rate>1)S.erreur(x?.name=='OperationError'?'Ce lien est incomplet ou abîmé. Demande qu’on te le renvoie.':'Le suivi ne répond pas. Vérifie ta connexion Internet : la page réessaie toute seule.')}
+  finally{cours=false;if(!vus&&rate==1)setTimeout(tour,1500)}}
+tour();setInterval(()=>{if(!document.hidden)tour()},9e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-der>2e4)tour()});addEventListener('hashchange',()=>location.reload());
+})();
+</script>
+</body>
+</html>

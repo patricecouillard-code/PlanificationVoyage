@@ -71,7 +71,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <p><span class="ti" id="ent"><b id="entete">Planification de Voyage</b><button type="button" class="ib" id="ent-i" hidden>i</button></span><span id="fic">Chargement…</span></p>
       <span class="barre"><button type="button" id="xlsl">Sélectionner un voyage</button><input id="xls" type="file" accept=".xls,.xlsx" aria-label="Fichier de voyage" hidden><input id="dos" type="file" webkitdirectory multiple aria-label="Dossier des voyages" hidden><button type="button" id="nv">Créer un nouveau voyage</button></span>
     </div>
-    <p id="msg" role="status" class="sous"></p><div id="fin" hidden style="margin-top:12px"><p id="fin-t" role="status" style="margin-bottom:8px;max-width:70ch"></p><button type="button" id="fin-b">Terminer ce voyage</button></div><button type="button" id="reprendre" hidden>Reprendre mes ajouts et ma progression</button>
+    <p id="msg" role="status" class="sous"></p><button type="button" id="par-x" style="margin-top:8px" hidden>Arrêter le partage du trajet</button><div id="fin" hidden style="margin-top:12px"><p id="fin-t" role="status" style="margin-bottom:8px;max-width:70ch"></p><button type="button" id="fin-b">Terminer ce voyage</button></div><button type="button" id="reprendre" hidden>Reprendre mes ajouts et ma progression</button>
     <div id="vide" class="vide" hidden>
       <div id="v-fini" hidden><h2 id="v-nom"></h2><p>Il est gardé avec ta progression, tes pleins et son historique. Si tu as coché le dernier « Arrivé » par erreur, reviens au voyage et décoche-le.</p><button type="button" id="v-ret">Revenir à ce voyage</button></div>
       <div id="v-coche"><h1>Aucun arrêt choisi pour l'instant</h1>
@@ -85,7 +85,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <div class="trajet"><div><span>Départ</span><strong id="d-nom"></strong><p id="d-det"></p></div><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h52M44 3l11 9-11 9" fill="none" stroke="#f2b632" stroke-width="4"/></svg><div><span>Arrivée prévue</span><strong id="a-nom"></strong><p id="a-det"></p></div></div>
       <p id="etat" role="status"></p>
       <p id="sys" role="status" style="font-size:15px;margin:0 0 4px"></p><p id="sye" role="alert" style="font-weight:700;margin:0 0 10px"></p>
-      <div class="direct"><button type="button" id="syb">Synchroniser</button><button type="button" id="raf">Rafraîchir les temps</button><button type="button" class="sug-b" data-sug>Suggérer un trajet</button><button type="button" id="par" hidden>Partager mon trajet</button></div>
+      <div class="direct"><button type="button" id="maj" hidden>Installer la nouvelle version</button><button type="button" id="syb">Synchroniser</button><button type="button" id="raf">Rafraîchir les temps</button><button type="button" class="sug-b" data-sug>Suggérer un trajet</button><button type="button" id="par" hidden>Partager mon trajet</button></div>
       <div id="gs" hidden><label for="gs-k">Essai dans Claude : glisse pour simuler ta position sur le trajet<input type="range" id="gs-k" min="0" max="100" step="1" value="0"></label></div>
       <div id="gp" role="status" hidden></div>
       <div class="prog" id="prog"></div>
@@ -237,6 +237,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <label class="li cu" for="g-auto"><span>Suivre ma position en route<small>De « Parti » à « Arrivé », sur cet appareil seulement</small></span><input type="checkbox" id="g-auto" checked></label>
       <p id="g-non" hidden>Pas offert pour ce voyage : son fichier n’a pas de tracé précis.</p>
     </section>
+    <section class="rc large"><h3>Version de l’appli</h3><p><b>25 décembre 2026, 16 h 48</b></p><p>L’appli se met à jour toute seule quand tu l’ouvres avec Internet.</p></section>
     <section class="rc large" id="p-sync"><h3>Mes voyages</h3><div id="sy-v"></div></section>
     <section class="rc large"><h3>Synchronisation avec GitHub</h3>
       <p>Tes données restent sur cet appareil et sont copiées dans ton dépôt privé. À faire une fois par appareil.</p>
@@ -431,7 +432,7 @@ button:disabled{opacity:1;background:light-dark(#dfe8e8,#22393d);border-color:li
 .vp small{display:block;font-size:var(--t-comp);color:var(--mut);font-weight:400}.vp small.non{color:var(--red);font-weight:700}.vpp{text-align:right;font-weight:700}
 .vp ul{list-style:none;margin:0 0 12px;padding:0 0 0 24px}.vp li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.vp li button{flex:none;min-width:100px;margin:0}
 /* Arrêts sur la barre du jour : couleur du type, jamais cachés par le curseur */
-.rail u,.rail u:last-of-type{width:18px;height:18px;margin:-9px;transform:none;background:var(--k);border:3px solid #fff;box-shadow:0 1px 4px #0006;z-index:1}.rail u.ok{background:#fff}.rail em{z-index:2}
+.rail u,.rail u:last-of-type{width:18px;height:18px;margin:-9px;transform:none;background:var(--k);border:3px solid #fff;box-shadow:0 1px 4px #0006;z-index:1}.rail u.ok{background:#fff}.rail em{z-index:2}.rail u.av{z-index:3}
 a.st{font-weight:700;color:var(--ink,#14282b);text-decoration:underline;text-decoration-color:var(--lien);text-underline-offset:3px}a.st:hover{color:var(--lien)}
 button.ib::before{content:"";position:absolute;width:24px;height:24px;border:2px solid currentColor;border-radius:50%}
 #ibulle{position:fixed;inset:auto;margin:0;width:max-content;max-width:min(680px,calc(100vw - 24px));border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fff;color:#14282b;box-shadow:0 6px 24px #0007;font-size:15px;line-height:1.5;overflow-wrap:anywhere;pointer-events:none}#ibulle div{padding-left:12px;text-indent:-12px}
@@ -493,9 +494,9 @@ function progres(){const J=res.jours,j=J[no];if(!j)return;
   const av=J.map(kmFaits),kt=J.reduce((a,x)=>a+x.km,0),a0=av[no],gk=kmGps();let kv=av.reduce((a,x)=>a+x.km,0);
   if(gk!=null&&!F()[cleFin(j)]){if(gk>=j.kmDebut&&gk<=j.kmFin)a0.km=gk-j.kmDebut;kv=Math.max(0,Math.min(kt,gk-J[0].kmDebut))}
   const pc=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0,rail=(p,x,l)=>`<div class="rail" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i>${x}<em style="left:clamp(13px,${p}%,100% - 13px)"></em></div>`;
-  const rg=gk!=null&&!F()[cleFin(j)]?gk-j.kmDebut:null; // suivi GPS : le curseur passe par-dessus les points, un arrêt dépassé disparaît
+  const rg=gk!=null&&!F()[cleFin(j)]?gk-j.kmDebut:null; // suivi GPS : points à leur vraie place, visibles sur le curseur tant que l'arrêt n'est pas dépassé, puis enlevés
   let cu=0;const p1=pc(a0.km,j.km),p2=pc(kv,kt),jf=J.filter(x=>F()[cleFin(x)]).length,fini1=!!F()[cleFin(j)];
-  $('prog').innerHTML=`<div><p><b>Jour ${j.no} : ${fini1?'terminé':Math.round(p1)+' %'}</b><span>${KM(a0.km)} sur ${KM(j.km)}${a0.total?`, ${a0.faits} ${a0.faits>1?'arrêts faits':'arrêt fait'} sur ${a0.total}`:''}</span></p>${rail(p1,(n=>a0.pts.filter(q=>rg==null||q.ok||q.km>=rg-.7).map(q=>`<u class="${q.ok?'ok':''}" style="--k:var(--${q.cat});left:${q.ok||rg!=null?`clamp(13px,${pc(q.km,j.km)}%,100% - 13px)`:`min(100% - 9px,max(${pc(q.km,j.km)}%,clamp(13px,${p1}%,100% - 13px) + ${24+17*n++}px))`}" title="${E(q.nom)}"></u>`).join(''))(0),'Progression du jour')}</div>
+  $('prog').innerHTML=`<div><p><b>Jour ${j.no} : ${fini1?'terminé':Math.round(p1)+' %'}</b><span>${KM(a0.km)} sur ${KM(j.km)}${a0.total?`, ${a0.faits} ${a0.faits>1?'arrêts faits':'arrêt fait'} sur ${a0.total}`:''}</span></p>${rail(p1,(n=>a0.pts.filter(q=>rg==null||q.ok||q.km>=rg-.7).map(q=>`<u class="${q.ok?'ok':rg!=null?'av':''}" style="--k:var(--${q.cat});left:${q.ok||rg!=null?`clamp(13px,${pc(q.km,j.km)}%,100% - 13px)`:`min(100% - 9px,max(${pc(q.km,j.km)}%,clamp(13px,${p1}%,100% - 13px) + ${24+17*n++}px))`}" title="${E(q.nom)}"></u>`).join(''))(0),'Progression du jour')}</div>
     <div><p><b>Voyage complet : ${Math.round(p2)} %</b><span>${KM(kv)} sur ${KM(kt)}, ${jf} ${jf>1?'journées terminées':'journée terminée'} sur ${J.length}</span></p>${rail(p2,J.slice(0,-1).map(x=>`<s style="left:${pc(cu+=x.km,kt)}%"></s>`).join(''),'Progression du voyage')}</div>`;
   $('chif').innerHTML=[[D(j.total),'total de la journée'],[D(j.route),'sur la route'],[D(j.arrets),`en arrêts (${nb})`],[KM(j.km),'à parcourir']].map(([a,b])=>`<div><strong>${a}</strong>${b}</div>`).join('');
 }
@@ -543,7 +544,7 @@ function dessiner(){
   for(const k of ['debut','max','voulu','vit','lente','tank','conso','detour','res'])if(document.activeElement!=$('r-'+k))$('r-'+k).value=regV()[k];
   libelle(regV().voulu);$('r-un').checked=!!regV().un;$('r-rou').checked=regV().rou!==false;{const r=regV();$('r-resd').textContent=`${Math.round(r.tank*r.res/100)} L, environ ${Math.round(r.tank*r.res/r.conso)} km`}$('r-max').disabled=$('r-voulu').disabled=!!regV().un;$('r-bar').hidden=!bro||!ok;$('rb-t').textContent=bro?(n=>`${n} ${n>1?'réglages changés, pas encore appliqués':'réglage changé, pas encore appliqué'}.`)(Object.keys(LR).filter(k=>bro[k]!==etat.reg[k]).length):'';$('rgd').disabled=Object.keys(REG).every(k=>regV()[k]===REG[k]||k=='debut'&&etat.gel.length);
   $('r-dep').value=`${String(Math.floor(regV().dep/60)).padStart(2,'0')}:${String(regV().dep%60).padStart(2,'0')}`;
-  if(!ok){montrer();voirGps();return}
+  if(!ok){montrer();voirGps();voirPar();return}
   const j=J[no],vers=j.nuit?j.nuit.ville:j.pres;
   const auj0=new Date().toDateString();
   $('bande').innerHTML=J.map((x,i)=>{const fi=!!F()[cleFin(x)],au=x.date.toDateString()==auj0,pb=!fi&&x.alertes.some(a=>a.n=='mal');return`<li><button type="button" data-j="${i}" class="${fi?'fini':au?'auj':''}${pb?' pb':''}"${pb?' aria-describedby="bulle"':''} aria-current="${i==no}" aria-label="Jour ${x.no}, ${E(jolie(x.date,{day:'numeric',month:'long'}))}, ${E(x.nuit?x.nuit.ville:x.pres)}, ${D(x.total)}${fi?', terminé':''}${au?', aujourd’hui':''}${pb?', point à corriger':''}">${fi?'✓ ':''}${x.no}<small>${E(jolie(x.date,{day:'numeric',month:'short'}))}</small></button></li>`}).join('');
@@ -586,7 +587,7 @@ function dessiner(){
   const ord={mal:0,att:1,info:2,bon:3};al.sort((a,b)=>ord[a.n]-ord[b.n]);
   $('al').innerHTML=al.map(a=>`<li class="${a.n}"><b>${NIV[a.n]}</b>${E(a.x)}</li>`).join('')||'<li>Rien à signaler.</li>';
   $('tjt').textContent=`${J.length} ${J.length>1?'journées':'journée'}, ${KM(J.reduce((a,x)=>a+x.km,0))} en tout${J.some(x=>x.alertes.some(a=>a.n=='mal'))?'. « ! » : un point à corriger, passe la souris ou touche la case pour le voir.':''}`;
-  noteDetour();journal();candidats();montrer();voirGps();voirPar();diffuser();$('g-non').hidden=!!etat.trace;$('g-auto').disabled=!etat.trace;
+  noteDetour();journal();candidats();montrer();voirGps();voirPar();diffuser(true);$('g-non').hidden=!!etat.trace;$('g-auto').disabled=!etat.trace;
 }
 // ---- Ravitaillement et ajout d'arrêts ----
 const $CA=v=>v.toLocaleString('fr-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0}),PL=v=>v.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $/L';
@@ -1130,36 +1131,57 @@ $('r-un').onchange=e=>changerReg(unJour(regV(),e.target.checked));
 $('rb-ok').onclick=()=>{if(bro)apercu(bro,['max','voulu','vit','lente','un'].some(k=>bro[k]!==etat.reg[k]))};
 $('rb-x').onclick=()=>{bro=null;dessiner()};
 // ---- Partage : contacts (un document par contact, contacts/<id>) et envoi du lien ----
-// Lien d'essai : il ouvre la page du contact dans Claude, avec le compte de la personne qui essaie. build_app.py le vide pour l'appli : les contacts et l'envoi y marchent avec un message d'essai, mais aucune position ne part tant que le vrai lien n'existe pas.
-let LIEN='',CTS=null,ctV='liste',ctId=null,ctEff=null,ctMsg='',ctErr=false;const ctSel=new Set(),ctOuv=new Set();
+// Claude : lien d'essai vers la page du contact, avec le compte de la personne qui essaie (build_app.py le vide pour l'appli).
+// Appli : suivi.html#<gist>.<clé>, connu après le premier envoi.
+const LIENC='';
+const lien=()=>!partageOn()?'':self.VOYAGE_APP?parG.id?new URL('suivi.html',location.href.split('#')[0]).href+'#'+parG.id+'.'+parG.cle:'':LIENC;
+let CTS=null,ctV='liste',ctId=null,ctEff=null,ctMsg='',ctErr=false;const ctSel=new Set(),ctOuv=new Set();
 // Un seul format : 418 555-0123 (10 chiffres), mis en place pendant la frappe. Le 1 du début est enlevé, un numéro collé est accepté.
 const telC=t=>String(t).replace(/\D/g,'').replace(/^1/,'').slice(0,10),telF=d=>d.slice(0,3)+(d.length>3?' '+d.slice(3,6):'')+(d.length>6?'-'+d.slice(6):'');
 const telN=t=>/^[2-9]\d{2}[2-9]\d{6}$/.test(telC(t))?'+1'+telC(t):'';
 const telB=n=>/^\+1\d{10}$/.test(n)?`${n.slice(2,5)} ${n.slice(5,8)}-${n.slice(8)}`:n;
-const ctTexte=()=>!LIEN?'Essai d’envoi à partir de Planification de Voyage. Le lien de suivi viendra plus tard.':`Bonjour! Tu peux suivre mon trajet${etat.autre?` de ${etat.autre.depart.split(',')[0]} à ${etat.autre.arrivee.split(',')[0]}`:''} ici : ${LIEN}`;
+const ctTexte=()=>`Bonjour! Tu peux suivre mon trajet${etat.autre?` de ${etat.autre.depart.split(',')[0]} à ${etat.autre.arrivee.split(',')[0]}`:''} ici : ${lien()}`;
 const ctChoisis=()=>(CTS||[]).filter(c=>ctSel.has(c.id));
-function voirPar(){const o=partageOn();$('par').hidden=!res?.jours[no];$('par').setAttribute('aria-pressed',o);$('par').textContent=o?'Partage en marche':'Partager mon trajet'}
-// ---- Partage de la position. Deux documents : partage/voyage (trajet et arrêts) et partage/position. Rien ne part sans « Commencer le partage ».
-// Version Claude seulement pour l'instant : dans l'appli, peutPar() est faux tant que LIEN est vide, donc aucune position n'est écrite.
-const peutPar=()=>!!LIEN;
-let parE=false,PAR='',parV='',parA=null,parH=null,parF=Promise.resolve(),parP=null;try{PAR=localStorage.getItem('pv-partage')||''}catch{}
-const partageOn=()=>!!PAR&&PAR==etat.file&&peutPar();
-const garderPar=f=>{PAR=f;parV='';parP=null;try{f?localStorage.setItem('pv-partage',f):localStorage.removeItem('pv-partage')}catch{}};
+function voirPar(){const o=partageOn();$('par').hidden=!res?.jours[no];$('par-x').hidden=!parG||parG.eff||parG.f==etat.file;$('par').setAttribute('aria-pressed',o);$('par').textContent=o?'Partage en marche':'Partager mon trajet'}
+// ---- Partage de la position. Rien ne part sans « Commencer le partage » ou l'envoi du lien.
+// Claude : documents partage/voyage et partage/position de la base de l'artefact. Appli : un gist secret du compte relié, chiffré (AES-GCM);
+// la clé est seulement dans le lien, après le #, que les navigateurs n'envoient à aucun serveur. « Arrêter » efface le gist : le lien est mort.
+const APPLI=!!self.VOYAGE_APP,peutPar=()=>!!dbh&&(!APPLI||!!self.GIST);
+let parE=false,parG=null,parV='',parA=null,parH=null,parF=Promise.resolve(false),parP=null,parT=0;
+try{const x=localStorage.getItem('pv-partage');if(x)parG=x[0]=='{'?JSON.parse(x):{f:x};parP=parG?.p||null}catch{}
+const partageOn=()=>!!parG&&!parG.eff&&parG.f==etat.file&&peutPar();
+const garderPar=g=>{if(!g||g.f!=parG?.f){parV='';parP=null}parG=g;try{g?localStorage.setItem('pv-partage',JSON.stringify(g)):localStorage.removeItem('pv-partage')}catch{}};
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),deB=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function chiffrer(cle,o){const k=await crypto.subtle.importKey('raw',deB(cle),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)))),t=new Uint8Array(12+c.length);t.set(iv);t.set(c,12);let s='';for(let i=0;i<t.length;i+=8192)s+=String.fromCharCode(...t.subarray(i,i+8192));return btoa(s)}
+async function transmettre(a){
+  if(!APPLI){if(a.V)await dbh.doc('partage/voyage').set(a.V);if(a.P)await dbh.doc('partage/position').set(a.P);return}
+  const g=parG,files={};if(a.V){g.nv=(g.nv||0)+1;files['voyage.txt']={content:await chiffrer(g.cle,a.V)}}
+  if(a.P||a.V)files['position.txt']={content:await chiffrer(g.cle,{...(a.P||g.p),nv:g.nv})};
+  const j=await self.GIST(g.id?'PATCH':'POST',g.id||'',{...(g.id?{}:{public:false,description:'Suivi de trajet (chiffré)'}),files});
+  if(parG===g){if(!g.id)g.id=j.id;if(a.P)g.p=a.P;garderPar(g)}else if(!g.id)await self.GIST('DELETE',j.id)} // arrêté pendant l'envoi
 function paquet(){const J=res.jours,f=F(),e=enRoute(),der=J.findLastIndex(j=>f[cleFin(j)]),A=etat.autre;
   const V={dep:A?.depart||J[0].depart.nom,arr:A?.arrivee||J.at(-1).nuit?.nom||J.at(-1).pres||'',km:Math.round(J.at(-1).kmFin),trace:etat.trace.map(p=>[p.x,p.y,p.k]),jours:J.map(j=>({no:j.no,a:Math.round(j.kmDebut),b:Math.round(j.kmFin),nuit:j.nuit?.nom||'',arrets:arretsDe(j).map(l=>({nom:l.nom,ville:l.ville||res.tous.find(x=>x.c==l.c)?.ville||'',km:l.km,cat:l.cat,fait:!!f[l.cle]}))}))};
   let P=null;const lieu=parP?{lon:parP.lon,lat:parP.lat}:{};
   if(e<0)P=der<0?{phase:'avant',j:0,k:0,t:Date.now()}:der==J.length-1&&auBout()?{phase:'fin',j:der,k:V.km,t:Date.now(),...lieu}:{phase:'nuit',j:der,k:J[der].kmFin,t:Date.now(),lieu:J[der].nuit?.nom||(J[der].pres?'Près de '+J[der].pres:''),...lieu};
   else if(GP&&GP.ok!=null){const t0=min0(GP.t),x=etape(GP.ok,t0),h=m=>GP.t+(m-t0)*6e4;P={phase:'route',j:J.indexOf(x.jj),k:GP.ok,t:GP.t,lon:GP.lon,lat:GP.lat,ville:x.ville,ici:x.ici?.nom||'',hors:GP.d>HORS?GP.d:0,proch:x.v?{nom:x.v.nom,km:x.v.km-GP.ok,h:h(x.eta(x.v.km))}:null,fin:x.reste>1?{nom:x.fin,km:x.reste,h:h(x.eta(x.jj.kmFin))}:null}}
+  else if(parP?.phase!='route')P={phase:'route',j:e,k:J[e].kmDebut,t:Date.now()}; // parti, mais pas encore de signal GPS
   return{V,P}}
-function diffuser(){if(!partageOn()||!dbh||!etat.trace||!res?.jours.length)return;const{V,P}=paquet(),sv=JSON.stringify(V);
+function diffuser(vite){if(!partageOn()||!etat.trace||!res?.jours.length)return;if(APPLI&&!vite&&parP?.lon!=null&&Date.now()-parT<15e3)return;parT=Date.now();
+  const{V,P}=paquet(),sv=JSON.stringify(V);
   const memeP=P&&parP&&P.phase!='route'&&parP.phase==P.phase&&parP.j==P.j; // à l'arrêt : l'heure de la dernière nouvelle ne bouge pas
-  parA={V:sv!=parV?V:parA?.V||null,P:P&&!memeP?P:parA?.P||null};parV=sv;if(P&&!memeP)parP=P;
-  if((parA.V||parA.P)&&!parH)parH=setTimeout(envoyerPar,SIMU?700:12e4)}
+  const neufV=sv!=parV,urgent=neufV||P&&(P.phase!=parP?.phase||P.lon!=null&&parP?.lon==null);
+  parA={V:neufV?V:parA?.V||null,P:P&&!memeP?P:parA?.P||null};parV=sv;if(P&&!memeP)parP=P;
+  if(!parA.V&&!parA.P)return;if(APPLI&&urgent&&parH){clearTimeout(parH);parH=null}
+  if(!parH)parH=setTimeout(envoyerPar,!APPLI?700:urgent?3e3:12e4)}
 // Vrai si tout est parti. Un échec s'affiche sous le titre, et le prochain envoi reprend tout.
-function envoyerPar(){clearTimeout(parH);parH=null;const a=parA;parA=null;if(!a||!PAR)return parF;
-  return parF=parF.then(async()=>{if(!PAR)return false;if(a.V)await dbh.doc('partage/voyage').set(a.V);if(a.P)await dbh.doc('partage/position').set(a.P);if(parE){parE=false;$('msg').textContent=''}return true}).catch(()=>{parV='';parE=true;$('msg').textContent='Le partage n’a pas pu envoyer ta position. Il réessaiera au prochain changement.';return false})}
-async function commencerPar(){garderPar(etat.file);diffuser();const e=envoyerPar();voirPar();voirGps();return Promise.race([e,new Promise(r=>setTimeout(()=>r(false),1e4))])}
-async function arreterPar(){clearTimeout(parH);parH=null;parA=null;garderPar('');await parF;await dbh.doc('partage/voyage').delete();await dbh.doc('partage/position').delete()}
+function envoyerPar(){clearTimeout(parH);parH=null;const a=parA,g=parG;parA=null;if(!a||!g)return parF;
+  return parF=parF.then(async()=>{if(parG!==g)return false;await transmettre(a);if(parE){parE=false;$('msg').textContent=''}return true}).catch(x=>{parV='';parE=true;$('msg').textContent='Ta position n’a pas pu être partagée. '+(x?.message&&APPLI?x.message:'Nouvel essai au prochain changement.');return false})}
+async function commencerPar(){if(parG&&(parG.eff||parG.f!=etat.file))try{await arreterPar()}catch{$('msg').textContent='L’ancien partage n’a pas pu être effacé. Vérifie ta connexion, puis réessaie.';return false}
+  if(!partageOn())garderPar({f:etat.file,...(APPLI?{cle:b64u(crypto.getRandomValues(new Uint8Array(16)))}:{})});parV='';diffuser(true);const e=envoyerPar();voirPar();voirGps();return Promise.race([e,new Promise(r=>setTimeout(()=>r(false),15e3))])}
+async function arreterPar(){clearTimeout(parH);parH=null;parA=null;const g=parG;if(!g)return;g.eff=1;garderPar(g);await parF;
+  if(APPLI){if(g.id)await self.GIST('DELETE',g.id)}else{await dbh.doc('partage/voyage').delete();await dbh.doc('partage/position').delete()}garderPar(null)}
+// Effacement manqué faute d'Internet, ou voyage terminé depuis 12 h : on efface à la prochaine ouverture
+const nettoyerPar=()=>{if(parG&&peutPar()&&(parG.eff||parG.p?.phase=='fin'&&Date.now()-parG.p.t>432e5))arreterPar().then(voirPar,()=>{})};addEventListener('online',nettoyerPar);
 // Essai : le même écran que la personne qui a le lien, mis à jour en direct par la base de données de la page
 let vueS=null,vueU=[];
 function ouvrirVue(){if(vueS)return;$('ptd').close();$('vue').hidden=false;document.body.style.overflow='hidden';$('vue').scrollTop=0;vueS=PageSuivi($('vue-c'));let v,p,vV=false,vP=false;const m=()=>{if(vV&&vP)vueS?.montrer(v,p)};
@@ -1169,10 +1191,11 @@ $('vue-x').onclick=()=>{vueU.forEach(u=>u?.());vueU=[];vueS?.fermer();vueS=null;
 async function lireCt(){try{const s=dbh?await dbh.collection('contacts').get():null;CTS=(s?.docs||[]).map(d=>({...d.data(),id:d.id}))}catch{CTS=CTS||[];ctMsg='Les contacts n’ont pas pu être lus. Vérifie ta connexion, puis réessaie.';ctErr=true}CTS.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'))}
 function dessinerCt(){const C=$('pt-c'),n=ctChoisis().length,m=ctMsg?`<p role="status"${ctErr?' class="er"':''}>${E(ctMsg)}</p>`:'';
   if(ctV=='fiche'){const c=CTS.find(c=>c.id==ctId);C.innerHTML=`<h3>${c?'Modifier le contact':'Ajouter un contact'}</h3><form id="ct-f"><div class="ch"><label for="ct-n">Nom<input id="ct-n" maxlength="60" autocomplete="off" value="${E(c?.nom||'')}"></label><label for="ct-t">Cellulaire<input id="ct-t" type="tel" inputmode="tel" placeholder="418 555-0123" autocomplete="off" value="${E(c?telB(c.tel):'')}"></label></div>${m}<div class="bt"><button type="submit">Enregistrer</button><button type="button" data-ct="liste">Annuler</button></div></form>`;$('ct-n').focus();return}
-  if(ctV=='envoi'){C.innerHTML=`<p>Un texto par personne, pour que personne ne voie le numéro des autres. Ton téléphone ouvre le texto déjà écrit : il te reste à appuyer sur « Envoyer ».${LIEN?' Le partage commence dès le premier texto.':''}</p>${ctChoisis().map(c=>`<div class="ct"><div><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}${ctOuv.has(c.id)?', texto ouvert':''}</p></span></div><div class="bt"><button type="button" data-ct="texto" data-id="${E(c.id)}">${ctOuv.has(c.id)?'Rouvrir le texto':'Ouvrir le texto'}</button></div></div>`).join('')}${m}<h3>Message</h3><p class="ms">${E(ctTexte())}</p><div class="bt"><button type="button" data-ct="liste">Retour</button><button type="button" data-ct="fermer">Fermer</button></div>`;return}
-  const on=partageOn(),tr=!!etat.trace;C.innerHTML=`${!LIEN?'<div class="pa"><b>Essai d’envoi</b><p>Le lien de suivi n’existe pas encore. Un message d’essai sera envoyé, et ta position reste sur cet appareil.</p></div>':`<p>La personne qui ouvre le lien verra ta position exacte, tes arrêts et ton arrivée prévue.</p><div class="pa"><b>${on?'Partage en marche':'Partage arrêté'}</b><p>${!tr?'Pas offert pour ce voyage : son fichier n’a pas de tracé précis.':on?'Ta position part quand tu es en route, de « Parti » à « Arrivé ». Elle est effacée quand tu arrêtes.':'Personne ne voit ta position.'}</p><div class="bt"><button type="button" data-ct="${on?'stop':'go'}"${tr?'':' disabled'}>${on?'Arrêter le partage':'Commencer le partage'}</button>${SIMU?'<button type="button" data-ct="vue">Voir comme un contact</button>':''}</div></div>`}<h3>À qui l’envoyer</h3>${!CTS?'<p>Chargement…</p>':CTS.length?CTS.map(c=>`<div class="ct"><label for="ct-${E(c.id)}"><input type="checkbox" id="ct-${E(c.id)}" data-sel="${E(c.id)}"${ctSel.has(c.id)?' checked':''}><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}</p></span></label>${ctEff==c.id?`<div class="bt"><button type="button" data-ct="oui" data-id="${E(c.id)}">Oui, effacer</button><button type="button" data-ct="non">Non</button></div>`:`<div class="bt"><button type="button" data-ct="fiche" data-id="${E(c.id)}" aria-label="Modifier ${E(c.nom)}">Modifier</button><button type="button" data-ct="eff" data-id="${E(c.id)}" aria-label="Effacer ${E(c.nom)}">Effacer</button></div>`}</div>`).join(''):'<p>Aucun contact pour l’instant.</p>'}${m}
-    <div class="bt"><button type="button" data-ct="fiche"${CTS?'':' disabled'}>Ajouter un contact</button></div>
-    <h3>${LIEN?'Envoyer le lien':'Envoyer le message d’essai'}</h3><div class="bt" style="margin-top:8px"><button type="button" data-ct="envoi"${n?'':' disabled'}>Envoyer par texto${n?` (${n})`:''}</button><button type="button" data-ct="autre">Autre appli (Messenger…)</button><button type="button" data-ct="fermer">Fermer</button></div>`}
+  if(ctV=='num'){const x=ctAtt[0];C.innerHTML=`<h3>Quel numéro pour ${E(x.nom)}?</h3><p>Cette personne a plus d’un numéro dans ton téléphone. Choisis son cellulaire.</p><div class="bt">${x.tels.map(t=>`<button type="button" data-ct="num" data-t="${E(t)}">${E(telB(t))}</button>`).join('')}<button type="button" data-ct="passer">Ne pas ajouter</button></div>`;return}
+  if(ctV=='envoi'){C.innerHTML=`<p>Un texto par personne, pour que personne ne voie le numéro des autres. Ton téléphone ouvre le texto déjà écrit : il te reste à appuyer sur « Envoyer ».</p>${ctChoisis().map(c=>`<div class="ct"><div><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}${ctOuv.has(c.id)?', texto ouvert':''}</p></span></div><div class="bt"><button type="button" data-ct="texto" data-id="${E(c.id)}">${ctOuv.has(c.id)?'Rouvrir le texto':'Ouvrir le texto'}</button></div></div>`).join('')}${m}<h3>Message</h3><p class="ms">${E(ctTexte())}</p><div class="bt"><button type="button" data-ct="liste">Retour</button><button type="button" data-ct="fermer">Fermer</button></div>`;return}
+  const on=partageOn(),tr=!!etat.trace;C.innerHTML=`<p>La personne qui ouvre le lien verra ta position exacte, tes arrêts et ton arrivée prévue.</p><div class="pa"><b>${on?'Partage en marche':'Partage arrêté'}</b><p>${!tr?'Pas offert pour ce voyage : son fichier n’a pas de tracé précis.':on?'Ta position part quand tu es en route, de « Parti » à « Arrivé ». Elle est effacée quand tu arrêtes, et le lien ne marche plus.':'Personne ne voit ta position.'}</p><div class="bt"><button type="button" data-ct="${on?'stop':'go'}"${tr?'':' disabled'}>${on?'Arrêter le partage':'Commencer le partage'}</button>${SIMU?'<button type="button" data-ct="vue">Voir comme un contact</button>':''}</div></div><h3>À qui l’envoyer</h3>${!CTS?'<p>Chargement…</p>':CTS.length?CTS.map(c=>`<div class="ct"><label for="ct-${E(c.id)}"><input type="checkbox" id="ct-${E(c.id)}" data-sel="${E(c.id)}"${ctSel.has(c.id)?' checked':''}><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}</p></span></label>${ctEff==c.id?`<div class="bt"><button type="button" data-ct="oui" data-id="${E(c.id)}">Oui, effacer</button><button type="button" data-ct="non">Non</button></div>`:`<div class="bt"><button type="button" data-ct="fiche" data-id="${E(c.id)}" aria-label="Modifier ${E(c.nom)}">Modifier</button><button type="button" data-ct="eff" data-id="${E(c.id)}" aria-label="Effacer ${E(c.nom)}">Effacer</button></div>`}</div>`).join(''):'<p>Aucun contact pour l’instant.</p>'}${m}
+    <div class="bt">${carnet||SIMU?`<button type="button" data-ct="carnet"${CTS?'':' disabled'}>Choisir dans mon téléphone</button>`:''}<button type="button" data-ct="fiche"${CTS?'':' disabled'}>Ajouter un contact</button></div>
+    <h3>Envoyer le lien</h3><div class="bt" style="margin-top:8px"><button type="button" data-ct="envoi"${n?'':' disabled'}>Envoyer par texto${n?` (${n})`:''}</button><button type="button" data-ct="autre">Autre appli (Messenger…)</button><button type="button" data-ct="fermer">Fermer</button></div>`}
 const dire=(t,e=false)=>{ctMsg=t;ctErr=e;dessinerCt()};
 $('par').onclick=async()=>{ctV='liste';ctEff=null;ctMsg='';ctErr=false;ctOuv.clear();dessinerCt();$('ptd').showModal();await lireCt();for(const i of[...ctSel])if(!CTS.some(c=>c.id==i))ctSel.delete(i);if(ctV=='liste')dessinerCt()};
 $('pt-c').onchange=e=>{const i=e.target.dataset.sel;if(!i)return;e.target.checked?ctSel.add(i):ctSel.delete(i);ctMsg='';dessinerCt();$('ct-'+i)?.focus()};
@@ -1182,16 +1205,34 @@ $('pt-c').onsubmit=async e=>{e.preventDefault();const nom=$('ct-n').value.trim()
   const x=CTS.find(c=>c.tel==tel&&c.id!=ctId);if(x)return g(`Ce numéro est déjà dans tes contacts : ${x.nom}.`,'ct-t');
   const id=ctId||'c'+Date.now();try{if(!dbh)throw 0;await dbh.doc('contacts/'+id).set({nom,tel})}catch{return g('Le contact n’a pas pu être enregistré. Réessaie.','ct-n')}
   if(!ctId)ctSel.add(id);CTS=CTS.filter(c=>c.id!=id).concat({id,nom,tel}).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));ctV='liste';dire(`${nom} est enregistré.`)};
+$('par-x').onclick=async()=>{const b=$('par-x');b.disabled=true;try{await arreterPar();$('msg').textContent='Le partage est arrêté. Ta position est effacée et le lien ne marche plus.'}catch{$('msg').textContent='La dernière position n’a pas pu être effacée. Ce sera fait dès que tu auras Internet, avec l’appli ouverte.'}b.disabled=false;voirPar()};
+// Carnet du téléphone (Chrome sur Android) : la personne choisie est gardée dans les contacts de l'appli. Le carnet lui-même n'est jamais lu au complet.
+const carnet='contacts'in navigator&&'ContactsManager'in self;let ctAtt=[],ctAj=[],ctNon=[];
+async function garderCt(nom,tel){if(CTS.some(c=>c.tel==tel)){ctNon.push(`${nom} est déjà dans tes contacts`);return}
+  const id='c'+Date.now()+Math.floor(Math.random()*1e3);try{if(!dbh)throw 0;await dbh.doc('contacts/'+id).set({nom,tel})}catch{ctNon.push(`${nom} n’a pas pu être enregistré`);return}
+  CTS=CTS.concat({id,nom,tel}).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));ctSel.add(id);ctAj.push(nom)}
+async function suiteCarnet(){while(ctAtt.length){const x=ctAtt[0];if(x.tels.length>1){ctV='num';return dire('')}ctAtt.shift();if(x.tels.length)await garderCt(x.nom,x.tels[0]);else ctNon.push(`${x.nom} n’a pas de numéro du Canada ou des États-Unis`)}
+  ctV='liste';dire([ctAj.length?`${ctAj.join(', ')} ${ctAj.length>1?'sont enregistrés':'est enregistré'}`:'',...ctNon].filter(Boolean).map(t=>t+'.').join(' '),!ctAj.length&&!!ctNon.length)}
+async function choisirCarnet(){if(!carnet)return dire('Essai dans Claude : dans l’appli, ton téléphone ouvrirait maintenant son carnet. La personne choisie resterait dans cette liste.');
+  let L;try{L=await navigator.contacts.select(['name','tel'],{multiple:true})}catch{return dire('Le carnet du téléphone ne s’est pas ouvert. Réessaie, ou ajoute le contact à la main.',true)}
+  if(!L.length)return dire('');ctAj=[];ctNon=[];ctAtt=L.map(c=>({nom:(c.name?.[0]||'Sans nom').trim().slice(0,60),tels:[...new Set((c.tel||[]).map(telN).filter(Boolean))]}));return suiteCarnet()}
+// Le lien doit exister avant d'écrire le message
+async function lancer(){if(partageOn()&&lien())return true;if(!etat.trace){dire('Le partage n’est pas offert pour ce voyage : son fichier n’a pas de tracé précis.',true);return false}
+  if(!peutPar()){dire('Le partage a besoin de GitHub. Relie cet appareil dans Réglages.',true);return false}
+  dire('Préparation du lien…');if(await commencerPar()&&lien())return true;const m=$('msg').textContent;if(APPLI&&!parG?.id){garderPar(null);voirPar()}dire(m||'Le lien n’a pas pu être préparé. Vérifie ta connexion, puis réessaie.',true);return false}
 $('pt-c').onclick=async e=>{const b=e.target.closest('[data-ct]');if(!b)return;const a=b.dataset.ct,id=b.dataset.id||null;
   if(a=='fermer')return $('ptd').close();
   if(a=='vue')return ouvrirVue();
-  if(a=='go'){if(!dbh)return dire('Le partage n’a pas pu commencer. Vérifie ta connexion, puis réessaie.',true);dire('Le partage commence…');return await commencerPar()?dire('Le partage est commencé. La personne qui ouvre le lien te voit maintenant.'):dire('Le partage est commencé, mais ta position n’est pas encore partie. Vérifie ta connexion.',true)}
-  if(a=='stop'){try{await arreterPar();voirPar();voirGps();return dire('Le partage est arrêté. Ta position est effacée.')}catch{voirPar();return dire('Le partage est arrêté sur cet appareil, mais la dernière position n’a pas pu être effacée. Réessaie avec Internet : commence, puis arrête.',true)}}
+  if(a=='carnet')return choisirCarnet();
+  if(a=='num'||a=='passer'){const x=ctAtt.shift();if(a=='num')await garderCt(x.nom,b.dataset.t);return suiteCarnet()}
+  if(a=='go')return await lancer()&&dire('Le partage est commencé. La personne qui ouvre le lien te voit maintenant.');
+  if(a=='stop'){try{await arreterPar();voirPar();voirGps();return dire('Le partage est arrêté. Ta position est effacée.')}catch{voirPar();return dire('Le partage est arrêté, mais la dernière position n’a pas pu être effacée. Ce sera fait dès que tu auras Internet, avec l’appli ouverte.',true)}}
+  if(a=='envoi'&&!await lancer())return;
   if(a=='liste'||a=='fiche'||a=='envoi'){ctV=a;ctId=a=='fiche'?id:null;ctEff=null;return dire('')}
   if(a=='eff'||a=='non'){ctEff=a=='eff'?id:null;return dire('')}
   if(a=='oui'){const c=CTS.find(c=>c.id==id);try{if(!dbh)throw 0;await dbh.doc('contacts/'+id).delete()}catch{return dire('Le contact n’a pas pu être effacé. Réessaie.',true)}CTS=CTS.filter(c=>c.id!=id);ctSel.delete(id);ctEff=null;return dire(`${c.nom} est effacé.`)}
-  if(a=='texto'){const c=CTS.find(c=>c.id==id);ctOuv.add(id);if(peutPar()&&!partageOn()&&etat.trace&&dbh)commencerPar();if(SIMU)return dire(`Essai dans Claude : aucun texto n’est parti. Dans l’appli, ton téléphone ouvrirait maintenant celui pour ${c.nom}.${partageOn()?' Le partage est commencé.':''}`);dire('');location.href=`sms:${c.tel}?body=${encodeURIComponent(ctTexte())}`;return}
-  if(a=='autre'){if(peutPar()&&!partageOn()&&etat.trace&&dbh)commencerPar();if(SIMU)return dire(`Essai dans Claude : rien n’est parti. Dans l’appli, ton téléphone ouvrirait maintenant son menu de partage.${partageOn()?' Le partage est commencé.':''}`);if(!navigator.share)return dire('Cet appareil n’a pas de menu de partage.',true);try{await navigator.share({text:ctTexte()})}catch(x){if(x.name!='AbortError')dire('Le menu de partage ne s’est pas ouvert. Réessaie.',true)}}};
+  if(a=='texto'){const c=CTS.find(c=>c.id==id);ctOuv.add(id);if(SIMU)return dire(`Essai dans Claude : aucun texto n’est parti. Dans l’appli, ton téléphone ouvrirait maintenant celui pour ${c.nom}.${partageOn()?' Le partage est commencé.':''}`);dire('');location.href=`sms:${c.tel}?body=${encodeURIComponent(ctTexte())}`;return}
+  if(a=='autre'){if(!await lancer())return;if(SIMU)return dire(`Essai dans Claude : rien n’est parti. Dans l’appli, ton téléphone ouvrirait maintenant son menu de partage.${partageOn()?' Le partage est commencé.':''}`);if(!navigator.share)return dire('Cet appareil n’a pas de menu de partage.',true);dire('');try{await navigator.share({text:ctTexte()})}catch(x){if(x.name!='AbortError')dire(x.name=='NotAllowedError'?'Le lien est prêt. Touche encore « Autre appli » pour l’envoyer.':'Le menu de partage ne s’est pas ouvert. Réessaie.',x.name!='NotAllowedError')}}};
 // ---- Suivi GPS : la position reste en mémoire, jamais enregistrée ni envoyée ----
 let gAuto=true,gRef='',gJour=null;try{gAuto=localStorage.getItem('pv-suivi')!='non'}catch{} // réglage propre à chaque appareil
 let gOn=false,GP=null,gId=null,gEr='',gEcran=null,gFich='',gMin=null;
@@ -1256,12 +1297,19 @@ addEventListener('claude:export',e=>{try{e.detail.setRows('#bande',res.jours.map
   fetch('carte.json').then(r=>r.json()).then(g=>{G66=g;carte()}).catch(()=>{$('msg').textContent="La carte n'a pas chargé. Recharger la page."});
   // Données reçues d'un autre appareil (version appli) : la page les reprend sans perdre ta place.
   addEventListener('voyage:donnees',e=>{const d=e.detail;if(d.defauts){REG={...REG,...d.defauts.reg};adresse=d.defauts.adresse||adresse}if(d.etat){appliquer(d.etat);const g=no;avant=null;$('chg').hidden=true;try{localStorage.setItem('r66',JSON.stringify(etat))}catch{}calc();if(choisi)no=Math.min(g,Math.max(0,res.jours.length-1));if(res.jours.length)dessiner();if(onglet=='historique')historique();completerB()}});
-  try{const db=await self.claude?.use?.('db');if(!db)return;dbh=db;const d=db.doc('plan/etat');const s=await d.get();if(s.exists)appliquer(s.data());dbdoc=d;calc();if(SIMU&&location.hash=='#suivi')ouvrirVue()}catch{}
+  try{const db=await self.claude?.use?.('db');if(!db)return;dbh=db;const d=db.doc('plan/etat');const s=await d.get();if(s.exists)appliquer(s.data());dbdoc=d;calc();nettoyerPar();if(SIMU&&location.hash=='#suivi')ouvrirVue()}catch{}
   if(!self.VOYAGE_APP)await self.REMPLACER?.();
   completerB()
 })();
 }
 </script>
-<script>if('serviceWorker'in navigator&&location.protocol=='https:'||location.hostname=='127.0.0.1')navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>
+<script>
+if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='127.0.0.1'))(()=>{
+  const avait=!!navigator.serviceWorker.controller,t0=Date.now(),b=document.getElementById('maj');let fait=false,der=0,R=null;
+  const recharger=()=>{if(!fait){fait=true;location.reload()}};b.onclick=recharger;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!avait)return;if(document.hidden||Date.now()-t0<2e4&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,select,textarea'))recharger();else b.hidden=false});
+  const voir=()=>{if(R&&!document.hidden&&Date.now()-der>6e4){der=Date.now();R.update().catch(()=>{})}};
+  navigator.serviceWorker.register('sw.js').then(r=>{R=r;voir()}).catch(()=>{});document.addEventListener('visibilitychange',voir)})();
+</script>
 </body>
 </html>

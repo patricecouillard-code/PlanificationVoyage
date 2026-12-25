@@ -65,6 +65,14 @@ const attente=v=>{try{v?localStorage.setItem('pv-attente','1'):localStorage.remo
 const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(o)},de64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function gh(c,u,o={}){let r;try{r=await fetch('https://api.github.com/repos/'+c.depot+u,{...o,cache:'no-store',headers:{Authorization:'Bearer '+c.jeton,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...o.headers}})}catch{throw Error('Pas de connexion Internet. Tes changements sont gardés ici et partiront plus tard.')}
   if(r.status==401||r.status==403)throw Error('GitHub refuse le jeton. Il est peut-être expiré, ou il n’a pas accès au dépôt de données.');return r}
+// Partage du trajet : gists du même compte. Le jeton a besoin de la permission de compte « Gists : Read and write ».
+g.GIST=async(m,id,corps)=>{const c=cfg();if(!c.jeton)throw Error('GitHub n’est pas relié à cet appareil : voir Réglages.');let r;
+  try{r=await fetch('https://api.github.com/gists'+(id?'/'+id:''),{method:m,cache:'no-store',headers:{Authorization:'Bearer '+c.jeton,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},...(corps?{body:txt(corps)}:{})})}catch{throw Error('Pas de connexion Internet.')}
+  if(m=='DELETE'&&(r.ok||r.status==404))return null;
+  if(r.status==401)throw Error('GitHub refuse le jeton. Il est peut-être expiré.');
+  if(r.status==403||r.status==404&&!id)throw Error('Il manque la permission « Gists » à ton jeton GitHub.');
+  if(r.status==404)throw Error('Ce partage n’existe plus. Arrête-le, puis recommence.');
+  if(!r.ok)throw Error('GitHub a répondu '+r.status+'.');return r.json()};
 async function lire(c){const r=await gh(c,'/contents/'+FICHIER);if(r.status==404)return null;if(!r.ok)throw Error('GitHub a répondu '+r.status+'. Réessaie plus tard.');
   const j=await r.json();let t=j.content;if(!t&&j.size){const q=await gh(c,'/git/blobs/'+j.sha);if(!q.ok)throw Error('Le fichier de données n’a pas pu être lu.');t=(await q.json()).content}
   let d;try{d=JSON.parse(de64(t||''))}catch{}if(!valide(d))throw Error('Le fichier de données sur GitHub est illisible. Je n’y touche pas, pour ne rien effacer.');return{sha:j.sha,d}}

@@ -41,5 +41,5 @@ g.PageSuivi=el=>{let V=null,P=null,vu=false;
       <main>${ca?`<div class="ca">${ca}</div>`:''}${carte(V,p,fond)}${p.lon!=null&&p.phase!='avant'?`<a href="https://www.google.com/maps/search/?api=1&query=${+p.lat.toFixed(5)},${+p.lon.toFixed(5)}" target="_blank" rel="noopener">Voir la position dans Google Maps</a>`:''}${li?`<h2>${n>1?`Arrêts du jour ${j.no}`:'Arrêts'}</h2><ol>${li}</ol>`:''}</main>`}
   dessiner();fetch('fond.json').then(r=>r.json()).then(f=>{fond=f;if(V)dessiner()}).catch(()=>{});
   const h=setInterval(()=>{if(V)dessiner()},3e4);
-  return{montrer(v,p){vu=true;V=v;P=p;dessiner()},fermer(){clearInterval(h);el.innerHTML=''}}};
+  return{erreur(t){el.innerHTML=`<header><h1>Suivi du trajet</h1><p class="et">Pas de réponse</p><p class="maj">${E(t)}</p></header>`},montrer(v,p){vu=true;V=v;P=p;dessiner()},fermer(){clearInterval(h);el.innerHTML=''}}};
 })(self);
