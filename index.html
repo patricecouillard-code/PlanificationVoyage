@@ -238,7 +238,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <label class="li cu" for="g-es" id="g-esl" hidden><span>Mode essai<small>Un curseur remplace le GPS, sur cet appareil. En quittant, tes cases reviennent comme avant</small></span><input type="checkbox" id="g-es"></label>
       <p id="g-non" hidden>Pas offert pour ce voyage : son fichier n’a pas de tracé précis.</p>
     </section>
-    <section class="rc large"><h3>Version de l’appli</h3><p><b>25 décembre 2026, 17 h 42</b></p><p>L’appli se met à jour toute seule quand tu l’ouvres avec Internet.</p></section>
+    <section class="rc large"><h3>Version de l’appli</h3><p><b>25 décembre 2026, 18 h 54</b></p><p>L’appli se met à jour toute seule quand tu l’ouvres avec Internet.</p></section>
     <section class="rc large" id="p-sync"><h3>Mes voyages</h3><div id="sy-v"></div></section>
     <section class="rc large"><h3>Synchronisation avec GitHub</h3>
       <p>Tes données restent sur cet appareil et sont copiées dans ton dépôt privé. À faire une fois par appareil.</p>
@@ -323,7 +323,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 <dialog id="svd" aria-labelledby="svt"><h2 id="svt">Sélectionner un voyage</h2><div id="sv-c"></div></dialog>
 <dialog id="nvd" aria-labelledby="nvt"><h2 id="nvt">Créer un nouveau voyage</h2><div id="nv-c"></div></dialog>
 <dialog id="ptd" aria-labelledby="ptt"><h2 id="ptt">Partager mon trajet</h2><div id="pt-c"></div></dialog>
-<dialog id="sug" aria-labelledby="sugt"><header><h2 id="sugt">Trajet suggéré</h2><button type="button" id="s-x">Fermer</button></header>
+<dialog id="sug" aria-labelledby="sugt"><header><h2 id="sugt">Trajet suggéré</h2><button type="button" id="s-x" class="dxb" aria-label="Fermer">✕</button></header>
   <div class="corps"><div class="opts">
     <label class="l" for="s-por">Pour quelle partie du voyage?<select id="s-por"><option value="tout">Trajet complet, jusqu'à Santa Monica</option><option value="coches">Jusqu'à mon dernier arrêt choisi</option><option value="jour">La journée affichée seulement</option></select></label>
     <label for="s-essence"><input type="checkbox" id="s-essence" checked>Ravitaillement</label><label for="s-epicerie"><input type="checkbox" id="s-epicerie" checked>Épicerie</label><label for="s-vidange"><input type="checkbox" id="s-vidange" checked>Vidange</label><label for="s-nuit"><input type="checkbox" id="s-nuit" checked>Nuitées</label><label for="s-visite"><input type="checkbox" id="s-visite" checked>Visites incontournables</label><label for="s-un" style="grid-column:1/-1"><input type="checkbox" id="s-un">Voyage en une journée (12 h maximum, sans nuitée)</label><label for="s-refaire" style="grid-column:1/-1"><input type="checkbox" id="s-refaire" checked>Remplacer les nuitées, vidanges et épiceries déjà ajoutées. Le fichier reste intact.</label></div>
@@ -415,6 +415,9 @@ button:disabled{opacity:1;background:light-dark(#dfe8e8,#22393d);border-color:li
 .rb{position:sticky;bottom:12px;z-index:5;margin-top:18px;box-shadow:0 4px 18px #0005}
 .cu{cursor:pointer}.cu small,#r-resd{display:block;font-size:var(--t-comp);color:var(--mut)}#p-reglages .cu input{width:26px;height:26px;min-height:0;margin:0;flex:none;accent-color:#0b6e74}
 .haut .vide{max-width:none}.haut .vide p{max-width:62ch}
+/* X pour fermer les fenêtres : reste visible en haut à droite quand on défile */
+.dx{--dp:24px;--dt:22px;position:sticky;top:calc(-1*var(--dt));z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);margin:calc(-1*var(--dt)) calc(-1*var(--dp)) 6px;padding:12px 14px 8px var(--dp)}.dx h2{margin:0;flex:1}#ap .dx{--dp:22px}@media(max-width:520px){#svd .dx,#nvd .dx,#ptd .dx{--dp:16px;--dt:18px}}
+dialog button.dxb{width:46px;min-width:46px;height:46px;min-height:46px;padding:0;font-size:20px;line-height:1;flex:none;border-radius:50%}
 /* Partage et contacts */
 #vue{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg)}#vue[hidden]{display:none}#vue .vb{background:#ffc933;color:#2a1d00;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:8px 16px}#par[aria-pressed=true]{background:#f2b632;color:#2a1d00;border-color:#f2b632}
 #ptd .pa{background:var(--pan);border-radius:10px;padding:12px 16px;margin-top:10px}#ptd .pa .bt{margin-top:10px}#ptd .pa b{font-size:17px}
@@ -1132,6 +1135,8 @@ $('r-rou').onchange=e=>changerReg({...regV(),rou:e.target.checked,res:e.target.c
 $('r-un').onchange=e=>changerReg(unJour(regV(),e.target.checked));
 $('rb-ok').onclick=()=>{if(bro)apercu(bro,['max','voulu','vit','lente','un'].some(k=>bro[k]!==etat.reg[k]))};
 $('rb-x').onclick=()=>{bro=null;dessiner()};
+// Le X ferme comme la touche Échap
+for(const d of document.querySelectorAll('dialog')){if(d.id=='sug')continue;const x=document.createElement('div');x.className='dx';x.innerHTML='<button type="button" class="dxb" aria-label="Fermer">✕</button>';d.prepend(x);x.prepend(d.querySelector('h2'));x.lastChild.onclick=()=>d.close()}
 // ---- Partage : contacts (un document par contact, contacts/<id>) et envoi du lien ----
 // Claude : lien d'essai vers la page du contact, avec le compte de la personne qui essaie (build_app.py le vide pour l'appli).
 // Appli : suivi.html#<gist>.<clé>, connu après le premier envoi.
@@ -1196,10 +1201,10 @@ async function lireCt(){try{const s=dbh?await dbh.collection('contacts').get():n
 function dessinerCt(){const C=$('pt-c'),n=ctChoisis().length,m=ctMsg?`<p role="status"${ctErr?' class="er"':''}>${E(ctMsg)}</p>`:'';
   if(ctV=='fiche'){const c=CTS.find(c=>c.id==ctId);C.innerHTML=`<h3>${c?'Modifier le contact':'Ajouter un contact'}</h3><form id="ct-f"><div class="ch"><label for="ct-n">Nom<input id="ct-n" maxlength="60" autocomplete="off" value="${E(c?.nom||'')}"></label><label for="ct-t">Cellulaire<input id="ct-t" type="tel" inputmode="tel" placeholder="418 555-0123" autocomplete="off" value="${E(c?telB(c.tel):'')}"></label></div>${m}<div class="bt"><button type="submit">Enregistrer</button><button type="button" data-ct="liste">Annuler</button></div></form>`;$('ct-n').focus();return}
   if(ctV=='num'){const x=ctAtt[0];C.innerHTML=`<h3>Quel numéro pour ${E(x.nom)}?</h3><p>Cette personne a plus d’un numéro dans ton téléphone. Choisis son cellulaire.</p><div class="bt">${x.tels.map(t=>`<button type="button" data-ct="num" data-t="${E(t)}">${E(telB(t))}</button>`).join('')}<button type="button" data-ct="passer">Ne pas ajouter</button></div>`;return}
-  if(ctV=='envoi'){C.innerHTML=`<p>Un texto par personne, pour que personne ne voie le numéro des autres. Ton téléphone ouvre le texto déjà écrit : il te reste à appuyer sur « Envoyer ».</p>${ctChoisis().map(c=>`<div class="ct"><div><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}${ctOuv.has(c.id)?', texto ouvert':''}</p></span></div><div class="bt"><button type="button" data-ct="texto" data-id="${E(c.id)}">${ctOuv.has(c.id)?'Rouvrir le texto':'Ouvrir le texto'}</button></div></div>`).join('')}${m}<h3>Message</h3><p class="ms">${E(ctTexte())}</p><div class="bt"><button type="button" data-ct="liste">Retour</button><button type="button" data-ct="fermer">Fermer</button></div>`;return}
+  if(ctV=='envoi'){C.innerHTML=`<p>Un texto par personne, pour que personne ne voie le numéro des autres. Ton téléphone ouvre le texto déjà écrit : il te reste à appuyer sur « Envoyer ».</p>${ctChoisis().map(c=>`<div class="ct"><div><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}${ctOuv.has(c.id)?', texto ouvert':''}</p></span></div><div class="bt"><button type="button" data-ct="texto" data-id="${E(c.id)}">${ctOuv.has(c.id)?'Rouvrir le texto':'Ouvrir le texto'}</button></div></div>`).join('')}${m}<p>Si rien ne s’ouvre, cet appareil ne peut pas envoyer de textos. Copie plutôt le lien, puis colle-le dans un courriel ou une messagerie.</p><h3>Message</h3><p class="ms">${E(ctTexte())}</p><div class="bt"><button type="button" data-ct="lien">Copier le lien</button><button type="button" data-ct="liste">Retour</button><button type="button" data-ct="fermer">Fermer</button></div>`;return}
   const on=partageOn(),tr=!!etat.trace;C.innerHTML=`<p>La personne qui ouvre le lien verra ta position exacte, tes arrêts et ton arrivée prévue.</p><div class="pa"><b>${on?'Partage en marche':'Partage arrêté'}</b><p>${!tr?'Pas offert pour ce voyage : son fichier n’a pas de tracé précis.':on?'Ta position part quand tu es en route, de « Parti » à « Arrivé ». Elle est effacée quand tu arrêtes, et le lien ne marche plus.':'Personne ne voit ta position.'}</p><div class="bt"><button type="button" data-ct="${on?'stop':'go'}"${tr?'':' disabled'}>${on?'Arrêter le partage':'Commencer le partage'}</button>${SIMU?'<button type="button" data-ct="vue">Voir comme un contact</button>':''}</div></div><h3>À qui l’envoyer</h3>${!CTS?'<p>Chargement…</p>':CTS.length?CTS.map(c=>`<div class="ct"><label for="ct-${E(c.id)}"><input type="checkbox" id="ct-${E(c.id)}" data-sel="${E(c.id)}"${ctSel.has(c.id)?' checked':''}><span><b>${E(c.nom)}</b><p>${E(telB(c.tel))}</p></span></label>${ctEff==c.id?`<div class="bt"><button type="button" data-ct="oui" data-id="${E(c.id)}">Oui, effacer</button><button type="button" data-ct="non">Non</button></div>`:`<div class="bt"><button type="button" data-ct="fiche" data-id="${E(c.id)}" aria-label="Modifier ${E(c.nom)}">Modifier</button><button type="button" data-ct="eff" data-id="${E(c.id)}" aria-label="Effacer ${E(c.nom)}">Effacer</button></div>`}</div>`).join(''):'<p>Aucun contact pour l’instant.</p>'}${m}
     <div class="bt">${carnet||SIMU?`<button type="button" data-ct="carnet"${CTS?'':' disabled'}>Choisir dans mon téléphone</button>`:''}<button type="button" data-ct="fiche"${CTS?'':' disabled'}>Ajouter un contact</button></div>
-    <h3>Envoyer le lien</h3><div class="bt" style="margin-top:8px"><button type="button" data-ct="envoi"${n?'':' disabled'}>Envoyer par texto${n?` (${n})`:''}</button><button type="button" data-ct="autre">Autre appli (Messenger…)</button><button type="button" data-ct="fermer">Fermer</button></div>`}
+    <h3>Envoyer le lien</h3><div class="bt" style="margin-top:8px"><button type="button" data-ct="envoi"${n?'':' disabled'}>Envoyer par texto${n?` (${n})`:''}</button><button type="button" data-ct="autre">Autre appli (Messenger…)</button><button type="button" data-ct="lien">Copier le lien</button><button type="button" data-ct="fermer">Fermer</button></div>`}
 const dire=(t,e=false)=>{ctMsg=t;ctErr=e;dessinerCt()};
 $('par').onclick=async()=>{ctV='liste';ctEff=null;ctMsg='';ctErr=false;ctOuv.clear();dessinerCt();$('ptd').showModal();await lireCt();for(const i of[...ctSel])if(!CTS.some(c=>c.id==i))ctSel.delete(i);if(ctV=='liste')dessinerCt()};
 $('pt-c').onchange=e=>{const i=e.target.dataset.sel;if(!i)return;e.target.checked?ctSel.add(i):ctSel.delete(i);ctMsg='';dessinerCt();$('ct-'+i)?.focus()};
@@ -1220,6 +1225,8 @@ async function suiteCarnet(){while(ctAtt.length){const x=ctAtt[0];if(x.tels.leng
 async function choisirCarnet(){if(!carnet)return dire('Essai dans Claude : dans l’appli, ton téléphone ouvrirait maintenant son carnet. La personne choisie resterait dans cette liste.');
   let L;try{L=await navigator.contacts.select(['name','tel'],{multiple:true})}catch{return dire('Le carnet du téléphone ne s’est pas ouvert. Réessaie, ou ajoute le contact à la main.',true)}
   if(!L.length)return dire('');ctAj=[];ctNon=[];ctAtt=L.map(c=>({nom:(c.name?.[0]||'Sans nom').trim().slice(0,60),tels:[...new Set((c.tel||[]).map(telN).filter(Boolean))]}));return suiteCarnet()}
+async function copierLien(t){try{await navigator.clipboard.writeText(t);return true}catch{}
+  const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';$('ptd').append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();return ok}
 // Le lien doit exister avant d'écrire le message
 async function lancer(){if(partageOn()&&lien())return true;if(!etat.trace){dire('Le partage n’est pas offert pour ce voyage : son fichier n’a pas de tracé précis.',true);return false}
   if(!peutPar()){dire('Le partage a besoin de GitHub. Relie cet appareil dans Réglages.',true);return false}
@@ -1228,6 +1235,7 @@ $('pt-c').onclick=async e=>{const b=e.target.closest('[data-ct]');if(!b)return;c
   if(a=='fermer')return $('ptd').close();
   if(a=='vue')return ouvrirVue();
   if(a=='carnet')return choisirCarnet();
+  if(a=='lien'){if(!await lancer())return;return await copierLien(lien())?dire('Le lien est copié. Colle-le où tu veux : courriel, Messenger dans le navigateur…'):dire('Le lien n’a pas pu être copié tout seul. Le voici : '+lien())}
   if(a=='num'||a=='passer'){const x=ctAtt.shift();if(a=='num')await garderCt(x.nom,b.dataset.t);return suiteCarnet()}
   if(a=='go')return await lancer()&&dire('Le partage est commencé. La personne qui ouvre le lien te voit maintenant.');
   if(a=='stop'){try{await arreterPar();voirPar();voirGps();return dire('Le partage est arrêté. Ta position est effacée.')}catch{voirPar();return dire('Le partage est arrêté, mais la dernière position n’a pas pu être effacée. Ce sera fait dès que tu auras Internet, avec l’appli ouverte.',true)}}
