@@ -5,7 +5,7 @@ self.VOYAGE_DEPOT="patricecouillard-code/PlanificationVoyage-Data";
 (function(g){
 const CLE='pv-donnees',CFG='pv-github',DERN='pv-derniere',FICHIER='planification-voyage.json';
 const cop=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x)),txt=x=>JSON.stringify(x);
-const ENS=['ticks','ajouts','retires'],MAP=['dur','sleep','fait'],ID={perso:x=>x[0],pleins:x=>x.id},TOUT=['file','titre','at','extra','autre','odo0','gel'];
+const ENS=['ticks','ajouts','retires'],MAP=['dur','sleep','fait'],ID={perso:x=>x[0],pleins:x=>x.id},TOUT=['file','titre','at','extra','autre','odo0','gel','trace'];
 const cleH=h=>h.t+'~'+h.k+'~'+h.x;
 function aplatir(e){const o={};
   for(const k of ENS)for(const c of e[k]||[])o[k+'|'+c]=1;
@@ -24,6 +24,8 @@ function noter(V,e,t){const o=aplatir(e),neuf=!Object.keys(V).length;let n=0;
   // Voyage tout neuf sur cet appareil : ses réglages de départ ne doivent jamais l'emporter sur ceux déjà gardés sur GitHub.
   for(const k in o)if(!V[k]||V[k].length<2||txt(V[k][1])!==txt(o[k])){V[k]=[neuf&&(k.startsWith('reg|')||k=='gel'||k=='odo0')?1:Math.max(t,(V[k]?.[0]||0)+1),cop(o[k])];n++}
   for(const k in V)if(V[k].length>1&&!(k in o)&&!k.startsWith('hist|')){V[k]=[Math.max(t,V[k][0]+1)];n++}
+  // Lignes d'historique effacées par la personne (e.heff) : une marque, pour qu'un autre appareil ne les ramène pas
+  for(const c of e.heff||[]){const k='hist|'+c;if(V[k]?.length>1&&!(k in o)){V[k]=[Math.max(t,V[k][0]+1)];n++}}
   const H=Object.keys(V).filter(k=>k.startsWith('hist|')&&V[k].length>1);if(H.length>300)H.sort((a,b)=>V[a][1].t-V[b][1].t).slice(0,H.length-300).forEach(k=>delete V[k]);
   return n}
 // Voyage effacé : chaque élément garde une marque, pour qu'un autre appareil ne le ramène pas
@@ -80,12 +82,15 @@ async function envoyerF(c,p,b,sha,t){const r=await gh(c,url(p),{method:'PUT',bod
 const permis=async h=>{try{return h&&(await h.queryPermission({mode:'readwrite'}))=='granted'}catch{return false}};
 async function locaux(h){const L=new Map();for await(const[n,d]of h.entries()){if(d.kind!='directory'||n.startsWith('.')||/^(PlanificationVoyage(-Data)?|node_modules|source)$/i.test(n))continue;for await(const[m,f]of d.entries())if(f.kind=='file'&&XLS.test(m)&&!/^(~\$|\.)/.test(m)){try{const x=await f.getFile(),b=await x.arrayBuffer();L.set(RAC+n+'/'+m,{b,t:x.lastModified,sha:await shaGit(b)})}catch{}}}return L}
 async function ecrireL(h,p,b){const[,v,...n]=p.split('/');if(!v||n.length!=1)return false;const d=await h.getDirectoryHandle(v,{create:true}),w=await(await d.getFileHandle(n[0],{create:true})).createWritable();await w.write(b);await w.close();return true}
+async function oterL(h,p){const[,v,n]=p.split('/'),d=await h.getDirectoryHandle(v);await d.removeEntry(n);for await(const _ of d.keys())return;await h.removeEntry(v)}
 async function fichiers(c){
   const r=await gh(c,'/git/trees/HEAD?recursive=1');if(r.status==404||r.status==409)return;if(!r.ok)throw Error('La liste des voyages n’a pas pu être lue. GitHub a répondu '+r.status+'.');
   const R=new Map((await r.json()).tree.filter(x=>x.type=='blob'&&x.path.startsWith(RAC)&&XLS.test(x.path)).map(x=>[x.path,x.sha])),K=new Map((await copies()).map(x=>[x.p,x])),change=[];
   let h=null,L=null,V=null;try{h=await base('pv-dossier','d','readonly',s=>s.get('d'))}catch{}
   if(await permis(h)){V=await vusF();L=await locaux(h);
     for(const[p,x]of L){const q=R.get(p);if(x.sha==q){V[p]=q;continue}
+      // Effacé avec l'option « aussi sur l'ordinateur » : seulement si le fichier n'a pas changé depuis
+      if(!q&&D.autres['plan/effaces']?.[1]?.[p]==x.sha){try{await oterL(h,p);delete V[p]}catch{}continue}
       if(!q&&V[p]==x.sha)continue; // effacé du dépôt : ne pas le ramener
       if(q&&V[p]==x.sha)continue; // changé dans le dépôt : recopié plus bas
       if(q&&V[p]!=q&&x.t<=await dateF(c,p))continue; // différent, mais plus vieux que celui du dépôt
@@ -99,7 +104,11 @@ async function fichiers(c){
   for(const p of change)g.RECHARGER?.(enFichier(K.get(p)))}
 const enFichier=x=>new File([x.b],x.p.split('/').at(-1),{lastModified:x.t});
 g.VOYAGES_DEPOT=async()=>{try{return(await copies()).map(x=>({ch:x.p.slice(RAC.length),f:async()=>enFichier(x)}))}catch{return[]}};
-g.EFFACER_DEPOT=async ch=>{const c=cfg(),p=RAC+ch,r=await gh(c,url(p));if(r.status!=404){if(!r.ok)throw Error('GitHub a répondu '+r.status);const d=await gh(c,url(p),{method:'DELETE',body:txt({message:'Voyage effacé : '+ch,sha:(await r.json()).sha})});if(!d.ok)throw Error('GitHub a répondu '+d.status)}await oterF(p)};
+g.EFFACER_DEPOT=async(ch,ordi)=>{const c=cfg(),p=RAC+ch,r=await gh(c,url(p)),t=Date.now();
+  if(r.status!=404){if(!r.ok)throw Error('GitHub a répondu '+r.status);const sha=(await r.json()).sha,d=await gh(c,url(p),{method:'DELETE',body:txt({message:'Voyage effacé : '+ch,sha})});if(!d.ok)throw Error('GitHub a répondu '+d.status);
+    if(ordi)D.autres['plan/effaces']=[t,{...D.autres['plan/effaces']?.[1],[p]:sha}]}
+  await oterF(p);const k=cleV(ch.split('/').at(-1));if(k!=ici&&la(k))effacer(D.voyages[k],t);
+  ecrire();attente(true);planifier(500);liste()};
 g.SYNCHRONISER=()=>synchroniser(false,true);
 let cours=null,minut=null;
 const occupe=()=>document.activeElement?.matches?.('input,select,textarea')&&!document.activeElement.closest('#p-sync');
@@ -115,7 +124,7 @@ async function faire(ouverture,main){const c=cfg();if(!c.jeton||!c.depot){if(mai
       if(r.ok){if(txt(D)!==v)planifier(8000);break}
       if((r.status==409||r.status==422)&&i<3)continue;
       throw Error(r.status==404?'Dépôt introuvable. Vérifie son nom et les droits du jeton.':'GitHub a répondu '+r.status+'. Réessaie plus tard.')}
-    await fichiers(c);
+    await fichiers(c);g.COMPLETER?.();
     try{localStorage.setItem(DERN,Date.now())}catch{}if(!minut)attente(false);dire('')
   }catch(e){dire(e.message,1)}finally{$('syb').disabled=false;$('syb').textContent='Synchroniser';etatS()}}
 const synchroniser=(o,m)=>cours=(cours||Promise.resolve()).then(()=>faire(o,m)).catch(()=>{});

@@ -5,12 +5,12 @@
 <title>Planification de Voyage</title>
 <meta name="theme-color" content="#0b6e74"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone.svg"><link rel="apple-touch-icon" href="icones/icone-180.png">
 <style>@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(polices/overpass-400.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(polices/overpass-600.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:700;font-display:swap;src:url(polices/overpass-700.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(polices/overpass-800.woff2) format('woff2')}</style>
-<meta name="claude:search" content="Tableau de bord quotidien d'un voyage sur la Route 66 avec roulotte. On charge le fichier .xls des arrêts cochés et la page découpe le trajet en journées : départ, visites, essence, épicerie, vidange, nuitée, durée de chaque arrêt et de chaque déplacement, total du jour. On coche les arrêts faits et un bouton recalcule les heures. Une bande de jours et des onglets (Route, Carte, Essence, Ajouter, Réglages) organisent la page. Un bouton suggère un trajet complet à accepter ou à trier. L'en-tête affiche le titre du fichier choisi. Les journées sont remplies pour laisser peu de temps libre. On ajoute ou retire un arrêt et la fin de journée s'ajuste; les pleins d'essence sont conseillés selon les prix, et on note ses pleins réels (quantité, kilométrage, coût). Une carte montre le trajet du jour et le trajet complet. Fond turquoise de motel et panneaux routiers. Itinéraire, feuille de route, road trip planner.">
+<meta name="claude:search" content="Tableau de bord quotidien d'un voyage sur la Route 66 avec roulotte. On charge le fichier .xls des arrêts cochés et la page découpe le trajet en journées : départ, visites, essence, épicerie, vidange, nuitée, durée de chaque arrêt et de chaque déplacement, total du jour. On coche les arrêts faits et un bouton recalcule les heures. Une bande de jours et des onglets (Route, Carte, Ajouter, Mes pleins, Réglages) organisent la page. Un bouton suggère un trajet complet à accepter ou à trier. L'en-tête affiche le titre du fichier choisi. Les journées sont remplies pour laisser peu de temps libre. On ajoute ou retire un arrêt et la fin de journée s'ajuste; les pleins d'essence sont conseillés selon les prix, et on note ses pleins réels (quantité, kilométrage, coût). Une carte montre le trajet du jour et le trajet complet. Fond turquoise de motel et panneaux routiers. Itinéraire, feuille de route, road trip planner.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1f22);--ink:light-dark(#14282b,#e9f3f2);--mut:light-dark(#4d6265,#a3b9ba);--line:light-dark(#cfdcdc,#2b4549);--pan:light-dark(#eef5f4,#142d31);--turq:#0b6e74;--turq2:#095a5f;--red:light-dark(#c62f22,#ff8a7a);
---tour:light-dark(#c62f22,#f0705f);--essence:light-dark(#1f5fae,#6ea8ee);--epicerie:light-dark(#2d7a3a,#6cc07b);--vidange:light-dark(#8a5a12,#d9a34d);--nuit:light-dark(#4a3f8f,#a79cf0);--passage:light-dark(#5b6668,#9fb0b2);--prep:light-dark(#5b6668,#9fb0b2);--route:light-dark(#9fb3b5,#48666a)}
+--tour:light-dark(#c62f22,#f0705f);--essence:light-dark(#1f5fae,#6ea8ee);--resto:light-dark(#a8480f,#f0a066);--epicerie:light-dark(#2d7a3a,#6cc07b);--vidange:light-dark(#8a5a12,#d9a34d);--nuit:light-dark(#4a3f8f,#a79cf0);--passage:light-dark(#5b6668,#9fb0b2);--prep:light-dark(#5b6668,#9fb0b2);--route:light-dark(#9fb3b5,#48666a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
@@ -68,14 +68,15 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 <header class="haut" id="haut">
   <div class="band"><div class="in">
     <div class="barre">
-      <p><b id="entete">Planification de Voyage</b><br><span id="fic">Chargement…</span></p>
+      <p><span class="ti" id="ent"><b id="entete">Planification de Voyage</b><button type="button" class="ib" id="ent-i" hidden>i</button></span><span id="fic">Chargement…</span></p>
       <span class="barre"><button type="button" id="xlsl">Sélectionner un voyage</button><input id="xls" type="file" accept=".xls,.xlsx" aria-label="Fichier de voyage" hidden><input id="dos" type="file" webkitdirectory multiple aria-label="Dossier des voyages" hidden><button type="button" id="nv">Créer un nouveau voyage</button></span>
     </div>
     <p id="msg" role="status" class="sous"></p><div id="fin" hidden style="margin-top:12px"><p id="fin-t" role="status" style="margin-bottom:8px;max-width:70ch"></p><button type="button" id="fin-b">Terminer ce voyage</button></div><button type="button" id="reprendre" hidden>Reprendre mes ajouts et ma progression</button>
     <div id="vide" class="vide" hidden>
       <div id="v-fini" hidden><h2 id="v-nom"></h2><p>Il est gardé avec ta progression, tes pleins et son historique. Si tu as coché le dernier « Arrivé » par erreur, reviens au voyage et décoche-le.</p><button type="button" id="v-ret">Revenir à ce voyage</button></div>
-      <div id="v-coche"><h1>Aucune case cochée pour l'instant</h1>
-      <p>Coche tes arrêts dans le fichier .xls de ton voyage, enregistre-le, puis clique sur « Sélectionner un voyage ». Tes journées se calculent aussitôt.</p>
+      <div id="v-coche"><h1>Aucun arrêt choisi pour l'instant</h1>
+      <div class="trajet"><div><span>Départ</span><strong id="e-dep"></strong><p id="e-h"></p></div><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h52M44 3l11 9-11 9" fill="none" stroke="#f2b632" stroke-width="4"/></svg><div><span>Arrivée prévue</span><strong>–</strong><p>À calculer</p></div></div>
+      <p>Choisis tes arrêts dans l’onglet Ajouter, ou laisse la page te suggérer un trajet. Tes journées se calculent aussitôt.</p>
       <button type="button" data-sug>Suggérer un trajet</button></div>
     </div>
     <div id="jour" hidden>
@@ -132,16 +133,17 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 @media(max-width:560px){.onglets{padding:0 2px}.onglets div{gap:0}.onglets button{flex:1 1 auto;padding:6px 1px;font-size:14px}.onglets button span{display:none}}
 .band.pan{padding-top:24px}.aj{margin-top:0}
 </style>
-<nav class="onglets" id="onglets" hidden><div role="tablist" aria-label="Sections"><button type="button" role="tab" id="t-route" data-t="route">Route</button><button type="button" role="tab" id="t-carte" data-t="carte">Carte</button><button type="button" role="tab" id="t-essence" data-t="essence">Essence</button><button type="button" role="tab" id="t-ajouter" data-t="ajouter">Ajouter</button><button type="button" role="tab" id="t-reglages" data-t="reglages">Réglages</button><button type="button" role="tab" id="t-historique" data-t="historique">Historique<span>&nbsp;des changements</span></button></div></nav>
+<nav class="onglets" id="onglets" hidden><div role="tablist" aria-label="Sections"><button type="button" role="tab" id="t-route" data-t="route">Route</button><button type="button" role="tab" id="t-carte" data-t="carte">Carte</button><button type="button" role="tab" id="t-ajouter" data-t="ajouter">Ajouter</button><button type="button" role="tab" id="t-essence" data-t="essence">Mes pleins</button><button type="button" role="tab" id="t-reglages" data-t="reglages">Réglages</button><button type="button" role="tab" id="t-historique" data-t="historique">Historique<span>&nbsp;des changements</span></button></div></nav>
 <div class="chgz"><div id="chg" class="chg" role="status" hidden><p id="chgt"></p><button type="button" id="annuler">Annuler</button><button type="button" id="chgf">Fermer</button></div></div>
+<section class="band pan" id="p-vide" hidden><div class="in"><h2 id="pv-t"></h2><p style="margin-top:10px;max-width:62ch">Rien à afficher pour l’instant : aucun arrêt n’est choisi pour ce voyage.</p></div></section>
 <main class="band pan" id="corps" role="tabpanel" aria-labelledby="t-route" hidden><div class="in deux">
   <section><h2>Feuille de route du jour</h2><ol class="fil" id="fil"></ol></section>
   <div class="cote"><section><h2>Nuitée</h2><div id="nuit"></div></section><section id="als"><h2>À surveiller</h2><ul class="al" id="al"></ul></section></div>
 </div></main>
-<section class="band pan" id="p-essence" role="tabpanel" aria-labelledby="t-essence" hidden><div class="in"><h2>Où faire le plein</h2><div id="ess" style="max-width:720px;margin-top:14px"></div>
+<section class="band pan" id="p-essence" role="tabpanel" aria-labelledby="t-essence" hidden><div class="in">
 <style>
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0 3px 8em!important}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--mut)}}
-.jp{margin-top:36px;border-top:2px solid var(--line);padding-top:26px}.jp>button{margin-top:14px}.jp .som{margin:16px 0}.jp td,.jp th{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}.jp table{width:100%;border-collapse:collapse;margin-top:8px}.jp td button{min-height:40px;padding:4px 12px}
+.jp{margin-top:0}.jp>button{margin-top:14px}.jp .som{margin:16px 0}.jp td,.jp th{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}.jp table{width:100%;border-collapse:collapse;margin-top:8px}.jp td button{min-height:40px;padding:4px 12px}
 #fp{background:var(--pan);border-radius:12px;padding:18px;margin-top:14px}#fp .duo{display:flex;gap:6px;margin-top:4px}#fp .duo input{margin:0;flex:1}#fp .duo select{margin:0;width:auto;flex:none}#fp .ck{display:flex;gap:10px;align-items:center;min-height:44px}#fp .ck input{width:24px;height:24px;min-height:0;margin:0;accent-color:#0b6e74}#fp p{font-size:15px;color:var(--mut);margin-top:10px}#fp .er{color:var(--red);font-weight:700}#fp .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 </style>
 <div class="jp" id="jp"><h2>Mes pleins</h2><button type="button" id="jp-n">Enregistrer un plein</button>
@@ -156,12 +158,13 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 <div id="jp-r"></div></div></div></section>
 <section class="band pan" id="p-ajouter" role="tabpanel" aria-labelledby="t-ajouter" hidden><div class="in">
     <div class="aj" id="aj"><h2>Ajouter un arrêt au jour <span id="ajn"></span></h2>
-      <div class="ajf"><label for="ajt">Type d'arrêt<select id="ajt"><option value="essence">Ravitaillement</option><option value="epicerie">Épicerie</option><option value="vidange">Vidange</option><option value="nuit">Nuitée (finir la journée ici)</option><option value="tour">Visite</option></select></label><label for="ajq">Chercher un nom, une ville ou un code<input id="ajq" type="search" placeholder="Tout le fichier"></label></div>
-      <ul class="cand" id="cand"></ul>
+      <div class="ajf"><label for="ajt">Type d'arrêt<select id="ajt"><option value="essence">Ravitaillement</option><option value="resto">Restauration</option><option value="epicerie">Épicerie</option><option value="vidange">Vidange</option><option value="nuit">Nuitée (finir la journée ici)</option><option value="tour">Visite</option></select></label><label for="ajq">Chercher un nom, une ville ou un code<input id="ajq" type="search" placeholder="Tout le fichier"></label></div>
+      <div class="ajf" id="rf" hidden><label for="f-m">Moment du passage<select id="f-m"><option value="">Toute la journée</option><option value="dej">Déjeuner, de 6 h à 9 h</option><option value="din">Dîner, de 11 h à 14 h</option><option value="sou">Souper, de 17 h à 20 h</option></select></label><label for="f-t">Type<select id="f-t"><option value="">Tous</option><option>Restaurant</option><option value="Rapide">Restauration rapide</option><option>Café</option></select></label><label for="f-c">Cuisine<select id="f-c"><option value="">Toutes</option><option>Déjeuner</option><option>Burger et poulet</option><option>Pizza et pâtes</option><option>Sandwich</option><option>Poisson et sushi</option><option>Asiatique</option><option>Autre ou inconnu</option></select></label><label class="ck" for="f-a"><input type="checkbox" id="f-a">Service à l’auto</label><button type="button" id="f-x" hidden>Enlever les filtres</button></div>
+      <div id="liv"></div><ul class="cand" id="cand"></ul>
       <details id="ajd"><summary>Ajouter un arrêt qui n'est pas dans le fichier</summary><form id="ajp" class="ajf">
         <label for="p-nom">Nom de l'arrêt<input id="p-nom" required maxlength="80"></label>
         <label for="p-ville">Ville et État (ex. Dwight, IL)<input id="p-ville" required maxlength="60"></label>
-        <label for="p-cat">Type<select id="p-cat"><option value="tour">Visite</option><option value="essence">Ravitaillement</option><option value="epicerie">Épicerie</option><option value="vidange">Vidange</option><option value="nuit">Nuitée</option></select></label>
+        <label for="p-cat">Type<select id="p-cat"><option value="tour">Visite</option><option value="essence">Ravitaillement</option><option value="resto">Restauration</option><option value="epicerie">Épicerie</option><option value="vidange">Vidange</option><option value="nuit">Nuitée</option></select></label>
         <label for="p-min">Durée (minutes)<input id="p-min" type="number" min="0" max="720" step="5" value="30"></label>
         <label for="p-ap">Après quel arrêt<select id="p-ap"></select></label>
         <label for="p-km">Distance depuis cet arrêt (km)<input id="p-km" type="number" min="0" max="800" value="10"></label>
@@ -197,7 +200,8 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
   <div class="hf"><label for="h-k">Type de changement<select id="h-k"></select></label>
   <label for="h-p">Période<select id="h-p"><option value="">Tout</option><option value="0">Aujourd'hui</option><option value="6">7 derniers jours</option><option value="29">30 derniers jours</option></select></label>
   <label for="h-q">Chercher un mot<input type="search" id="h-q" placeholder="Joliet, essence, vitesse…" autocomplete="off"></label></div>
-  <div class="hn"><p id="h-n" role="status"></p><button type="button" id="h-x" hidden>Effacer les filtres</button></div>
+  <div class="hn"><label class="ht" for="h-t" id="h-tl"><input type="checkbox" id="h-t">Tout choisir</label><p id="h-n" role="status"></p><button type="button" id="h-x" hidden>Enlever les filtres</button><button type="button" id="h-e" hidden></button></div>
+  <div class="hc" id="h-c" role="group" aria-labelledby="h-ct" hidden><p id="h-ct"></p><button type="button" id="h-oui">Oui, effacer</button><button type="button" id="h-non">Annuler</button></div>
   <div id="h-l"></div>
 </div></section>
 <section class="band pan" id="p-reglages" role="tabpanel" aria-labelledby="t-reglages"><div class="in">
@@ -207,19 +211,23 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
     <section class="rc large"><h3>Rythme des journées</h3>
       <div class="cur"><label for="r-voulu">Heures libres voulues par jour</label><output id="r-vo" for="r-voulu"></output>
         <input type="range" id="r-voulu" min="0" max="5" step="0.5"><div class="ech" aria-hidden="true"><span>0 h</span><span>1 h</span><span>2 h</span><span>3 h</span><span>4 h</span><span>5 h</span></div><p id="r-vd"></p></div>
-      <label class="li" for="r-max"><span>Durée maximale par jour</span><select id="r-max"><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option></select></label>
+      <label class="li" for="r-max"><span>Durée maximale par jour</span><select id="r-max"><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="12">12 h</option></select></label>
+      <label class="li cu" for="r-un"><span>Voyage en une journée<small>Durée maximale de 12 h, sans nuitée</small></span><input type="checkbox" id="r-un"></label>
     </section>
     <section class="rc"><h3>Départ</h3>
       <label class="li" for="r-debut"><span>Date</span><input type="date" id="r-debut"></label>
       <label class="li" for="r-dep"><span>Heure le matin</span><input type="time" id="r-dep"></label>
     </section>
     <section class="rc"><h3>Vitesse moyenne</h3>
-      <label class="li" for="r-vit"><span>Autoroute</span><span class="un"><input type="number" id="r-vit" min="60" max="110"><em>km/h</em></span></label>
-      <label class="li" for="r-lente"><span>Vieille 66</span><span class="un"><input type="number" id="r-lente" min="30" max="90"><em>km/h</em></span></label>
+      <label class="li" for="r-vit"><span id="r-vl">Autoroute</span><span class="un"><input type="number" id="r-vit" min="60" max="110"><em>km/h</em></span></label>
+      <p id="r-vp" hidden>Moyenne pour tout le trajet, villes et routes secondaires comprises.</p>
+      <label class="li" for="r-lente" id="r-ll"><span>Vieille 66</span><span class="un"><input type="number" id="r-lente" min="30" max="90"><em>km/h</em></span></label>
     </section>
     <section class="rc"><h3>Essence</h3>
+      <label class="li cu" for="r-rou"><span>Avec roulotte<small>Remet la réserve à 20 %, ou à 10 % sans roulotte</small></span><input type="checkbox" id="r-rou"></label>
       <label class="li" for="r-conso"><span>Consommation</span><span class="un"><input type="number" id="r-conso" min="10" max="45" step="0.1"><em>L/100 km</em></span></label>
       <label class="li" for="r-tank"><span>Réservoir</span><span class="un"><input type="number" id="r-tank" min="60" max="140"><em>L</em></span></label>
+      <label class="li" for="r-res"><span>Réserve à garder<small id="r-resd"></small></span><span class="un"><input type="number" id="r-res" min="0" max="50" step="1"><em>%</em></span></label>
       <label class="li" for="r-detour"><span>Détour maximum pour un plein</span><span class="un"><input type="number" id="r-detour" min="0" max="50" step="0.1"><em>km</em></span></label>
       <p id="r-dd"></p>
     </section>
@@ -236,20 +244,21 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <button type="button" id="rgd">Remettre les réglages par défaut</button>
     </section>
   </div>
+  <div class="hc rb" id="r-bar" role="region" aria-label="Changements à appliquer" hidden><p id="rb-t" role="status"></p><button type="button" id="rb-ok">Appliquer les changements</button><button type="button" id="rb-x">Annuler</button></div>
   <details style="margin-top:28px"><summary style="font-size:21px;font-weight:800;cursor:pointer;min-height:44px">Comment c'est calculé</summary>
   <ul class="notes">
     <li>Tous les temps sont des estimations. Les distances viennent des « Km approx. » du fichier, sans GPS. Vérifier la route du jour dans un GPS pour roulotte.</li>
     <li>« Rafraîchir les temps » repart du dernier arrêt coché « Fait » et de l'heure de ton appareil. La circulation en direct n'est pas prise en compte : voir Google Maps.</li>
-    <li>Une pause de 15 minutes est ajoutée à chaque 2 h de route. Les repas ne sont pas comptés à part.</li>
-    <li>« Où faire le plein » cherche le coût le plus bas parmi les postes du fichier, avec une réserve de 20 %. Ce sont des prix moyens par État : comparer le prix du jour sur GasBuddy.</li>
+    <li>Une pause de 15 minutes est ajoutée à chaque 2 h de route. Un arrêt « Restauration » remplace ces pauses dans la même journée.</li>
+    <li>Le coût d’essence suppose les pleins au coût le plus bas parmi les postes du fichier, avec la réserve choisie dans Réglages. Pour la US-66, ce sont des prix moyens par État : comparer le prix du jour sur GasBuddy.</li>
     <li>« Heures libres voulues » est un objectif : la page vise des journées plus courtes d'autant. Elle peut s'en écarter s'il n'y a pas de nuitée au bon endroit.</li>
     <li>Cocher « Arrivé » termine et gèle la journée. Ensuite, seule la suite du voyage se recalcule, à partir de cet endroit.</li>
-    <li>Une nuitée cochée termine la journée, sauf si elle laisse plus de temps libre que ta limite et qu'une autre nuitée choisie, plus loin, tient dans la journée. Si plusieurs sont cochées à moins de 40 km, la moins chère sert et les autres deviennent des plans B.</li>
-    <li>Le fichier n'a pas de code épicerie : un Walmart coché (code W) compte comme arrêt d'épicerie, et comme nuitée si rien d'autre n'est coché tout près.</li>
+    <li>Une nuitée choisie termine la journée, sauf si elle laisse plus de temps libre que ta limite et qu'une autre nuitée choisie, plus loin, tient dans la journée. Si plusieurs sont choisies à moins de 40 km, la moins chère sert et les autres deviennent des plans B.</li>
+    <li>Le fichier n'a pas de code épicerie : un Walmart choisi (code W) compte comme arrêt d'épicerie, et comme nuitée si rien d'autre n'est choisi tout près.</li>
     <li>« Camion seul » ajoute 30 minutes pour dételer et atteler. Il faut avoir un endroit permis où laisser la roulotte.</li>
     <li>« Détour maximum pour un plein » écarte les postes trop loin de la sortie dans les conseils, les suggestions et la liste à ajouter. Un poste déjà choisi reste dans ta journée, avec un avertissement. Les distances sont approximatives (répertoire iExit). Celle de Brockville n'a pas été trouvée : ce poste n'est jamais écarté.</li>
     <li>Les détours hors route (Grand Canyon, Acoma, Oatman, Vallée de la Mort et autres) sont des distances aller-retour estimées.</li>
-    <li>Si tes cases ne permettent pas de finir la journée à une nuitée, la page te propose celles du fichier. Elle ne coche rien à ta place.</li>
+    <li>Si tes choix ne permettent pas de finir la journée à une nuitée, la page te propose celles du fichier. Elle ne choisit rien à ta place.</li>
   </ul></details>
 </div></section>
 <style>
@@ -268,7 +277,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
   <div class="cadre" id="cadre"><svg id="svg" role="img" aria-label="Carte du trajet"></svg><div class="zoom"><button type="button" id="z-plus" aria-label="Agrandir">+</button><button type="button" id="z-moins" aria-label="Réduire">−</button><button type="button" id="z-tout" aria-label="Recentrer">⌂</button></div></div>
   <ol class="arr" id="arr"></ol>
   <p class="note" id="cnote"></p>
-  <p class="note">Tracé approximatif sur les autoroutes principales, sans GPS. Routes et frontières : Natural Earth. Localités : GeoNames.</p>
+  <p class="note" id="src"></p>
 </div></div></section>
 <style>
 #sug{width:min(760px,100vw - 20px);max-width:none;max-height:min(860px,100dvh - 20px);border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}
@@ -281,7 +290,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 .sj{border-top:1px solid var(--line);padding:12px 0}.sj h3{margin:0;font-size:17px}.sj>p{font-size:15px;color:var(--mut)}.sj ul{list-style:none;margin:4px 0 0;padding:0}
 .sj li span{font-size:15px;line-height:1.35}.sj li b{color:var(--c)}.sj li.fix{padding:8px 0 8px 34px}.sj li small{display:block;font-size:14px;color:var(--mut)}
 </style>
-<dialog id="ap" aria-labelledby="apt"><h2 id="apt">Aperçu du changement</h2><div id="ap-r"></div><div class="bt"><button type="button" id="ap-ok">Accepter</button><button type="button" id="ap-x">Annuler</button></div></dialog>
+<dialog id="ap" aria-labelledby="apt"><h2 id="apt">Aperçu du changement</h2><div id="ap-r"></div><div class="bt"><button type="button" id="ap-ok">Accepter</button><button type="button" id="ap-x">Retour aux réglages</button></div></dialog>
 <style>
 #nvd{width:min(700px,100vw - 20px);max-width:none;max-height:min(900px,100dvh - 20px);border:0;border-radius:14px;padding:22px 24px;background:var(--bg);color:var(--ink);overflow:auto}#nvd::backdrop{background:#06262ac0}
 #nvd .vx{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:16px}#nvd .vx label{font-size:15px;font-weight:600}#nvd .vx input{display:block;width:100%;margin-top:4px}#nvd .vx .tt{grid-column:1/-1}@media(max-width:520px){#nvd .vx{grid-template-columns:1fr}#nvd{padding:18px 16px}}
@@ -301,14 +310,111 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
 @media(orientation:landscape) and (max-width:940px){.onglets{padding:0 12px}.onglets button{white-space:nowrap;font-size:15px;padding-left:10px;padding-right:10px}}
 </style>
 <div id="tourne" role="dialog" aria-modal="true" aria-labelledby="tou-t" hidden><svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="44" width="72" height="42" rx="7"/><path d="M40 12a34 34 0 0 1 36 20M78 18l-2 15-14-4" stroke="#ffc933"/></svg><h2 id="tou-t">Tourne ton appareil à l’horizontale</h2><p>Si l’écran ne tourne pas, active la rotation automatique de ton téléphone ou de ta tablette.</p><button type="button" id="tou-b">Continuer à la verticale</button></div>
+<div id="ibulle" popover="manual" role="tooltip"></div>
 <dialog id="svd" aria-labelledby="svt"><h2 id="svt">Sélectionner un voyage</h2><div id="sv-c"></div></dialog>
 <dialog id="nvd" aria-labelledby="nvt"><h2 id="nvt">Créer un nouveau voyage</h2><div id="nv-c"></div></dialog>
 <dialog id="sug" aria-labelledby="sugt"><header><h2 id="sugt">Trajet suggéré</h2><button type="button" id="s-x">Fermer</button></header>
   <div class="corps"><div class="opts">
-    <label class="l" for="s-por">Pour quelle partie du voyage?<select id="s-por"><option value="tout">Trajet complet, jusqu'à Santa Monica</option><option value="coches">Jusqu'à mon dernier arrêt coché</option><option value="jour">La journée affichée seulement</option></select></label>
-    <label for="s-essence"><input type="checkbox" id="s-essence" checked>Ravitaillement</label><label for="s-epicerie"><input type="checkbox" id="s-epicerie" checked>Épicerie</label><label for="s-vidange"><input type="checkbox" id="s-vidange" checked>Vidange</label><label for="s-nuit"><input type="checkbox" id="s-nuit" checked>Nuitées</label><label for="s-visite"><input type="checkbox" id="s-visite" checked>Visites incontournables</label><label for="s-refaire" style="grid-column:1/-1"><input type="checkbox" id="s-refaire" checked>Remplacer les nuitées, vidanges et épiceries déjà ajoutées (jamais celles de ton fichier)</label></div>
+    <label class="l" for="s-por">Pour quelle partie du voyage?<select id="s-por"><option value="tout">Trajet complet, jusqu'à Santa Monica</option><option value="coches">Jusqu'à mon dernier arrêt choisi</option><option value="jour">La journée affichée seulement</option></select></label>
+    <label for="s-essence"><input type="checkbox" id="s-essence" checked>Ravitaillement</label><label for="s-epicerie"><input type="checkbox" id="s-epicerie" checked>Épicerie</label><label for="s-vidange"><input type="checkbox" id="s-vidange" checked>Vidange</label><label for="s-nuit"><input type="checkbox" id="s-nuit" checked>Nuitées</label><label for="s-visite"><input type="checkbox" id="s-visite" checked>Visites incontournables</label><label for="s-un" style="grid-column:1/-1"><input type="checkbox" id="s-un">Voyage en une journée (12 h maximum, sans nuitée)</label><label for="s-refaire" style="grid-column:1/-1"><input type="checkbox" id="s-refaire" checked>Remplacer les nuitées, vidanges et épiceries déjà ajoutées. Le fichier reste intact.</label></div>
     <div id="s-res"></div></div>
   <footer><span id="s-n" role="status"></span><button type="button" class="plein" id="s-ok">Ajouter ces arrêts</button></footer></dialog>
+<style id="presentation">
+/* Présentation : trois niveaux de texte (principal, courant, complémentaire), une seule taille de bouton, couleurs par rôle. Placé en dernier : règle l'apparence de toute la page. */
+:root{--t-page:clamp(28px,3.4vw,36px);--t-sec:24px;--t-bloc:19px;--t-nom:18px;--t-txt:16px;--t-comp:15px;--t-mini:14px;
+--bh:46px;--br:8px;--btn:light-dark(#07484c,#0e757b);--btn-s:light-dark(#0b6067,#128a91);--lien:light-dark(#0b6e74,#7fd3d5);
+--mut:light-dark(#51656a,#a9bfc0);--line:light-dark(#d5e0e0,#294347);--pan:light-dark(#f0f6f5,#132b2f);--champ:light-dark(#8aa5a7,#4d6d71);--h-comp:#cfe7e7;--h-fond:#085258;
+--tour:light-dark(#b93022,#f58a78);--essence:light-dark(#1d5aa6,#82b6f2);--resto:light-dark(#a8480f,#f0a066);--epicerie:light-dark(#28713a,#7fcb8c);--vidange:light-dark(#80520c,#e0b05e);--nuit:light-dark(#51459c,#b5abf5);--passage:light-dark(#526166,#aebdbf);--prep:light-dark(#526166,#aebdbf)}
+/* Textes principaux */
+h2{font-size:var(--t-sec);line-height:1.2}
+.haut h1{font-size:var(--t-page);line-height:1.15}
+.cote h2,.aj h2,#svd h3,#nvd legend,.rc h3,#h-l h3{font-size:var(--t-bloc);line-height:1.25;font-weight:800}
+#entete{font-size:22px}
+.fil .c h3{font-size:var(--t-nom);line-height:1.3;margin:1px 0 2px}
+.fil .h{font-size:17px;padding-top:11px}
+.trajet strong{font-size:clamp(20px,2.3vw,25px);line-height:1.25;margin:2px 0}
+.prog p b{font-size:17px}
+.cand b,#svd .vc b,#nvd .vc b,.el .big,#nuit>p:first-child>b{font-size:17px;line-height:1.35}
+/* Textes complémentaires */
+.fil .c p,.fil .r,.fil .t,.cand p,.el p,.rc p,.lock,.cote p,.al li,.sug,#svd p,#nvd p,#sug .corps>p,.sj>p,#h-l li p,#h-l li>span,#ap p,.notes{font-size:var(--t-comp);line-height:1.45}
+.fil .h small,.sj li small,.ech,.som,.carte .note,#fic{font-size:var(--t-mini);line-height:1.4}
+.cote p,.al li{color:var(--mut)}.cote p b{color:var(--ink)}
+#fic,.cpt,.trajet span,.trajet p,.prog p span,.carte .note{color:var(--h-comp)}
+.trajet span,.trajet p,.cpt,.prog p{font-size:var(--t-comp)}
+.fil .c .k{font-size:var(--t-mini);line-height:1.35}
+.al b{font-size:var(--t-comp)}
+/* Boutons : même hauteur, même texte, même forme partout */
+button,.btn{min-height:var(--bh);padding:8px 18px;border:1px solid var(--btn);border-radius:var(--br);background:var(--btn);font-size:var(--t-txt);line-height:1.2;font-weight:700;text-align:center;transition:background-color .12s}
+button:hover:not(:disabled),.btn:hover{background:var(--btn-s)}
+button:active:not(:disabled),.btn:active{background:#053639}
+button:disabled{opacity:1;background:light-dark(#dfe8e8,#22393d);border-color:light-dark(#dfe8e8,#22393d);color:light-dark(#5c7074,#93a9ab)}
+.haut button,.haut .btn,.carte button,.carte .btn,#tourne button{background:#07484c;border-color:#7fbabc}
+.haut button:hover:not(:disabled),.carte button:hover:not(:disabled),.carte .btn:hover,#tourne button:hover{background:#0b6067}
+.haut button:disabled{background:transparent;border-color:#3f8d91;color:#a5cfd0}
+.haut .barre>.barre{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.direct{display:inline-grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav>button{width:var(--bh)}.zoom button{width:var(--bh)}
+.cand button{min-width:112px}#svd .vc button,#nvd .vc button{min-width:100px;padding-inline:14px}.jp td button{min-height:var(--bh);padding:8px 14px}
+#svd .bt button,#nvd .bt button,#ap .bt button,#fp .bt button{min-width:130px}#nvd .vc .bt button{min-width:100px}
+.rc>button{display:flex;width:100%}.cote button{margin-top:10px}
+/* Bande des journées */
+.haut #bande button{width:58px;min-height:54px;align-content:center;padding:4px 0;border:2px solid transparent;background:var(--h-fond);font-size:18px}
+.haut #bande button:hover{background:#0c6a71}#bande small{font-size:13px;color:var(--h-comp)}
+.haut #bande button.fini{background:#c5e8ca;border-color:#c5e8ca;color:#143d1b}.haut #bande button.auj{background:#f2b632;border-color:#f2b632;color:#2a1d00}#bande .fini small,#bande .auj small{color:inherit}
+.haut #bande [aria-current=true]{border-color:#fff;box-shadow:0 0 0 1px #fff}
+/* En-tête */
+.trajet>div{background:var(--h-fond)}.cpt{margin:4px 0 16px}.trajet{margin:14px 0 16px}
+.prog{gap:18px;margin-top:24px}.prog p{align-items:baseline}
+.rail{height:12px}.rail u{transform:translateX(-1px)}.rail u:last-of-type{margin-left:-11px}.rail em{width:24px;height:24px;margin:-12px}
+/* Onglets */
+.onglets button,.onglets button:hover{border:0;border-bottom:4px solid transparent;border-radius:0;min-height:54px;font-size:17px}
+.onglets button:hover{color:var(--ink)}.onglets button[aria-selected=true]{border-bottom-color:var(--lien)}.onglets button[aria-selected=false]{font-weight:600}
+@media(orientation:landscape) and (max-width:940px){.onglets button,.onglets button:hover{font-size:15px}}
+@media(max-width:560px){.onglets button,.onglets button:hover{font-size:14px;min-height:50px}}
+/* Feuille de route */
+.fil li{grid-template-columns:78px 20px minmax(0,1fr) auto;gap:0 14px}
+.fil .c{padding:9px 0 14px}.fil .r .c{padding:2px 0 6px}
+.fil .fait h3{text-decoration-thickness:1px;font-weight:600}
+.fil .d{gap:2px;padding-top:6px}.fil .t input{height:40px;min-height:40px;font-size:var(--t-txt);font-weight:700;margin:0 3px}
+.fil .t input,.li input,.li select,.un,.ajf input,.ajf select,.hf input,.hf select,#nvd .vx input,.opts select{border:1px solid var(--champ)}
+.un input{border:0!important}
+.fil .f{font-size:var(--t-txt)}
+.fil .x,.fil .x:hover{border:0;min-height:40px;padding:0;color:var(--lien);font-size:var(--t-comp);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.liens{gap:0 18px}.liens a{color:var(--lien);font-size:var(--t-comp);font-weight:600;text-underline-offset:3px;text-decoration-thickness:1px;padding:5px 0}
+.cote section{background:var(--pan);border-radius:12px;padding:18px 20px;margin-bottom:16px}.al li:first-child{border-top:0;padding-top:0}.al li:last-child{border-bottom:0;padding-bottom:0}
+/* Fenêtres */
+#svd h3+p{margin-bottom:14px}#s-res>p{font-size:var(--t-comp);color:var(--mut);margin:10px 0 14px}
+@media(max-width:520px){.fil li{grid-template-columns:66px 18px minmax(0,1fr);gap:0 9px}.fil li>.h,.fil .r>span:first-child{grid-column:1;grid-row:1}.fil li>.p{grid-column:2;grid-row:1/3}.fil li>.c{grid-column:3;grid-row:1}.fil .d{gap:2px 20px;grid-row:2;padding-top:0}.fil .h{font-size:15px}.fil .h small{font-size:13px}.haut .barre>.barre,.direct{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.haut button{padding-inline:10px}.cand button{min-width:0}}
+/* Info-bulle des voyages de la liste */
+#svd .ti{display:flex;align-items:center;gap:2px;cursor:default}#svd .ti b{min-width:0;flex:1}
+#svd .vc button.ib,.haut button.ib{flex:none;width:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--lien);font:italic 700 16px/1 Georgia,serif;display:grid;place-items:center;position:relative}
+#svd button.ib[hidden],.haut button.ib[hidden]{display:none}
+.haut button.ib,.haut button.ib:hover:not(:disabled){display:inline-grid;vertical-align:middle;margin:-12px 2px -10px -46px;color:#fff;background:transparent}#fic{display:block}.haut .ti:has(.ib:not([hidden])) #entete{padding-right:46px}
+/* Boutons du haut : à la hauteur du titre, un peu plus à droite */
+@media(min-width:761px){.haut .in>.barre{align-items:flex-start;flex-wrap:nowrap;margin-right:calc(-1*min(28px,3vw))}.haut .barre>.barre{margin-top:-8px}}
+/* Section verte sans journées : même disposition, ensemble centré en hauteur */
+.haut.centre>.band{display:grid;align-items:center;min-height:clamp(400px,62vh,520px);padding-block:36px}.haut.centre .in{width:100%}
+/* Historique : choisir et effacer */
+#h-l li{grid-template-columns:32px 76px 118px minmax(0,1fr)}#h-l input,.ht input{width:24px;height:24px;min-height:0;margin:0;accent-color:#0b6e74;cursor:pointer}
+.ht{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.ht[hidden],.hc[hidden],.li[hidden]{display:none}
+.hc{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:#f2b632;color:#2a1d00;border-radius:10px;padding:12px 16px;margin:8px 0}.hc p{flex:1 1 260px;font-weight:600}
+@media(max-width:560px){#h-l li{grid-template-columns:32px 70px minmax(0,1fr)}#h-l li div{grid-column:2/-1}}
+/* Réglages en attente, voyage en une journée, voyage sans arrêt */
+.rb{position:sticky;bottom:12px;z-index:5;margin-top:18px;box-shadow:0 4px 18px #0005}
+.cu{cursor:pointer}.cu small,#r-resd{display:block;font-size:var(--t-comp);color:var(--mut)}#p-reglages .cu input{width:26px;height:26px;min-height:0;margin:0;flex:none;accent-color:#0b6e74}
+.haut .vide{max-width:none}.haut .vide p{max-width:62ch}
+/* Choix des postes d'essence */
+.ajf label.ck{display:flex;gap:10px;align-items:center;min-height:46px}.ajf label.ck input{width:26px;height:26px;min-height:0;margin:0;flex:none;padding:0;accent-color:#0b6e74}#rf[hidden]{display:none}#liv{margin-top:16px}
+.cpt2{font-size:var(--t-bloc);font-weight:800;margin:26px 0 4px}
+.vp{border-top:1px solid var(--line)}.vp summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 0;cursor:pointer;list-style:none}.vp summary::before{content:"▸";color:var(--lien);font-size:18px}.vp[open] summary::before{content:"▾"}.vp summary::-webkit-details-marker{display:none}.vp summary>span:first-child{flex:1}
+.vp small{display:block;font-size:var(--t-comp);color:var(--mut);font-weight:400}.vp small.non{color:var(--red);font-weight:700}.vpp{text-align:right;font-weight:700}
+.vp ul{list-style:none;margin:0 0 12px;padding:0 0 0 24px}.vp li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.vp li button{flex:none;min-width:100px;margin:0}
+/* Arrêts sur la barre du jour : couleur du type, jamais cachés par le curseur */
+.rail u,.rail u:last-of-type{width:18px;height:18px;margin:-9px;transform:none;background:var(--k);border:3px solid #fff;box-shadow:0 1px 4px #0006;z-index:1}.rail u.ok{background:#fff}.rail em{z-index:2}
+a.st{font-weight:700;color:var(--ink,#14282b);text-decoration:underline;text-decoration-color:var(--lien);text-underline-offset:3px}a.st:hover{color:var(--lien)}
+button.ib::before{content:"";position:absolute;width:24px;height:24px;border:2px solid currentColor;border-radius:50%}
+#ibulle{position:fixed;inset:auto;margin:0;width:max-content;max-width:min(680px,calc(100vw - 24px));border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fff;color:#14282b;box-shadow:0 6px 24px #0007;font-size:15px;line-height:1.5;overflow-wrap:anywhere;pointer-events:none}#ibulle div{padding-left:12px;text-indent:-12px}
+</style>
 <script src="sync.js"></script>
 <script src="plan.js"></script>
 <script>
@@ -317,13 +423,16 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const D=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?' '+String(r).padStart(2,'0'):''}`:`${r} min`};
 const H=m=>{m=((Math.round(m)%1440)+1440)%1440;return`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
 const KM=k=>Math.round(k).toLocaleString('fr-CA')+' km';
-const NOM={route:'Route',tour:'Visites',essence:'Ravitaillement',epicerie:'Épicerie',vidange:'Vidange',passage:'Douane',prep:'Dételer et atteler',nuit:'Nuitée'};
-const UN={tour:'Arrêt touristique',essence:'Ravitaillement',epicerie:'Épicerie',vidange:'Vidange',passage:'Douane',prep:'Manœuvre',nuit:'Nuitée'};
+const NOM={route:'Route',tour:'Visites',resto:'Restauration',essence:'Ravitaillement',epicerie:'Épicerie',vidange:'Vidange',passage:'Douane',prep:'Dételer et atteler',nuit:'Nuitée'};
+const UN={tour:'Arrêt touristique',resto:'Restauration',essence:'Ravitaillement',epicerie:'Épicerie',vidange:'Vidange',passage:'Douane',prep:'Manœuvre',nuit:'Nuitée'};
 const NIV={mal:'À corriger',att:'Attention',info:'À savoir',bon:'Bon à savoir'};
 // Valeurs par défaut.
-let REG={max:10,dep:510,debut:new Date().toLocaleDateString('en-CA'),vit:88,lente:60,tank:98,conso:27.7,detour:2,libre:2,voulu:2};
+let REG={un:false,rou:true,res:20,max:10,dep:510,debut:new Date().toLocaleDateString('en-CA'),vit:88,lente:60,tank:98,conso:27.7,detour:2,libre:2,voulu:2};
 const EX=['E1','T1','VP1','E3','T2','E4','E5','E6','W4','E7','N1','E8','T3','E9','A1','W6','R1','VP3','E10','R4','R6','R13','R17','R18','T8'];
 let rows=[],etat={ticks:[],extra:[],file:'',at:'',dur:{},sleep:{},fait:{},ajouts:[],retires:[],perso:[],pleins:[],odo0:null,gel:[],hist:[],autre:null,reg:{...REG}},ex=false,res=null,no=0,dbdoc=null,choisi=false;
+// Réglages en attente, et voyage en une journée (12 h, sans temps libre; les anciennes valeurs reviennent si on décoche)
+let bro=null;const regV=()=>bro||etat.reg;
+const unJour=(r,on)=>!!r.un==on?r:on?{...r,un:true,av:[r.max,r.voulu],max:12,voulu:0}:{...r,un:false,max:r.av?.[0]??REG.max,voulu:r.av?.[1]??REG.voulu};
 let adresse='Saint-Anicet, QC';
 const col=k=>`var(--${k})`;
 const jolie=(d,o)=>d.toLocaleDateString('fr-CA',o||{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -331,13 +440,16 @@ const hote=u=>{try{return new URL(u).hostname.replace(/^www\./i,'').toLowerCase(
 let inv={};const regler=()=>{PLAN.generique(etat.autre);inv={};for(const a in PLAN.DOUBLE)inv[PLAN.DOUBLE[a]]=a};
 const net=n=>String(n).replace(/\([^)]*\)|[★«»]/g,' ').split(/ : |, /)[0].replace(/\s+/g,' ').trim();
 const GN={R1:'Old Joliet Prison',A2:'Old Joliet Prison',R17:'Route 66 Hall of Fame Museum',A5:'Route 66 Hall of Fame Museum',R18:'Pontiac murals',R13:"Ambler's Texaco Gas Station",A4:"Ambler's Texaco Gas Station",R6:'Gemini Giant',A3:'Gemini Giant',N8:'Grand Canyon Village',A47:'Santa Monica Pier',R235:'Santa Monica Pier',A18:'Blue Whale of Catoosa',A24:'Leaning Water Tower',R146:'Leaning Water Tower',A29:'Blue Swallow Motel',A12:'Route 66 Red Rocker',R65:'Route 66 Red Rocker'};
-const lieuCarte=x=>!etat.autre&&GN[x.c]?GN[x.c]+', '+villeNet(x.ville):x.type=='TRONÇON'?villeNet(x.ville):x.cat=='essence'&&!/pilot|flying|love|iowa/i.test(x.nom)?'gas station '+villeNet(x.ville):`${net(x.nom)} ${x.cat=='epicerie'||/^W/.test(x.c)?x.route.replace(/\(.*?\)/g,'').split(',')[0]:''} ${villeNet(x.ville)}`.replace(/\s+/g,' ');
+const posB=x=>/^B\d/.test(x.c)&&/^[\d.-]+,[\d.-]+$/.test(x.url||'');
+const lienG=x=>posB(x)?`https://www.google.com/maps/search/${encodeURIComponent(x.nom)}/@${x.url},17z`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lieuCarte(x));
+const enGras=x=>`<a class="st" href="${E(lienG(x))}" target="_blank" rel="noopener">${E(x.nom)}</a>`;
+const lieuCarte=x=>posB(x)?x.url:!etat.autre&&GN[x.c]?GN[x.c]+', '+villeNet(x.ville):x.type=='TRONÇON'?villeNet(x.ville):etat.autre&&/, \d|, rt|, route/i.test(x.nom)?x.nom.replace(/^[^,]*\(([^)]*)\)/,'$1')+', '+villeNet(x.ville):x.cat=='essence'&&!/pilot|flying|love|iowa/i.test(x.nom)?'gas station '+villeNet(x.ville):`${net(x.nom)} ${x.cat=='epicerie'||/^W/.test(x.c)?x.route.replace(/\(.*?\)/g,'').split(',')[0]:''} ${villeNet(x.ville)}`.replace(/\s+/g,' ');
 function liens(x){if(!x.c)return'';
   const off=PLAN.SITE[x.c]||PLAN.SITE[PLAN.DOUBLE[x.c]]||PLAN.SITE[inv[x.c]],src=/^https?:/.test(x.url||'')?x.url:(res.tous.find(y=>y.c==PLAN.DOUBLE[x.c])?.url||''),A=(u,t)=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`,o=[];
   if(off)o.push(A(off,x.c=='DOUANE'?'Règles pour les chiens (cdc.gov)':`Site officiel (${hote(off)})`));
   if(/^https?:/.test(src)&&src!=off)o.push(A(src,`Article ou fiche (${hote(src)})`));
-  if(!off&&!src)o.push(A('https://www.google.com/search?q='+encodeURIComponent(lieuCarte(x)),'Chercher le site'));
-  if(x.c!='DOUANE')o.push(A('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lieuCarte(x)),'Google Maps'));
+  if(!off&&!src)o.push(A('https://www.google.com/search?q='+encodeURIComponent(posB(x)?x.nom+' '+villeNet(x.ville):lieuCarte(x)),'Chercher le site'));
+  if(x.c!='DOUANE')o.push(A(lienG(x),'Google Maps'));
   return`<div class="liens">${o.join('')}</div>`}
 // Suivi en direct : les heures repartent du dernier arrêt coché « Fait » et de l'heure de l'appareil.
 let maint=Date.now();
@@ -346,17 +458,19 @@ const depDe=j=>j.dep??etat.reg.dep;
 const min0=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
 // Historique : au plus 300 changements par voyage, gardés avec le reste de l'état.
 const HK={arret:'Arrêts',nuit:'Nuitées',duree:'Durées',reglage:'Réglages',suivi:'Progression',plein:'Pleins',voyage:'Voyage'};
-const LR={debut:['Date de départ',v=>jolie(new Date(v+'T12:00'),{day:'numeric',month:'long',year:'numeric'})],dep:['Départ le matin',v=>H(v)],max:['Durée maximale par jour',v=>v+' h'],voulu:['Heures libres voulues',v=>+v?D(v*60):'0 h'],vit:['Vitesse, autoroute',v=>v+' km/h'],lente:['Vitesse, vieille 66',v=>v+' km/h'],tank:['Réservoir',v=>v+' L'],conso:['Consommation',v=>N(+v,1)+' L/100 km'],detour:['Détour maximum pour un plein',v=>N(+v,1)+' km']};
+const LR={res:['Réserve d’essence',v=>v+' %'],rou:['Avec roulotte',v=>v?'oui':'non'],un:['Voyage en une journée',v=>v?'oui':'non'],debut:['Date de départ',v=>jolie(new Date(v+'T12:00'),{day:'numeric',month:'long',year:'numeric'})],dep:['Départ le matin',v=>H(v)],max:['Durée maximale par jour',v=>v+' h'],voulu:['Heures libres voulues',v=>+v?D(v*60):'0 h'],vit:['Vitesse, autoroute',v=>v+' km/h'],lente:['Vitesse, vieille 66',v=>v+' km/h'],tank:['Réservoir',v=>v+' L'],conso:['Consommation',v=>N(+v,1)+' L/100 km'],detour:['Détour maximum pour un plein',v=>N(+v,1)+' km']};
 const diffReg=(a,b)=>Object.keys(LR).filter(k=>a[k]!==b[k]).map(k=>`${LR[k][0]} : ${LR[k][1](a[k])} → ${LR[k][1](b[k])}`).join('. ');
 function noter(k,x,d){if(!ex)etat.hist=[...etat.hist,{t:Date.now(),k,x,...(d?{d}:{})}].slice(-300)}
 const cleDep=j=>'dep-'+j.date.toDateString(),cleFin=j=>'fin-'+j.date.toDateString();
+// L'arrivée est la destination, pas un arrêt à cocher : seule la case « Arrivé » la termine.
+const estArr=l=>!!etat.autre&&/^Arrivée/.test(l.nom||''),arrive=j=>!j.nuit&&j.fini&&j.lignes.some(estArr);
 function kmFaits(j){ // km du jour jusqu'à la dernière étape cochée, et arrêts du jour
   const f=F();let k=0,km=0,etapes=f[cleDep(j)]?1:0;const pts=[];
-  for(const l of j.lignes){if(l.t=='route'){k+=l.km;continue}const ok=!!f[l.cle];if(ok){km=k;etapes++}if(l.cat!='prep')pts.push({km:k,ok,nom:l.nom})}
+  for(const l of j.lignes){if(l.t=='route'){k+=l.km;continue}if(estArr(l))continue;const ok=!!f[l.cle];if(ok){km=k;etapes++}if(l.cat!='prep')pts.push({km:k,ok,nom:l.nom,cat:l.cat})}
   if(f[cleFin(j)]){km=j.km;etapes++}
   return{km,etapes,pts,faits:pts.filter(p=>p.ok).length,total:pts.length}}
 function suivre(j){
-  const f=F(),S=[{cle:cleDep(j),abs:0,h:depDe(j),min:0},...j.lignes.filter(l=>l.t=='arret'),{cle:cleFin(j),abs:j.absFin,h:j.arrivee,min:0}];
+  const f=F(),S=[{cle:cleDep(j),abs:0,h:depDe(j),min:0},...j.lignes.filter(l=>l.t=='arret'&&!estArr(l)),{cle:cleFin(j),abs:j.absFin,h:j.arrivee,min:0}];
   let der=-1;S.forEach((x,i)=>{if(f[x.cle])der=i});
   const auj=new Date(maint).toDateString()==j.date.toDateString(),o={der,auj,n:S.filter(x=>f[x.cle]).length,eta:{},S};
   const dec=x=>x.h-x.abs;let c,ref;
@@ -374,12 +488,12 @@ function suivre(j){
 const neuf=()=>({fait:{},ajouts:[],retires:[],perso:[],sleep:{},dur:{}});let exM=neuf(),PX_=null,avant=null;
 const M=()=>ex?exM:etat;
 const toutes=m=>{const t=new Map(etat.autre?[]:rows.map(r=>[r[0],r]));for(const r of [...(ex?[]:etat.extra||[]),...m.perso])t.set(r[0],r);return[...t.values()]};
-const portee=()=>Math.round(etat.reg.tank*.79/etat.reg.conso*10)*10;
+const portee=(r=etat.reg)=>Math.round(r.tank*(.99-(r.res??20)/100)/r.conso*10)*10;
 const simuler=m=>PLAN.calculer(toutes(m),[...new Set([...(ex?EX:etat.ticks),...m.ajouts])].filter(c=>!m.retires.includes(c)),{reg:m.reg||etat.reg,dur:m.dur,sleep:m.sleep,portee:portee(),gel:etat.gel,auj:Date.now(),fait:etat.fait});
 let ess=[];
 function calc(){
   regler();
-  res=simuler(M());ess=PX_&&res.jours.length&&!(etat.autre&&res.tous.some(x=>x.cat=='essence'&&PLAN.prixDe(x,PX_)==null))?PLAN.essence(res.tous,res.choix,PX_,etat.reg):[];
+  res=simuler(M());ess=PX_&&res.jours.length&&!(etat.autre&&res.tous.filter(x=>x.cat=='essence').every(x=>PLAN.prixDe(x,PX_)==null))?PLAN.essence(res.tous,res.choix,PX_,etat.reg):[];
   if(!choisi){const t=new Date();t.setHours(0,0,0,0);const k=res.jours.findIndex(j=>+j.date==+t);no=k<0?Math.min(etat.gel.length,Math.max(0,res.jours.length-1)):k}
   no=Math.min(no,Math.max(0,res.jours.length-1));
   dessiner();
@@ -388,12 +502,12 @@ function dessiner(){
   const J=res.jours,ok=J.length>0;
   
   const rien=!etat.file&&!ok;{const q=ok&&tousFaits();$('fin').hidden=!q;if(q)$('fin-t').textContent=auBout()?'Toutes les journées de ce voyage sont terminées.':`Toutes les journées prévues sont terminées, mais ton trajet s’arrête près de ${J.at(-1).pres||'la dernière étape'}, avant la destination. Ajoute des arrêts pour continuer, ou termine le voyage ici.`}$('entete').textContent=titreDe(etat);$('entete').classList.toggle('rien',rien);$('v-coche').hidden=rien;$('v-fini').hidden=!(rien&&etat.dernier);$('v-nom').textContent=etat.dernier?`« ${etat.dernier.titre} » est terminé.`:'';
-  $('fic').textContent=etat.file?`${etat.file} : ${etat.ticks.length} ${etat.ticks.length>1?'cases cochées':'case cochée'}, lu le ${etat.at}`:'Aucun voyage ouvert';
-  $('vide').hidden=ok;$('jour').hidden=$('onglets').hidden=!ok;
-  $('r-debut').disabled=!!etat.gel.length;$('lock').textContent=etat.gel.length?`${etat.gel.length>1?`Les ${etat.gel.length} premières journées sont terminées et gelées`:'La première journée est terminée et gelée'} : les réglages changent seulement la suite. La date de départ est verrouillée.`:'';
-  for(const k of ['debut','max','voulu','vit','lente','tank','conso','detour'])if(document.activeElement!=$('r-'+k))$('r-'+k).value=etat.reg[k];
-  libelle(etat.reg.voulu);$('rgd').disabled=Object.keys(REG).every(k=>etat.reg[k]===REG[k]||k=='debut'&&etat.gel.length);
-  $('r-dep').value=`${String(Math.floor(etat.reg.dep/60)).padStart(2,'0')}:${String(etat.reg.dep%60).padStart(2,'0')}`;
+  {const l=etat.file?[titreDe(etat),etat.file,(n=>`${n} ${n>1?'arrêts choisis':'arrêt choisi'}`)(new Set([...etat.ticks,...etat.ajouts].filter(c=>!etat.retires.includes(c))).size),`Lu le ${etat.at}`]:null,z=$('ent'),b=$('ent-i');$('fic').textContent=l?'':'Aucun voyage ouvert';b.hidden=!l;if(l){z.dataset.ib=l.join('\n');b.setAttribute('aria-label','Détails du voyage ouvert');b.setAttribute('aria-description',l.join('. '))}else delete z.dataset.ib}
+  $('vide').hidden=ok;$('haut').classList.toggle('centre',!ok);$('jour').hidden=!ok;$('onglets').hidden=!ok&&!etat.file;$('e-dep').textContent=etat.autre?etat.autre.depart:'Maison, Saint-Anicet';$('e-h').textContent=`à ${H(regV().dep)}`;
+  {const a=!!etat.autre;$('r-ll').hidden=a;$('r-vp').hidden=!a;$('r-vl').textContent=a?'Sur la route':'Autoroute'}$('r-debut').disabled=!!etat.gel.length;$('lock').textContent=etat.gel.length?`${etat.gel.length>1?`Les ${etat.gel.length} premières journées sont terminées et gelées`:'La première journée est terminée et gelée'} : les réglages changent seulement la suite. La date de départ est verrouillée.`:'';
+  for(const k of ['debut','max','voulu','vit','lente','tank','conso','detour','res'])if(document.activeElement!=$('r-'+k))$('r-'+k).value=regV()[k];
+  libelle(regV().voulu);$('r-un').checked=!!regV().un;$('r-rou').checked=regV().rou!==false;{const r=regV();$('r-resd').textContent=`${Math.round(r.tank*r.res/100)} L, environ ${Math.round(r.tank*r.res/r.conso)} km`}$('r-max').disabled=$('r-voulu').disabled=!!regV().un;$('r-bar').hidden=!bro||!ok;$('rb-t').textContent=bro?(n=>`${n} ${n>1?'réglages changés, pas encore appliqués':'réglage changé, pas encore appliqué'}.`)(Object.keys(LR).filter(k=>bro[k]!==etat.reg[k]).length):'';$('rgd').disabled=Object.keys(REG).every(k=>regV()[k]===REG[k]||k=='debut'&&etat.gel.length);
+  $('r-dep').value=`${String(Math.floor(regV().dep/60)).padStart(2,'0')}:${String(regV().dep%60).padStart(2,'0')}`;
   if(!ok){montrer();return}
   const j=J[no],vers=j.nuit?j.nuit.ville:j.pres;
   const auj0=new Date().toDateString();
@@ -403,8 +517,8 @@ function dessiner(){
   const v=suivre(j),f=F();
   $('titre').textContent=`Jour ${j.no}, ${jolie(j.date)}`;
   $('d-nom').textContent=j.depart.nom;$('d-det').textContent=`${j.depart.nom.includes(j.depart.ville.split(',')[0])?'':j.depart.ville+', '}${f[cleDep(j)]?'parti à '+H(min0(f[cleDep(j)])):'à '+H(v.eta[cleDep(j)]??depDe(j))}`;
-  $('a-nom').textContent=j.nuit?j.nuit.nom:'Nuitée à choisir';$('a-det').textContent=`${j.nuit?vers:'Près de '+vers}, ${v.fini?'arrivé à '+H(v.arr):'vers '+H(v.actif?v.arr:j.arrivee)} (${j.fuseau})`;
-  const nb=j.lignes.filter(l=>l.t=='arret'&&l.cat!='prep').length;
+  const but=!j.nuit&&j.fini&&etat.autre&&j.lignes.some(l=>/^Arrivée/.test(l.nom||''))?etat.autre.arrivee:'';$('a-nom').textContent=j.nuit?j.nuit.nom:but||'Nuitée à choisir';$('a-det').textContent=`${j.nuit?vers+', ':but?'':(j.entre?j.entre[0].toUpperCase()+j.entre.slice(1):'Près de '+vers)+', '}${v.fini?'arrivé à '+H(v.arr):'vers '+H(v.actif?v.arr:j.arrivee)}${j.fuseau?` (${j.fuseau})`:''}`;
+  const nb=j.lignes.filter(l=>l.t=='arret'&&!estArr(l)&&l.cat!='prep').length;
   const dep0=f[cleDep(j)]?min0(f[cleDep(j)]):depDe(j),vraie=v.actif?j.total+v.ecart-(dep0-depDe(j)):0;
   const ec=v.ecart,ret=Math.abs(ec)<5?"à l'heure prévue":ec>0?`${D(ec)} de retard sur le plan`:`${D(-ec)} d'avance sur le plan`;
   $('etat').textContent=v.fini?`Journée terminée, ${ret}.`:v.actif?`Mis à jour à ${H(min0(maint))} : arrivée vers ${H(v.arr)}, ${ret}. ${v.n} ${v.n>1?'étapes faites':'étape faite'}.${vraie>etat.reg.max*60+10?` À ce rythme, la journée durerait ${D(vraie)}, plus que ta limite de ${etat.reg.max} h : choisis une nuitée plus proche.`:''}`:'Horaire prévu. Coche « Parti » au départ, puis chaque arrêt fait : les heures suivantes se recalculent.';
@@ -412,12 +526,12 @@ function dessiner(){
   const av=J.map(kmFaits),kv=av.reduce((a,x)=>a+x.km,0),kt=J.reduce((a,x)=>a+x.km,0),a0=av[no];
   const pc=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0,rail=(p,x,l)=>`<div class="rail" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i>${x}<em style="left:clamp(13px,${p}%,100% - 13px)"></em></div>`;
   let cu=0;const p1=pc(a0.km,j.km),p2=pc(kv,kt),jf=J.filter(x=>F()[cleFin(x)]).length,fini1=!!F()[cleFin(j)];
-  $('prog').innerHTML=`<div><p><b>Jour ${j.no} : ${fini1?'terminé':Math.round(p1)+' %'}</b><span>${KM(a0.km)} sur ${KM(j.km)}${a0.total?`, ${a0.faits} ${a0.faits>1?'arrêts faits':'arrêt fait'} sur ${a0.total}`:''}</span></p>${rail(p1,a0.pts.map(q=>`<u class="${q.ok?'ok':''}" style="left:${pc(q.km,j.km)}%" title="${E(q.nom)}"></u>`).join(''),'Progression du jour')}</div>
+  $('prog').innerHTML=`<div><p><b>Jour ${j.no} : ${fini1?'terminé':Math.round(p1)+' %'}</b><span>${KM(a0.km)} sur ${KM(j.km)}${a0.total?`, ${a0.faits} ${a0.faits>1?'arrêts faits':'arrêt fait'} sur ${a0.total}`:''}</span></p>${rail(p1,(n=>a0.pts.map(q=>`<u class="${q.ok?'ok':''}" style="--k:var(--${q.cat});left:${q.ok?`clamp(13px,${pc(q.km,j.km)}%,100% - 13px)`:`min(100% - 9px,max(${pc(q.km,j.km)}%,clamp(13px,${p1}%,100% - 13px) + ${24+17*n++}px))`}" title="${E(q.nom)}"></u>`).join(''))(0),'Progression du jour')}</div>
     <div><p><b>Voyage complet : ${Math.round(p2)} %</b><span>${KM(kv)} sur ${KM(kt)}, ${jf} ${jf>1?'journées terminées':'journée terminée'} sur ${J.length}</span></p>${rail(p2,J.slice(0,-1).map(x=>`<s style="left:${pc(cu+=x.km,kt)}%"></s>`).join(''),'Progression du voyage')}</div>`;
   $('chif').innerHTML=[[D(j.total),'total de la journée'],[D(j.route),'sur la route'],[D(j.arrets),`en arrêts (${nb})`],[KM(j.km),'à parcourir']].map(([a,b])=>`<div><strong>${a}</strong>${b}</div>`).join('');
-  const ech=Math.max(600,j.total),libre=etat.reg.max*60-j.total,parts=[['route',j.route],...Object.entries(j.cats)].filter(p=>p[1]>0);
-  const vif={route:'#cfe3e3',tour:'#ff8a78',essence:'#8fc0ff',epicerie:'#8ddc9a',vidange:'#f2b632',passage:'#fff',prep:'#fff'};
-  $('jauge').innerHTML=`<div class="b" role="img" aria-label="${E(parts.map(p=>NOM[p[0]]+' '+D(p[1])).join(', '))}">${parts.map(p=>`<i style="width:${p[1]/ech*100}%;background:${vif[p[0]]}"></i>`).join('')}</div>`+[8,10].map(h=>`<u style="left:${h*60/ech*100}%;margin-left:-2px"><span${h*60/ech>.95?' style="transform:translateX(-100%)"':''}>${h} h</span></u>`).join('');
+  const ech=Math.max(600,etat.reg.max*60,j.total),libre=etat.reg.max*60-j.total,parts=[['route',j.route],...Object.entries(j.cats)].filter(p=>p[1]>0);
+  const vif={route:'#cfe3e3',resto:'#ffb27a',tour:'#ff8a78',essence:'#8fc0ff',epicerie:'#8ddc9a',vidange:'#f2b632',passage:'#fff',prep:'#fff'};
+  $('jauge').innerHTML=`<div class="b" role="img" aria-label="${E(parts.map(p=>NOM[p[0]]+' '+D(p[1])).join(', '))}">${parts.map(p=>`<i style="width:${p[1]/ech*100}%;background:${vif[p[0]]}"></i>`).join('')}</div>`+[8,etat.reg.max>10?etat.reg.max:10].map(h=>`<u style="left:${h*60/ech*100}%;margin-left:-2px"><span${h*60/ech>.95?' style="transform:translateX(-100%)"':''}>${h} h</span></u>`).join('');
   $('cle').innerHTML=parts.map(p=>`<span><i style="background:${vif[p[0]]}"></i>${NOM[p[0]]} : ${D(p[1])}</span>`).join('')+(libre>=1?`<span><i style="background:#07484c;outline:1px solid #9fd0d1"></i>Temps libre avant ta limite de ${etat.reg.max} h : ${D(libre)}</span>`:libre<=-1?`<span><b>Limite de ${etat.reg.max} h dépassée de ${D(-libre)}</b></span>`:'');
   // Feuille de route
   const hh=(cle,plan)=>f[cle]?`${H(min0(f[cle]))}<small>fait</small>`:v.actif&&v.eta[cle]==null?`<small>prévu</small>${H(plan)}`:`${H(v.eta[cle]??plan)}${v.actif&&Math.abs(v.eta[cle]-plan)>=5?`<small>plan ${H(plan)}</small>`:''}`;
@@ -426,44 +540,65 @@ function dessiner(){
   let h=`<li class="a${f[cleDep(j)]?' fait':''}" style="--c:var(--turq)"><span class="h">${hh(cleDep(j),depDe(j))}</span><span class="p"></span><div class="c"><p class="k" style="color:light-dark(#0b6e74,#6cc9cc)">Départ</p><h3>${E(j.depart.nom)}</h3>${j.depart.nom.includes(j.depart.ville.split(',')[0])?'':`<p>${E(j.depart.ville)}</p>`}</div><div class="d">${ck(cleDep(j),'Parti',j.depart.nom)}</div></li>`;
   for(const l of j.lignes){
     if(l.t=='route'){h+=`<li class="r"><span></span><span class="p"></span><div class="c"><b>${D(l.min)}</b> de route, ${KM(l.km)}${l.pause?`, pause de ${l.pause} min comprise`:''}${l.det?`, détour aller-retour de ${KM(l.det)} compris`:''}${l.lent?', par la vieille 66':''}</div></li>`;continue}
+    if(but&&/^Arrivée/.test(l.nom||''))continue; // montrée par la dernière ligne
     const inf=[l.ville,l.route].filter(Boolean).map(E).join(', ');
     const tr=l.type=='TRONÇON'&&!l.min;
-    h+=`<li class="${kl(l.cle)}" style="--c:${col(l.cat)}"><span class="h">${hh(l.cle,l.h)}</span><span class="p"></span><div class="c"><p class="k">${tr?'Tronçon à rouler':UN[l.cat]}${l.plein?`, ${l.plein.toLowerCase()}`:''}${l.c&&l.c!='DOUANE'?` (${E(l.c)})`:''}</p><h3>${E(l.nom)}</h3><p>${inf}${l.cout&&l.cat!='essence'?`. Coût : ${E(l.cout)}`:''}${l.roul&&l.roul!='Oui'?`. Roulotte : ${E(l.roul.toLowerCase())}`:''}</p>${l.det?`<p>${E(l.det)}</p>`:''}${l.prop?`<p>Propane : ${E(l.prop)}</p>`:''}${liens(l)}</div><div class="d">${l.fixe||!l.c||l.c=='DOUANE'?`<span class="t">Environ ${D(l.min)}</span>`:`<label class="t">Environ <input type="number"${j.gele?' disabled':''} min="0" max="720" step="5" id="dur-${E(l.c)}" data-c="${E(l.c)}" value="${l.min}" aria-label="Durée de l'arrêt ${E(l.nom)} en minutes"> min</label>`}${ck(l.cle,'Fait',l.nom)}${l.cat=='essence'?`<button type="button" class="x" data-pl="${E(l.c)}">Enregistrer le plein</button>`:''}${l.fixe||j.gele||l.c=='DOUANE'?'':`<button type="button" class="x" data-ret="${E(l.c)}" aria-label="Retirer ${E(l.nom)}">Retirer</button>`}</div></li>`;
+    h+=`<li class="${kl(l.cle)}" style="--c:${col(l.cat)}"><span class="h">${hh(l.cle,l.h)}</span><span class="p"></span><div class="c"><p class="k">${tr?'Tronçon à rouler':UN[l.cat]}${l.plein?`, ${l.plein.toLowerCase()}`:''}${l.c&&l.c!='DOUANE'&&!/^X\d{6}/.test(l.c)?` (${E(l.c)})`:''}</p><h3>${E(l.nom)}</h3><p>${inf}${l.cout&&l.cat!='essence'?`. ${/^B\d/.test(l.c||'')?'':'Coût : '}${E(l.cout)}`:''}${l.roul&&l.roul!='Oui'?`. Roulotte : ${E(l.roul.toLowerCase())}`:''}</p>${l.det?`<p>${E(l.det)}</p>`:''}${l.prop?`<p>Propane : ${E(l.prop)}</p>`:''}${liens(l)}</div><div class="d">${l.fixe||!l.c||l.c=='DOUANE'?`<span class="t">Environ ${D(l.min)}</span>`:`<label class="t">Environ <input type="number"${j.gele?' disabled':''} min="0" max="720" step="5" id="dur-${E(l.c)}" data-c="${E(l.c)}" value="${l.min}" aria-label="Durée de l'arrêt ${E(l.nom)} en minutes"> min</label>`}${ck(l.cle,'Fait',l.nom)}${l.cat=='essence'?`<button type="button" class="x" data-pl="${E(l.c)}">Enregistrer le plein</button>`:''}${l.fixe||j.gele||l.c=='DOUANE'?'':`<button type="button" class="x" data-ret="${E(l.c)}" aria-label="Retirer ${E(l.nom)}">Retirer</button>`}</div></li>`;
   }
-  h+=`<li class="${kl(cleFin(j))}" style="--c:var(--nuit)"><span class="h">${hh(cleFin(j),j.arrivee)}</span><span class="p"></span><div class="c"><p class="k">Arrivée</p><h3>${j.nuit?E(j.nuit.nom):`Nuitée à choisir, près de ${E(j.pres)}`}</h3>${j.nuit?`<p>${E([j.nuit.ville,j.nuit.route].filter(Boolean).join(', '))}</p>`:''}</div><div class="d">${ck(cleFin(j),'Arrivé',j.nuit?j.nuit.nom:'nuitée')}</div></li>`;
+  h+=`<li class="${kl(cleFin(j))}" style="--c:var(--nuit)"><span class="h">${hh(cleFin(j),j.arrivee)}</span><span class="p"></span><div class="c"><p class="k">Arrivée</p><h3>${j.nuit?E(j.nuit.nom):but?E(but):`Nuitée à choisir, ${E(j.entre||'près de '+j.pres)}`}</h3>${j.nuit?`<p>${E([j.nuit.ville,j.nuit.route].filter(Boolean).join(', '))}</p>`:''}</div><div class="d">${ck(cleFin(j),'Arrivé',j.nuit?j.nuit.nom:but||'nuitée')}</div></li>`;
   $('fil').innerHTML=h;
   // Nuitée
   const n=j.nuit;$('ajn').textContent=j.no;
   if(j.gele)$('nuit').innerHTML=(n?`<p><b>${E(n.nom)}</b> (${E(n.c)})<br>${E(n.ville)}. ${E(n.cout)}</p>${liens(n)}`:`<p>Nuitée non notée, près de ${E(j.pres)}.</p>`)+`<p style="margin-top:12px">${F()[cleFin(j)]?'<b>Journée terminée et verrouillée.</b> Pour la rouvrir, décoche « Arrivé ».':'<b>Journée verrouillée</b>, parce qu’une journée plus loin est cochée.'}</p>`;else
-  $('nuit').innerHTML=n?`<p><b>${E(n.nom)}</b> (${E(n.c)})<br>${E(n.ville)}. ${E(n.cout)}${n.meme?'<br>Même endroit que la veille.':''}</p><p>${E(n.det)}</p>${liens(n)}${n.planB.length?`<p style="margin-top:12px"><b>Plans B cochés tout près</b></p>${n.planB.map(b=>`<button type="button" data-dormir="${E(b.c)}" data-pas="${E(n.c)}">Dormir plutôt à ${E(b.nom)}</button>`).join('')}`:''}${(j.sautes||[]).length?`<p style="margin-top:12px"><b>Nuitée cochée, mais sautée</b></p>${j.sautes.map(b=>`<p>${E(b.nom)} (${E(b.c)}) : t’y arrêter laisserait trop de temps libre.</p><button type="button" data-nuit="${E(b.c)}">Y dormir quand même</button>`).join('')}`:''}<p style="margin-top:12px">Pourquoi ici : arrivée vers ${H(j.arrivee)}, ${D(j.libre)} de temps libre${n.gratuit?', gratuit':''}.</p><button type="button" data-autre="1">Changer de nuitée</button>`
-   :`<p>${j.fini?'Fin des arrêts cochés. ':''}Aucune nuitée cochée ne convient ici.</p>${(j.choisir||[]).length?`<p style="margin-top:8px"><b>Dans ton fichier, à proximité</b></p><ul class="sug">${j.choisir.map(b=>`<li>${E(b.c)}, ${E(b.nom)}, ${E(b.ville)} : ${E(b.cout.toLowerCase())}<br><button type="button" data-nuit="${E(b.c)}">Finir la journée ici</button></li>`).join('')}</ul>`:'<p>Le fichier ne contient aucune nuitée à proximité.</p>'}`;
+  $('nuit').innerHTML=n?`<p><b>${E(n.nom)}</b> (${E(n.c)})<br>${E(n.ville)}. ${E(n.cout)}${n.meme?'<br>Même endroit que la veille.':''}</p><p>${E(n.det)}</p>${liens(n)}${n.planB.length?`<p style="margin-top:12px"><b>Plans B choisis tout près</b></p>${n.planB.map(b=>`<button type="button" data-dormir="${E(b.c)}" data-pas="${E(n.c)}">Dormir plutôt à ${E(b.nom)}</button>`).join('')}`:''}${(j.sautes||[]).length?`<p style="margin-top:12px"><b>Nuitée choisie, mais sautée</b></p>${j.sautes.map(b=>`<p>${E(b.nom)} (${E(b.c)}) : t’y arrêter laisserait trop de temps libre.</p><button type="button" data-nuit="${E(b.c)}">Y dormir quand même</button>`).join('')}`:''}<p style="margin-top:12px">Pourquoi ici : arrivée vers ${H(j.arrivee)}, ${D(j.libre)} de temps libre${n.gratuit?', gratuit':''}.</p><button type="button" data-autre="1">Changer de nuitée</button>`
+   :but?`<p>Fin du voyage : aucune nuitée à prévoir.</p>`:`<p>${j.fini?'Fin des arrêts choisis. ':''}Aucune nuitée choisie ne convient ici.</p>${(j.choisir||[]).length?`<p style="margin-top:8px"><b>Dans ton fichier, à proximité</b></p><ul class="sug">${j.choisir.map(b=>`<li>${E(b.c)}, ${E(b.nom)}, ${E(b.ville)} : ${E(b.cout.toLowerCase())}<br><button type="button" data-nuit="${E(b.c)}">Finir la journée ici</button></li>`).join('')}</ul>`:'<p>Le fichier ne contient aucune nuitée à proximité.</p>'}`;
   const al=[...j.alertes];if(j.vidFaite&&j.vid<=3)al.push({n:'bon',x:`Vidange possible aujourd'hui (jour ${j.vid} du cycle).`});
   if(no==0)for(const x of res.notes)al.push({n:'info',x});
   const ord={mal:0,att:1,info:2,bon:3};al.sort((a,b)=>ord[a.n]-ord[b.n]);
   $('al').innerHTML=al.map(a=>`<li class="${a.n}"><b>${NIV[a.n]}</b>${E(a.x)}</li>`).join('')||'<li>Rien à signaler.</li>';
   $('tjt').textContent=`${J.length} ${J.length>1?'journées':'journée'}, ${KM(J.reduce((a,x)=>a+x.km,0))} en tout${J.some(x=>x.alertes.some(a=>a.n=='mal'))?'. « ! » : un point à corriger, passe la souris ou touche la case pour le voir.':''}`;
-  panneauEssence();journal();candidats();montrer();
+  noteDetour();journal();candidats();montrer();
 }
 // ---- Ravitaillement et ajout d'arrêts ----
 const $CA=v=>v.toLocaleString('fr-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0}),PL=v=>v.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $/L';
 const conseil=c=>ess.find(e=>e.x.c==c);
 const avis=e=>e.litres?`${e.plein?'Plein complet':'Plein partiel'}, environ ${e.litres} L, ${$CA(e.cout)}`:'Pas nécessaire ici';
-const loinTxt=x=>{const d=PLAN.sortie(x);return d==null?'distance de la sortie non trouvée':d?`à environ ${N(d,1)} km de la sortie`:x.c[0]=='X'?'sur la route':'sur l’autoroute même'};
+const loinTxt=x=>{const d=PLAN.sortie(x);return d==null?'distance de la sortie non trouvée':d?`à environ ${N(d,1)} km de la sortie`:x.c[0]=='X'||etat.autre?'sur la route même':'sur l’autoroute même'};
 const secs=()=>[...ess.filter(e=>e.manque).map(e=>e.x.ville),...(ess.finSec?[etat.autre?'la fin du trajet':'Santa Monica']:[])];
 function noteDetour(){const P=res.tous.filter(x=>x.cat=='essence'),k=P.filter(x=>!PLAN.tropLoin(x,etat.reg.detour)).length,q=secs();
   $('r-dd').innerHTML=`Distance entre la sortie, ou la route principale, et le poste (aller simple). ${k} postes sur ${P.length} respectent ta limite${P.some(x=>PLAN.sortie(x)==null)?etat.autre?', y compris ceux dont la distance n’est pas connue':', y compris Brockville, dont la distance n’a pas été trouvée':''}.${PX_&&q.length?` <b style="color:var(--red)">Limite trop courte : tu manquerais d’essence avant ${E(q[0])}.</b>`:''}`}
-function panneauEssence(){
-  noteDetour();
-  const j=res.jours[no],pris=new Set(res.choix.map(x=>x.c));if(!ess.length){$('ess').innerHTML=etat.autre&&PX_?'<p>Il manque le prix d’au moins un poste d’essence de ce voyage. Inscris-le dans la colonne Coût du fichier, par exemple 1,55 $/L.</p>':'<p>Prix non chargés.</p>';return}
-  const hl=res.tous.filter(x=>PLAN.tropLoin(x,etat.reg.detour)&&(no?x.km>j.kmDebut:1)&&x.km<=j.kmFin),q=secs(),L=ess.filter(e=>(no?e.x.km>j.kmDebut:1)&&e.x.km<=j.kmFin),ut=L.filter(e=>e.litres),non=L.filter(e=>!e.litres);
-  const pr=ess.find(e=>e.litres&&e.x.km>j.kmFin),tot=ess.filter(e=>e.litres).reduce((a,e)=>a+e.cout,0);
-  $('ess').innerHTML=(q.length?`<p style="color:var(--red)"><b>Avec un détour maximum de ${N(etat.reg.detour,1)} km, tu manquerais d’essence avant ${E(q[0])}. Augmente-le dans Réglages.</b></p>`:'')+(ut.length?`<ul class="el">${ut.map(e=>`<li><p class="big">${E(e.x.nom)} (${e.x.c})</p><p><b class="o">${avis(e)}</b></p><p>${E(e.x.ville)}, ${loinTxt(e.x)}. ${PL(e.prix)}${e.x.c=='E1'&&!etat.autre?', prix relevé le 5 décembre':''}. Il resterait de quoi faire ${e.reste} km en arrivant.</p>${pris.has(e.x.c)?'<p>Déjà dans ta journée.</p>':j.gele?'':`<button type="button" data-aj="${e.x.c}">Ajouter cet arrêt</button>`}</li>`).join('')}</ul>`:'<p>Aucun plein nécessaire aujourd’hui.</p>')
-    +(non.length?`<p style="margin-top:10px">À sauter, plus cher ou inutile : ${non.map(e=>`${E(e.x.nom)} (${e.x.c}${pris.has(e.x.c)?', coché':''})`).join(', ')}.</p>`:'')
-    +(hl.length?`<p style="margin-top:10px">Écartés, plus loin que ton détour maximum de ${N(etat.reg.detour,1)} km : ${hl.map(x=>`${E(x.nom)} (${x.c}, ${N(PLAN.sortie(x),1)} km)`).join(', ')}.</p>`:'')
-    +(pr?`<p style="margin-top:10px">Prochain plein après aujourd’hui : ${E(pr.x.ville.startsWith(pr.x.nom)?pr.x.ville:pr.x.nom+', '+pr.x.ville)}.</p>`:'')
-    +`<p style="margin-top:10px">Essence jusqu’à ${etat.autre?'ton dernier arrêt coché':'Santa Monica'} : environ ${$CA(tot)}. ${etat.autre?'Prix notés dans ton fichier':`Prix moyens AAA par État du ${jolie(new Date(PX_.date+'T12:00'),{day:'numeric',month:'long',year:'numeric'})}`}, réservoir de ${etat.reg.tank} L plein au départ.</p>`;
-}
-$('ess').onclick=e=>{const b=e.target.closest('[data-aj]');if(b)ajouter(b.dataset.aj,'essence')};
+// Tous les postes du jour, par ville : Patrice choisit.
+const ouverts=new Set();
+function choixPostes(j){const q=motCle();
+  const T=res.tous.filter(x=>x.cat=='essence'&&!PLAN.tropLoin(x,etat.reg.detour)&&(q?x.km>=(etat.gel.at(-1)?.apres.km??-1):(no?x.km>j.kmDebut:1)&&x.km<=j.kmFin)&&cherche(x,q)).sort((a,b)=>a.km-b.km);if(!T.length)return`<p>${q?'Aucun poste avec ce mot.':'Aucun poste sur le trajet du jour.'}</p>`;
+  const pris=new Set(res.choix.map(x=>x.c)),faits=res.choix.filter(x=>x.cat=='essence').map(x=>x.km),auto=etat.reg.tank/etat.reg.conso*100,sec=auto*(etat.reg.res??20)/100;
+  const reste=x=>Math.round(auto-(x.km-Math.max(0,...faits.filter(k=>k<x.km)))),px=x=>PX_?PLAN.prixDe(x,PX_):null;
+  const V=[];for(const x of T){const v=V.find(g=>g.v==x.ville);v?v.L.push(x):V.push({v:x.ville,L:[x]})}
+  return`<p><b>${T.length} ${T.length>1?'postes':'poste'}</b> sur le trajet${q?'':' du jour'}, à ${N(etat.reg.detour,1)} km ou moins de la route. Ouvre une ville pour voir ses postes, du moins cher au plus cher.</p>${V.map(g=>{const P=g.L.map(px).filter(p=>p!=null),a=Math.min(...P),b=Math.max(...P),r=reste(g.L[0]),n=g.L.filter(x=>pris.has(x.c)).length;
+    return`<details class="vp" data-v="${E(g.v)}"${ouverts.has(g.v)||V.length<4?' open':''}><summary><span><b>${E(g.v.split(',')[0])}</b> <small>km ${Math.round(g.L[0].km)}, ${g.L.length} ${g.L.length>1?'postes':'poste'}${n?', <strong>déjà choisi</strong>':''}</small></span><span class="vpp">${P.length?(PL(a)):'prix inconnu'}<small class="${r<sec?'non':''}">${r<0?'trop loin sans autre plein':`reste ${r} km`}</small></span></summary><ul>${[...g.L].sort((x,y)=>(px(x)??9)-(px(y)??9)||x.km-y.km).map(x=>{const d=PLAN.sortie(x);return`<li><span>${enGras(x)}<small>${px(x)!=null?PL(px(x)):'prix inconnu'}, ${E(x.route)}${d?`, à ${N(d,1)} km`:''}${/costco/i.test(x.nom)?', carte de membre requise':''}</small></span>${pris.has(x.c)?`<button type="button" data-rp="${E(x.c)}">Retirer</button>`:`<button type="button" data-aj="${E(x.c)}">Choisir</button>`}</li>`}).join('')}</ul></details>`}).join('')}`}
+// Restaurants du fichier (codes B) : liste par ville, avec filtres.
+const MOM={dej:['Déjeuner, de 6 h à 9 h',360,540],din:['Dîner, de 11 h à 14 h',660,840],sou:['Souper, de 17 h à 20 h',1020,1200]};
+function passage(j){ // km -> heure de passage prévue, selon les arrêts déjà choisis
+  const P=[[j.kmDebut,depDe(j)]];for(const l of j.lignes)if(l.t=='arret'&&l.cat!='prep')P.push([l.km,l.h],[l.km,l.h+l.min]);P.push([j.kmFin,j.arrivee]);
+  return k=>{for(let i=1;i<P.length;i++)if(k<=P[i][0]){const[a,h]=P[i-1],[b,g]=P[i];return b>a?h+(k-a)*(g-h)/(b-a):h}return j.arrivee}}
+const RF=()=>({m:$('f-m').value,t:$('f-t').value,c:$('f-c').value,a:$('f-a').checked});
+function parVille(T){const V=[];for(const x of T){const v=V.find(g=>g.v==x.ville);v?v.L.push(x):V.push({v:x.ville,L:[x]})}return V}
+const cherche=(x,q)=>!q||sansAcc([x.c,x.nom,x.ville].join(' ')).includes(q),motCle=()=>sansAcc($('ajq').value.trim());
+function choixRestos(j){
+  const f=RF(),q=motCle(),h=passage(j),B=res.tous.filter(x=>/^B\d/.test(x.c)&&(no?x.km>j.kmDebut:1)&&x.km<=j.kmFin),pris=new Set(res.choix.map(x=>x.c));
+  const T=B.filter(x=>{const t=x.cout.split(', '),p=h(x.km)%1440;return(!f.m||p>=MOM[f.m][1]&&p<=MOM[f.m][2])&&(!f.t||t[0]==f.t)&&(!f.c||t.includes(f.c))&&(!f.a||t.includes("Service à l'auto"))&&cherche(x,q)}).sort((a,b)=>a.km-b.km);
+  const V=parVille(T),peu=V.length<4,filtre=f.m||f.t||f.c||f.a||q;$('f-x').hidden=!filtre;
+  return`<p>${filtre?`<b>${T.length} ${T.length>1?'endroits':'endroit'}</b> sur ${B.length}`:`<b>${B.length} ${B.length>1?'endroits':'endroit'}</b> sur le trajet du jour`}, à 2 km ou moins de la route. Ouvre une ville pour les voir. Liste non vérifiée : certains peuvent être fermés ou manquer.</p>${V.map(g=>{const n=g.L.filter(x=>pris.has(x.c)).length;
+    return`<details class="vp" data-v="r:${E(g.v)}"${peu||ouverts.has('r:'+g.v)?' open':''}><summary><span><b>${E(g.v.split(',')[0])}</b> <small>km ${Math.round(g.L[0].km)}, ${g.L.length} ${g.L.length>1?'endroits':'endroit'}${n?', <strong>déjà choisi</strong>':''}</small></span><span class="vpp">vers ${H(h(g.L[0].km))}</span></summary><ul>${g.L.map(x=>{const d=PLAN.sortie(x),u=x.det.replace(/(^|\. )(À [\d,]+ km de|Sur la route du trajet)[^.]*\./,'$1').trim();return`<li><span>${enGras(x)}<small>${E(x.cout)}</small><small>${E(x.route)}${d?`, à ${N(d,1)} km`:''}${u?'. '+E(u):''}</small></span>${pris.has(x.c)?`<button type="button" data-rp="${E(x.c)}">Retirer</button>`:`<button type="button" data-aj="${E(x.c)}">Choisir</button>`}</li>`}).join('')}</ul></details>`}).join('')}`}
+function choixEssence(j){
+  if(!ess.length)return etat.autre&&PX_?'<p>Il manque le prix d’au moins un poste d’essence de ce voyage. Inscris-le dans la colonne Coût du fichier, par exemple 1,55 $/L.</p>':'<p>Prix non chargés.</p>';
+  const q=secs(),tot=ess.filter(e=>e.litres).reduce((a,e)=>a+e.cout,0);
+  return(q.length?`<p style="color:var(--red)"><b>Avec un détour maximum de ${N(etat.reg.detour,1)} km, tu manquerais d’essence avant ${E(q[0])}. Augmente-le dans Réglages.</b></p>`:'')+choixPostes(j)
+    +`<p style="margin-top:10px">Essence jusqu’à ${E(etat.autre?etat.autre.arrivee:'Santa Monica')} : environ ${$CA(tot)}. ${etat.autre?'Prix notés dans ton fichier':`Prix moyens AAA par État du ${jolie(new Date(PX_.date+'T12:00'),{day:'numeric',month:'long',year:'numeric'})}`}, réservoir de ${etat.reg.tank} L plein au départ.</p>`}
+const listeVille=k=>k=='essence'||k=='resto'&&res.tous.some(x=>/^B\d/.test(x.c));
+$('liv').onclick=e=>{const b=e.target.closest('[data-aj]'),r=e.target.closest('[data-rp]');if(b)ajouter(b.dataset.aj,$('ajt').value);if(r)retirer(r.dataset.rp)};
+$('liv').addEventListener('toggle',e=>{const v=e.target.dataset?.v;if(v)e.target.open?ouverts.add(v):ouverts.delete(v)},true);
+$('rf').onchange=()=>candidats();$('f-x').onclick=()=>{$('f-m').value=$('f-t').value=$('f-c').value=$('ajq').value='';$('f-a').checked=false;candidats()};
 const copier=()=>JSON.parse(JSON.stringify({fait:M().fait,ajouts:M().ajouts,retires:M().retires,perso:M().perso,sleep:M().sleep,dur:M().dur,reg:etat.reg}));
 function avec(c,k,m=copier()){ // état après l'ajout, sans l'enregistrer
   m.retires=m.retires.filter(x=>x!=c);if(!m.ajouts.includes(c)&&!(ex?EX:etat.ticks).includes(c))m.ajouts.push(c);
@@ -471,7 +606,7 @@ function avec(c,k,m=copier()){ // état après l'ajout, sans l'enregistrer
   if(k=='nuit'){if(x)for(const y of res.choix)if((y.cat=='nuit'||y.cat=='epicerie')&&Math.abs(y.km-x.km)<=40&&m.sleep[y.c])delete m.sleep[y.c];m.sleep[c]=true}
   else if(k=='epicerie')m.sleep[c]=false;
   return m}
-const nuitDe=j=>j?(j.nuit?j.nuit.nom:'une nuitée à choisir près de '+j.pres):'';
+const nuitDe=j=>j?(j.nuit?j.nuit.nom:j.fini&&etat.autre&&j.lignes.some(l=>/^Arrivée/.test(l.nom||''))?etat.autre.arrivee:'une nuitée à choisir '+(j.entre||'près de '+j.pres)):'';
 function appliquerChangement(m,texte,c){
   const a=res.jours[no],na=res.jours.length;const av0=copier();avant={etat:av0,no};Object.assign(M(),m);choisi=true;calc();
   let k=res.jours.findIndex(j=>j.lignes.some(l=>l.c==c)||j.nuit?.c==c&&!j.nuit.meme);const j=res.jours[Math.min(no,res.jours.length-1)],t=[texte];
@@ -481,39 +616,42 @@ function appliquerChangement(m,texte,c){
     else if(Math.abs(a.arrivee-j.arrivee)>=1)t.push(`Arrivée vers ${H(j.arrivee)} au lieu de ${H(a.arrivee)}.`);
     if(k>=0&&k!=no)t.push(`L'arrêt se trouve au jour ${res.jours[k].no}.`);
     if(!j.nuit&&!j.fini)t.push('Choisis une nuitée dans la liste « Nuitée », dans l’onglet Route.');
-    if(na!=res.jours.length)t.push(`Le voyage compte maintenant ${res.jours.length} journées au lieu de ${na}.`)}
+    if(na!=res.jours.length)t.push(`Le voyage compte maintenant ${res.jours.length} ${res.jours.length>1?'journées':'journée'} au lieu de ${na}.`)}
   {const nm=L=>L.map(c=>res.tous.find(y=>y.c==c)?.nom||c).join(', '),A0=new Set(av0.ajouts),A1=new Set(m.ajouts),pl=m.ajouts.filter(x=>!A0.has(x)),mo=av0.ajouts.filter(x=>!A1.has(x)),dr=diffReg(av0.reg,etat.reg),d=t.slice(1);
     if(!c){if(pl.length)d.push(`Ajoutés : ${nm(pl)}.`);if(mo.length)d.push(`Retirés : ${nm(mo)}.`)}
     const kk=dr?'reglage':/^Nuitée/.test(texte)||res.tous.find(y=>y.c==c)?.cat=='nuit'?'nuit':'arret',x=(dr||texte).replace(/\.$/,'');avant.h={k:kk,x};noter(kk,x,d.join(' '));garder()}
   $('chgt').textContent=t.join(' ');$('chg').hidden=false;$('chg').scrollIntoView({block:'center'})}
 function ajouter(c,k){const x=res.tous.find(y=>y.c==c);appliquerChangement(avec(c,k),k=='nuit'?`Nuitée ajoutée : ${x.nom}.`:`Arrêt ajouté : ${x.nom}.`,c)}
-function retirer(c){const x=res.tous.find(y=>y.c==c),m=copier();m.ajouts=m.ajouts.filter(y=>y!=c);delete m.sleep[c];if((ex?EX:etat.ticks).includes(c))m.retires.push(c);appliquerChangement(m,`Arrêt retiré : ${x.nom}.`,c)}
+function retirer(c){const x=res.tous.find(y=>y.c==c),m=copier();m.ajouts=m.ajouts.filter(y=>y!=c);delete m.sleep[c];delete m.fait[c];if((ex?EX:etat.ticks).includes(c))m.retires.push(c);appliquerChangement(m,`Arrêt retiré : ${x.nom}.`,c)}
 $('annuler').onclick=()=>{if(!avant)return;const f=M().fait;Object.assign(M(),avant.etat);M().fait=f;no=avant.no;if(avant.h)noter(avant.h.k,'Annulé : '+avant.h.x);avant=null;choisi=true;garder();$('chg').hidden=true;calc()};
 $('chgf').onclick=()=>{$('chg').hidden=true;avant=null};
 $('fil').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if(b)retirer(b.dataset.ret)});
 const sansAcc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let tout='';
 function candidats(){
-  $('ajd').hidden=!!res.jours[no].gele;$('ajt').disabled=$('ajq').disabled=!!res.jours[no].gele;if(res.jours[no].gele){$('ret').innerHTML='';$('cand').innerHTML='<li><p>Cette journée est terminée et gelée. Choisis une journée à venir pour ajouter un arrêt.</p></li>';return}
+  $('ajd').hidden=!!res.jours[no].gele;$('ajt').disabled=$('ajq').disabled=!!res.jours[no].gele;if(res.jours[no].gele){$('ret').innerHTML='';$('liv').innerHTML='';$('rf').hidden=true;$('cand').innerHTML='<li><p>Cette journée est terminée et gelée. Choisis une journée à venir pour ajouter un arrêt.</p></li>';return}
   const j=res.jours[no],k=$('ajt').value,q=sansAcc($('ajq').value.trim()),pris=new Set(res.choix.map(x=>x.c)),dbl=new Set([...pris].flatMap(c=>[PLAN.DOUBLE[c],inv[c]]));
+  const lv=listeVille(k);$('rf').hidden=!(lv&&k=='resto');$('liv').innerHTML=!lv?'':k=='resto'?choixRestos(j):choixEssence(j);
   const nx=res.jours[no+1],haut=q?1/0:j.kmFin+(k=='nuit'?90:25);
   let L=res.tous.filter(x=>x.c!='R210'&&!(k=='essence'&&PLAN.tropLoin(x,etat.reg.detour))&&!dbl.has(x.c)&&(x.cat==k||k=='nuit'&&x.cat=='epicerie')&&(!pris.has(x.c)||k=='nuit'&&x.cat=='epicerie'&&j.nuit?.c!=x.c)&&(q?x.km>=(etat.gel.at(-1)?.apres.km??-1)&&sansAcc([x.c,x.nom,x.ville].join(' ')).includes(q):(no?x.km>j.kmDebut:1)&&x.km<=haut));
   const note=x=>k=='essence'&&conseil(x.c)?.litres?0:1;
-  L.sort((a,b)=>note(a)-note(b)||(k=='nuit'?Math.abs(a.km-j.kmFin)-Math.abs(b.km-j.kmFin):a.km-b.km));const n=L.length;L=L.slice(0,6);
-  $('cand').innerHTML=L.map(x=>{const r=simuler(avec(x.c,k)),i=r.jours.findIndex(y=>y.lignes.some(l=>l.c==x.c)&&k!='nuit'||y.nuit?.c==x.c),y=r.jours[i],e=k=='essence'&&conseil(x.c);
-    return`<li><div><b>${E(x.nom)}</b> (${E(x.c)}), ${E(x.ville)}${e?`<p>${e.litres?`<b class="o">Conseillé : ${avis(e).replace(/^P/,'p')}</b>`:'Pas nécessaire ici'}, ${PL(e.prix)}, ${loinTxt(x)}</p>`:x.cout?`<p>${E(x.cout)}</p>`:''}<p>${y?`${i==no?'La journée':`Placé au jour ${y.no}, qui`} durerait ${D(y.total)}, arrivée vers ${H(y.arrivee)}${y.nuit&&k!='nuit'?` à ${E(y.nuit.nom)}`:!y.nuit&&k!='nuit'?', nuitée à choisir':''}`:'Hors du trajet actuel'}</p>${liens(x)}</div><button type="button" data-aj="${E(x.c)}">${k=='nuit'?'Finir ici':'Ajouter'}</button></li>`}).join('')||`<li><p>${q?'Rien de ce type dans le fichier avec ce mot.':'Rien de ce type dans le fichier sur le trajet du jour. Cherche ailleurs, ou ajoute ton propre arrêt plus bas.'}</p></li>`;
-  if(n>6)$('cand').insertAdjacentHTML('beforeend',`<li><p>${n-6} autres : précise ta recherche pour les voir.</p></li>`);
+  L.sort((a,b)=>note(a)-note(b)||(k=='nuit'?Math.abs(a.km-j.kmFin)-Math.abs(b.km-j.kmFin):a.km-b.km));const n=L.length;if(tout!=k)L=L.slice(0,6);if(lv)L=[];
+  $('cand').innerHTML=lv?'':L.map(x=>{const r=simuler(avec(x.c,k)),i=r.jours.findIndex(y=>y.lignes.some(l=>l.c==x.c)&&k!='nuit'||y.nuit?.c==x.c),y=r.jours[i],e=k=='essence'&&conseil(x.c);
+    return`<li><div><b>${E(x.nom)}</b> (${E(x.c)}), ${E(x.ville)}${e?`<p>${e.litres?`<b class="o">Conseillé : ${avis(e).replace(/^P/,'p')}</b>`:'Pas nécessaire ici'}, ${PL(e.prix)}, ${loinTxt(x)}</p>`:x.cout?`<p>${E(x.cout)}</p>`:''}<p>${y?`${i==no?'La journée':`Placé au jour ${y.no}, qui`} durerait ${D(y.total)}, arrivée vers ${H(y.arrivee)}${y.nuit&&k!='nuit'?` à ${E(y.nuit.nom)}`:!y.nuit&&k!='nuit'?', nuitée à choisir':''}`:'Hors du trajet actuel'}</p>${liens(x)}</div><button type="button" data-aj="${E(x.c)}">${k=='nuit'?'Finir ici':'Ajouter'}</button></li>`}).join('')||`<li><p>${q?'Rien de ce type dans le fichier avec ce mot.':k=='resto'?'Aucun resto dans ce fichier pour l’instant. Écris le tien plus bas.':'Rien de ce type dans le fichier sur le trajet du jour. Cherche ailleurs, ou ajoute ton propre arrêt plus bas.'}</p></li>`;
+  if(!lv&&n>L.length)$('cand').insertAdjacentHTML('beforeend',`<li><button type="button" id="c-t">Voir ${n-L.length>1?`les ${n-L.length} autres`:'l’autre'}</button></li>`);
   const v=$('p-ap').value;$('p-ap').innerHTML=[['D','Départ : '+j.depart.nom,j.kmDebut],...j.lignes.filter(l=>l.c).map(l=>[l.c,l.nom,l.km])].map(([c,t,km])=>`<option value="${E(c)}" data-km="${km}">${E(t)}</option>`).join('');if([...$('p-ap').options].some(o=>o.value==v))$('p-ap').value=v;
   const R=M().retires.map(c=>res.tous.find(x=>x.c==c)).filter(Boolean);
   $('ret').innerHTML=R.length?`<p><b>Arrêts retirés du trajet</b> (ton fichier .xls reste inchangé)</p>${R.map(x=>`<p>${E(x.nom)} (${E(x.c)}) <button type="button" data-rem="${E(x.c)}">Remettre</button></p>`).join('')}`:''}
-$('ajt').onchange=candidats;let tq=0;$('ajq').oninput=()=>{clearTimeout(tq);tq=setTimeout(candidats,250)};
-$('cand').onclick=e=>{const b=e.target.closest('[data-aj]');if(b)ajouter(b.dataset.aj,$('ajt').value)};
+const DUREE={tour:30,resto:50,essence:20,epicerie:45,vidange:30,nuit:0};
+$('ajt').onchange=()=>{const k=$('ajt').value;tout='';$('p-cat').value=k;$('p-min').value=DUREE[k];candidats();if(k=='resto'&&!listeVille(k)&&!$('cand').querySelector('[data-aj]'))$('ajd').open=true};let tq=0;$('ajq').oninput=()=>{clearTimeout(tq);tq=setTimeout(candidats,250)};
+$('cand').onclick=e=>{if(e.target.id=='c-t'){tout=$('ajt').value;return candidats()}const b=e.target.closest('[data-aj]');if(b)ajouter(b.dataset.aj,$('ajt').value)};
 $('ret').onclick=e=>{const b=e.target.closest('[data-rem]');if(!b)return;const m=copier(),x=res.tous.find(y=>y.c==b.dataset.rem);m.retires=m.retires.filter(c=>c!=x.c);appliquerChangement(m,`Arrêt remis : ${x.nom}.`,x.c)};
-$('p-cat').onchange=e=>{$('p-min').value={tour:30,essence:20,epicerie:45,vidange:30,nuit:0}[e.target.value]};
+$('p-cat').onchange=e=>{$('p-min').value=DUREE[e.target.value]};
 $('ajp').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim(),nb=i=>Math.max(0,+$(i).value||0),m=copier(),k=v('p-cat'),c='X'+Date.now();
   const km=+$('p-ap').selectedOptions[0].dataset.km+Math.max(.1,nb('p-km'));
   m.perso.push([c,'Perso',v('p-nom'),v('p-ville'),'',km,'','Arrêt ajouté par toi.','Oui','','',k,k=='nuit'?0:nb('p-min'),nb('p-det')]);
   m.ajouts.push(c);if(k=='nuit')m.sleep[c]=true;if(k=='epicerie')m.sleep[c]=false;
-  const nom=v('p-nom');appliquerChangement(m,`Arrêt ajouté : ${nom}.`,c);e.target.reset();$('ajd').open=false};
+  const nom=v('p-nom');appliquerChangement(m,`Arrêt ajouté : ${nom}.`,c);e.target.reset();$('p-cat').value=$('ajt').value;$('p-min').value=DUREE[$('ajt').value];$('ajd').open=false};
 
 // ---- Journal des pleins ----
 const GAL=3.78541,num=v=>{const t=String(v).replace(/[\s\u00a0\u202f$]/g,'').replace(',','.');return t===''||!/^\d*\.?\d+$/.test(t)?NaN:+t},N=(v,d=0)=>v.toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d}),arg=(v,d='CAD')=>v.toLocaleString('fr-CA',{style:'currency',currency:d,currencyDisplay:'narrowSymbol'})+(d=='USD'?' US':'');
@@ -529,7 +667,7 @@ function journal(){
     h=`<div class="som"><div><strong>${arg(a.cad)}</strong>dépensé, en $ CA</div><div><strong>${N(a.litres,1)} L</strong>${N(a.litres/GAL,1)} gallons US</div><div><strong>${N(a.cad/a.litres,2)} $/L</strong>prix moyen, en $ CA</div><div><strong>${a.moy?N(a.moy,1):'–'}</strong>${a.moy?`L/100 km (${N(235.215/a.moy,1)} mi/gal US)`:'L/100 km, après 2 pleins complets'}</div></div>`;
     if(a.moy&&Math.abs(a.moy-etat.reg.conso)>=.5)h+=`<p>Le calcul des pleins utilise ${N(etat.reg.conso,1)} L/100 km.</p><button type="button" data-cs="${a.moy.toFixed(1)}">Utiliser ma vraie consommation (${N(a.moy,1)})</button>`;
     h+=`<table class="stack"><thead><tr><th>Date et endroit</th><th>Compteur</th><th>Quantité</th><th>Coût</th><th>L/100 km</th><th>Modifier</th></tr></thead><tbody>${[...L].reverse().map(p=>`<tr><td data-l="Date"><b>${E(jolie(new Date(p.date+'T12:00'),{day:'numeric',month:'short',year:'numeric'}))}</b><br>${E(p.nom||'Endroit non noté')}</td><td data-l="Compteur">${N(p.km)} km</td><td data-l="Quantité">${N(p.q,p.u=='gal'?3:1)} ${p.u=='gal'?'gal US<br>'+N(p.l,1)+' L':'L'}${p.complet?'':'<br>plein partiel'}</td><td data-l="Coût">${arg(p.cout,p.dev)}${p.dev=='USD'?`<br>${arg(p.cad)} CA`:''}</td><td data-l="L/100 km">${p.conso_?N(p.conso_,1):'–'}</td><td data-l=""><button type="button" data-ed="${E(p.id)}">Modifier</button></td></tr>`).join('')}</tbody></table>`}
-  else h='<p style="margin-top:14px">Aucun plein enregistré. Note chaque plein pour voir tes dépenses et ta vraie consommation avec la roulotte.</p>';
+  else h='<p style="margin-top:14px">Aucun plein enregistré. Note chaque plein pour voir tes dépenses et ta vraie consommation.</p>';
   h+=`<div class="ajf" style="max-width:420px"><label for="jp-0">Compteur au départ, réservoir plein (km)<input id="jp-0" inputmode="decimal" autocomplete="off" value="${etat.odo0??''}"></label></div>`;
   if(document.activeElement?.id!='jp-0')$('jp-r').innerHTML=h}
 function infoPlein(){const q=num($('fp-q').value),c=num($('fp-c').value),l=$('fp-u').value=='gal'?q*GAL:q;
@@ -559,9 +697,10 @@ $('jp-r').onchange=e=>{if(e.target.id!='jp-0')return;const t=e.target.value.trim
 // ---- Trajet suggéré ----
 {let P=null;const dl=$('sug'),TY=['essence','epicerie','vidange','nuit','visite'],LIB={essence:'Essence',epicerie:'Épicerie',vidange:'Vidange',nuit:'Nuitée',visite:'Visite'},CO={visite:'tour'};
   const base=()=>{const m=copier();if($('s-refaire').checked&&$('s-por').value!='jour'){const f=M().fait,gc=new Set(etat.gel.flatMap(PLAN.codesDe)),q=c=>/^(V[GP]|[HWTGC])\d/.test(c)&&!f[c]&&!gc.has(c);m.ajouts=m.ajouts.filter(c=>!q(c));for(const c in m.sleep)if(q(c))delete m.sleep[c]}return m};
-  const calculer=()=>{const m=base();if($('s-por').value=='jour'&&res.jours[no]?.gele)$('s-por').value='coches';
+  const regS=()=>unJour(etat.reg,$('s-un').checked);
+  const calculer=()=>{const m=base();$('s-nuit').disabled=$('s-un').checked;if($('s-por').value=='jour'&&res.jours[no]?.gele)$('s-por').value='coches';
     const types=Object.fromEntries(TY.map(t=>[t,$('s-'+t).checked])),por=$('s-por').value;
-    P=PLAN.proposer(toutes(m),[...new Set([...(ex?EX:etat.ticks),...m.ajouts])].filter(c=>!m.retires.includes(c)),{reg:etat.reg,dur:m.dur,sleep:m.sleep,portee:portee(),gel:etat.gel,auj:Date.now(),fait:etat.fait},{portee:por,jour:no,types,exclus:m.retires},PX_);
+    P=PLAN.proposer(toutes(m),[...new Set([...(ex?EX:etat.ticks),...m.ajouts])].filter(c=>!m.retires.includes(c)),{reg:regS(),dur:m.dur,sleep:m.sleep,portee:portee(),gel:etat.gel,auj:Date.now(),fait:etat.fait},{portee:por,jour:no,types,exclus:m.retires},PX_);
     const pl=PX_?PLAN.essence(P.r.tous,P.r.choix,PX_,etat.reg):[],K=new Map(P.aj.map(a=>[a.c,a.k])),J=P.r.jours;
     const raison=(c,k,j,x)=>{const e=pl.find(e=>e.x.c==c);
       if(k=='essence')return e?.litres?`${avis(e)}, ${PL(e.prix)}`:'Au besoin';
@@ -569,33 +708,40 @@ $('jp-r').onchange=e=>{if(e.target.id!='jp-0')return;const t=e.target.value.trim
       if(k=='vidange')return`${x.cout}. Jour ${j.vid} depuis la dernière vidange`;
       if(k=='epicerie')return['MI','IA','TX','NM','AZ'].includes(x.etat)?'0 % de taxe de l’État : bon endroit pour les provisions':'Provisions pour quelques jours';
       return`Environ ${D(x.min)}${x.cout?`. ${x.cout}`:''}`};
-    const li=(c,k,j,x)=>`<li style="--c:var(--${CO[k]||k})"><label for="q-${E(c)}"><input type="checkbox" id="q-${E(c)}" data-c="${E(c)}" checked><span><b>${LIB[k]}</b> : ${E(x.nom)} (${E(c)}), ${E(x.ville)}<small>${E(raison(c,k,j,x))}</small></span></label></li>`;
+    const li=(c,k,j,x)=>`<li style="--c:var(--${CO[k]||k})"><label for="q-${E(c)}"><input type="checkbox" id="q-${E(c)}" data-c="${E(c)}" checked><span>${/^Arrivée/.test(x.nom)?`<b>${E(x.nom)}</b><small>Fin du trajet</small>`:`<b>${LIB[k]}</b> : ${E(x.nom)} (${E(c)}), ${E(x.ville)}<small>${E(raison(c,k,j,x))}</small>`}</span></label></li>`;
     const vus=new Set(),B=J.map((j,i)=>{const L=[];if(j.gele)return'';
       for(const l of j.lignes){if(l.c=='DOUANE')L.push('<li class="fix" style="--c:var(--passage)"><span><b>Douane</b> : pont Blue Water, de Sarnia à Port Huron<small>Environ 45 min. Péage. Formulaire CDC de chaque chien en main.</small></span></li>');else if(K.has(l.c)&&!vus.has(l.c)&&K.get(l.c)!='nuit'){vus.add(l.c);L.push(li(l.c,K.get(l.c),j,l))}}
       if(j.nuit&&K.has(j.nuit.c)&&!vus.has(j.nuit.c)){vus.add(j.nuit.c);L.push(li(j.nuit.c,'nuit',j,j.nuit))}
       if(!L.length&&por!='tout')return'';
       const pb=j.alertes.filter(a=>a.n=='mal');
-      return`<div class="sj"><h3>Jour ${j.no}, ${E(jolie(j.date,{day:'numeric',month:'long'}))} : ${E(j.depart.ville)} à ${E(j.nuit?j.nuit.ville:j.pres)}</h3><p>${D(j.total)}, ${KM(j.km)}${j.nuit?'':j.fini?'':', nuitée à choisir'}</p>${pb.map(a=>`<p style="color:var(--red)">${E(a.x)}</p>`).join('')}<ul>${L.join('')}</ul></div>`}).join('');
+      return`<div class="sj"><h3>Jour ${j.no}, ${E(jolie(j.date,{day:'numeric',month:'long'}))} : ${E(j.depart.ville)} à ${E(j.nuit?j.nuit.ville:j.entre?'un point '+j.entre:j.pres)}</h3><p>${D(j.total)}, ${KM(j.km)}${j.nuit?'':j.fini?'':', nuitée à choisir'}</p>${pb.map(a=>`<p style="color:var(--red)">${E(a.x)}</p>`).join('')}<ul>${L.join('')}</ul></div>`}).join('');
     for(const a of P.aj)if(!vus.has(a.c))P.aj=P.aj.filter(z=>z!=a);
     const cout=pl.filter(e=>e.litres&&e.x.km<=Math.max(...J.map(j=>j.kmFin))).reduce((a,e)=>a+e.cout,0),camp=J.filter(j=>j.nuit&&/^C/.test(j.nuit.c)).length,nn=J.filter(j=>j.nuit).length;
-    $('s-res').innerHTML=!J.length?'<p>Coche au moins un arrêt dans ton fichier, ou choisis « Trajet complet ».</p>':`<div class="som"><div><strong>${J.length}</strong>${J.length>1?'journées':'journée'}</div><div><strong>${KM(J.reduce((a,j)=>a+j.km,0))}</strong>en tout</div><div><strong>${$CA(cout)}</strong>d’essence, environ</div><div><strong>${nn-camp} sur ${nn}</strong>nuits gratuites</div></div><p>Décoche ce que tu ne veux pas. Tes arrêts déjà choisis sont conservés, et ton fichier .xls n’est pas modifié.</p>${B}`;
+    $('s-res').innerHTML=!J.length?'<p>Choisis au moins un arrêt dans l’onglet Ajouter, ou choisis ici « Trajet complet ».</p>':`<div class="som"><div><strong>${J.length}</strong>${J.length>1?'journées':'journée'}</div><div><strong>${KM(J.reduce((a,j)=>a+j.km,0))}</strong>en tout</div><div><strong>${$CA(cout)}</strong>d’essence, environ</div><div><strong>${nn-camp} sur ${nn}</strong>nuits gratuites</div></div><p>Décoche ce que tu ne veux pas. Tes arrêts déjà choisis sont conservés, et ton fichier .xls n’est pas modifié.</p>${B}`;
     compter()};
-  const cc=()=>[...$('s-res').querySelectorAll('[data-c]')],compter=()=>{const L=cc(),n=L.filter(b=>b.checked).length;$('s-n').textContent=L.length?`${n} arrêts choisis sur ${L.length}`:'Rien à ajouter';$('s-ok').disabled=!n;$('s-ok').textContent=n>1?`Ajouter ces ${n} arrêts`:'Ajouter cet arrêt'};
-  document.addEventListener('click',e=>{if(e.target.closest('[data-sug]')){if(!res?.jours.length&&!etat.autre)$('s-por').value='tout';calculer();dl.showModal();dl.querySelector('.corps').scrollTop=0}});
+  const cc=()=>[...$('s-res').querySelectorAll('[data-c]')],compter=()=>{const L=cc(),n=L.filter(b=>b.checked).length;const ch=regS()!==etat.reg;$('s-n').textContent=L.length?`${n} arrêts choisis sur ${L.length}`:'Rien à ajouter';$('s-ok').disabled=!n&&!ch;$('s-ok').textContent=!n&&ch?'Appliquer':n>1?`Ajouter ces ${n} arrêts`:'Ajouter cet arrêt'};
+  document.addEventListener('click',e=>{if(e.target.closest('[data-sug]')){if(!res?.jours.length)$('s-por').value='tout';$('s-un').checked=!!etat.reg.un;calculer();dl.showModal();dl.querySelector('.corps').scrollTop=0}});
   dl.addEventListener('change',e=>{if(e.target.dataset.c)compter();else calculer()});$('s-x').onclick=()=>dl.close();dl.addEventListener('click',e=>{if(e.target==dl)dl.close()});
-  $('s-ok').onclick=()=>{const m=base(),ok=new Set(cc().filter(b=>b.checked).map(b=>b.dataset.c));
+  $('s-ok').onclick=()=>{const m=base(),r=regS();if(r!==etat.reg){m.reg=r;bro=null}const ok=new Set(cc().filter(b=>b.checked).map(b=>b.dataset.c));
     for(const a of P.aj)if(ok.has(a.c)){if(!m.ajouts.includes(a.c)&&!(ex?EX:etat.ticks).includes(a.c))m.ajouts.push(a.c);if(a.k=='nuit')m.sleep[a.c]=true;if(a.k=='epicerie')m.sleep[a.c]=false}
     dl.close();appliquerChangement(m,`${ok.size} ${ok.size>1?'arrêts suggérés ajoutés':'arrêt suggéré ajouté'}.`,null)}}
 
 // ---- Historique ----
 $('h-k').innerHTML='<option value="">Tous</option>'+Object.entries(HK).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+const hS=new Set(),cleHi=h=>h.t+'|'+h.k+'|'+h.x;let hV=[];
+function choixH(){const n=hS.size,t=$('h-t');$('h-tl').hidden=!hV.length;t.checked=n>0&&n==hV.length;t.indeterminate=n>0&&n<hV.length;$('h-e').hidden=!n;$('h-e').textContent=n>1?`Effacer les ${n} éléments choisis`:'Effacer l’élément choisi';$('h-c').hidden=true}
 function historique(){
   const k=$('h-k').value,p=$('h-p').value,q=sansAcc($('h-q').value.trim()),d0=new Date();d0.setHours(0,0,0,0);d0.setDate(d0.getDate()-(+p||0));
   const T=etat.hist,L=T.filter(h=>(!k||h.k==k)&&(!p||h.t>=+d0)&&(!q||sansAcc(h.x+' '+(h.d||'')).includes(q))).reverse(),f=k||p||q;
-  $('h-n').textContent=!T.length?'':f?`${L.length} sur ${T.length} changements`:`${T.length} ${T.length>1?'changements':'changement'}, du plus récent au plus ancien`;$('h-x').hidden=!f;
+  $('h-n').textContent=!T.length?'':f?`${L.length} sur ${T.length} changements`:`${T.length} ${T.length>1?'changements':'changement'}, du plus récent au plus ancien`;$('h-x').hidden=!f;hV=L.map(cleHi);for(const c of [...hS])if(!hV.includes(c))hS.delete(c);
   let j='',h='';for(const e of L){const d=new Date(e.t),c=d.toDateString();if(c!=j){h+=`${j?'</ol>':''}<h3>${E(jolie(d))}</h3><ol>`;j=c}
-    h+=`<li><span>${H(min0(e.t))}</span><span>${E(HK[e.k]||'')}</span><div><b>${E(e.x)}</b>${e.d?`<p>${E(e.d)}</p>`:''}</div></li>`}
-  $('h-l').innerHTML=h?h+'</ol>':`<p>${T.length?'Aucun changement ne correspond à ces filtres.':'Aucun changement noté pour l’instant. Tes prochains changements s’inscriront ici.'}</p>`}
+    h+=`<li><input type="checkbox" data-h="${E(cleHi(e))}" aria-label="Choisir : ${E(e.x)}"${hS.has(cleHi(e))?' checked':''}><span>${H(min0(e.t))}</span><span>${E(HK[e.k]||'')}</span><div><b>${E(e.x)}</b>${e.d?`<p>${E(e.d)}</p>`:''}</div></li>`}
+  $('h-l').innerHTML=h?h+'</ol>':`<p>${T.length?'Aucun changement ne correspond à ces filtres.':'Aucun changement noté pour l’instant. Tes prochains changements s’inscriront ici.'}</p>`;choixH()}
+$('h-l').onchange=e=>{const c=e.target.dataset.h;if(!c)return;e.target.checked?hS.add(c):hS.delete(c);choixH()};
+$('h-t').onchange=e=>{hS.clear();if(e.target.checked)hV.forEach(c=>hS.add(c));for(const b of $('h-l').querySelectorAll('[data-h]'))b.checked=e.target.checked;choixH()};
+$('h-e').onclick=()=>{const n=hS.size;$('h-ct').textContent=`Effacer ${n>1?`ces ${n} éléments`:'cet élément'} de l’historique? C’est définitif. Ton voyage ne change pas.`;$('h-c').hidden=false;$('h-non').focus()};
+$('h-non').onclick=()=>{$('h-c').hidden=true;$('h-e').focus()};
+$('h-oui').onclick=()=>{etat.heff=[...(etat.heff||[]),...etat.hist.filter(h=>hS.has(cleHi(h))).map(h=>h.t+'~'+h.k+'~'+h.x)].slice(-600);etat.hist=etat.hist.filter(h=>!hS.has(cleHi(h)));hS.clear();garder();historique();$('h-q').focus({preventScroll:true})};
 $('h-k').onchange=$('h-p').onchange=$('h-q').oninput=historique;
 $('h-x').onclick=()=>{$('h-k').value=$('h-p').value=$('h-q').value='';historique();$('h-k').focus()};
 
@@ -632,7 +778,7 @@ function dessinerN(){
     ${fini()?`<p style="margin-top:14px;color:var(--ink)"><b>Recherches terminées : ${tot} arrêts.</b> Claude te donne le fichier « ${E(cr.fichier)} » dans la conversation. Pour l’avoir de nouveau, écris-lui : <b>« Fais le fichier du nouveau voyage »</b>.</p>${cr.enLigne===false?'<p class="er">La sauvegarde en ligne n’a pas répondu : les résultats sont sur cet appareil seulement. Ferme et rouvre cette fenêtre pour réessayer.</p>':''}`:`<p style="margin-top:14px;color:var(--ink)"><b>${cr.enLigne===false?'Ta demande est sur cet appareil seulement : la sauvegarde n’a pas répondu. Ferme et rouvre cette fenêtre pour réessayer.':'Ta demande est enregistrée.'}</b> Écris maintenant dans la conversation avec Claude : <b>« Fais le nouveau voyage »</b>. Claude fait les recherches et te donne le fichier .xls.</p>`}
     ${NT.length?`<p style="margin-top:12px"><b>Pas trouvé</b></p><ul>${NT.map(t=>`<li>${E(TY[t])} : ${E(cr.res[t].non_trouve)}</li>`).join('')}</ul>`:''}
     <div class="bt"><button type="button" data-n="neuf">Retour</button><button type="button" data-n="fermer">Fermer</button></div>`}
-function lireF(){const b=brouillon;b.d=ville($('nv-d').value);b.a=ville($('nv-a').value);b.v=$('nv-v').value.trim();b.r=$('nv-r').checked;b.n=$('nv-n2').checked;b.c=$('nv-c2').value.trim();b.s=$('nv-s').value.trim();{const k=ecart({conso:num(b.c),tank:num(b.s)});$('nv-ec').textContent=k?`Un poste d’essence sera cherché au moins à tous les ${k} km, avec une réserve de 20 %.`:'Inscris ta consommation pour ce voyage : elle sert à placer les postes d’essence.'}const L=[...C.querySelectorAll('[data-t]')];b.t=L.filter(x=>x.checked).map(x=>x.dataset.t);$('nv-tous').checked=b.t.length==L.length;
+function lireF(){const b=brouillon;b.d=ville($('nv-d').value);b.a=ville($('nv-a').value);b.v=$('nv-v').value.trim();b.r=$('nv-r').checked;b.n=$('nv-n2').checked;b.c=$('nv-c2').value.trim();b.s=$('nv-s').value.trim();{const k=ecart({conso:num(b.c),tank:num(b.s)});$('nv-ec').textContent=k?`Un poste d’essence sera cherché au moins à tous les ${k} km, avec une réserve de 20 % (10 % sans roulotte).`:'Inscris ta consommation pour ce voyage : elle sert à placer les postes d’essence.'}const L=[...C.querySelectorAll('[data-t]')];b.t=L.filter(x=>x.checked).map(x=>x.dataset.t);$('nv-tous').checked=b.t.length==L.length;
   $('nv-n').innerHTML=`<p>Nom du voyage</p><b>${E(nomV(b.d||'ville de départ',b.a||'ville d’arrivée'))}</b><p>Écrit dans la première cellule du fichier. Le nom du fichier est le même, suivi de la date et de l’heure.</p>`}
 C.oninput=e=>{if(vue!='form')return;$('nv-e').textContent='';if(e.target.id=='nv-tous')C.querySelectorAll('[data-t]').forEach(x=>{x.checked=e.target.checked});
   // Avec roulotte : la consommation des réglages. Sans : à inscrire, elle n'est pas connue.
@@ -653,11 +799,17 @@ C.onclick=e=>{const a=e.target.closest('[data-n]')?.dataset.n;if(!a)return;
 // ---- Carte ----
 const PAN={route:'corps',carte:'carte',essence:'p-essence',ajouter:'p-ajouter',reglages:'p-reglages',historique:'p-historique'};
 let onglet='route';try{onglet=localStorage.getItem('r66-onglet')||'route'}catch{}if(!PAN[onglet])onglet='route';
-function montrer(){$('t-carte').hidden=!!etat.autre;if(etat.autre&&onglet=='carte')onglet='route';$('s-por').options[0].disabled=!!etat.autre;if(etat.autre&&$('s-por').value=='tout')$('s-por').value='coches';const ok=!!res?.jours.length;for(const t in PAN){const a=ok?t==onglet:t==(onglet=='historique'?onglet:'reglages');$(PAN[t]).hidden=!a||!ok&&!etat.file&&!self.VOYAGE_APP;$('t-'+t).setAttribute('aria-selected',t==onglet);$('t-'+t).tabIndex=t==onglet?0:-1}if(ok&&onglet=='carte'){cleVue='';carte()}if(onglet=='historique')historique()}
+function montrer(){const ok=!!res?.jours.length;{const o=$('s-por').options;o[0].textContent=`Trajet complet, jusqu'à ${etat.autre?etat.autre.arrivee:'Santa Monica'}`;o[1].disabled=o[2].disabled=!ok}for(const t in PAN){const a=ok||etat.file?t==onglet&&(ok||t=='reglages'||t=='historique'):t==(onglet=='historique'?onglet:'reglages');$(PAN[t]).hidden=!a||!ok&&!etat.file&&!self.VOYAGE_APP;$('t-'+t).setAttribute('aria-selected',t==onglet);$('t-'+t).tabIndex=t==onglet?0:-1}{const v=!ok&&!!etat.file&&onglet!='reglages'&&onglet!='historique';$('p-vide').hidden=!v;if(v)$('pv-t').textContent={route:'Feuille de route',carte:'Carte',essence:'Où faire le plein',ajouter:'Ajouter un arrêt'}[onglet]}if(ok&&onglet=='carte'){cleVue='';carte()}if(onglet=='historique')historique()}
 function ouvrir(t,haut){onglet=t;try{localStorage.setItem('r66-onglet',t)}catch{}montrer();const n=$('haut').offsetHeight;if(haut||scrollY>n)scrollTo({top:n})}
 $('onglets').onclick=e=>{const b=e.target.closest('[data-t]');if(b)ouvrir(b.dataset.t)};
 $('onglets').onkeydown=e=>{const L=Object.keys(PAN),i=L.indexOf(onglet),d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();ouvrir(L[(i+d+L.length)%L.length]);$('t-'+onglet).focus()};
-let G=null,mode='jour',vue=null,cleVue='';
+let G66=null,G=null,mode='jour',vue=null,cleVue='',fondP=null;
+// US-66 : carte.json. Autre voyage : tracé lu dans la page « Tracé » du fichier, sur le fond fond.json.
+const tracer=wb=>{const w=wb.Sheets['Tracé'];if(!w)return null;const T=XLSX.utils.sheet_to_json(w,{header:1,raw:true,defval:''}).map(r=>r.slice(0,3)).filter(r=>r.every(v=>typeof v=='number'));return T.length>1?T:null};
+let vuTr=null;
+function choisirCarte(){if(!etat.autre){G=G66;return}
+  if(!etat.trace){G=null;return}
+  if(G&&vuTr==etat.trace)return;G=null;fondP??=fetch('fond.json').then(r=>r.json());fondP.then(f=>{if(!etat.autre||!etat.trace)return;vuTr=etat.trace;G={...f,route:etat.trace.map(p=>Array.isArray(p)?p:[p.x,p.y,p.k]),detours:{}};cleVue='';carte()}).catch(()=>{fondP=null})}
 const NS='http://www.w3.org/2000/svg',PX=x=>x*10,PY=y=>-Math.log(Math.tan(Math.PI/4+y*Math.PI/360))*1800/Math.PI;
 const VILLES=[['Montréal',-73.57,45.5],['Toronto',-79.38,43.65],['Detroit',-83.05,42.33],['Chicago',-87.63,41.88],['Saint-Louis',-90.2,38.63],['Springfield',-93.29,37.21],['Tulsa',-95.99,36.15],['Oklahoma City',-97.52,35.47],['Amarillo',-101.83,35.2],['Albuquerque',-106.65,35.08],['Flagstaff',-111.65,35.2],['Las Vegas',-115.14,36.17],['Los Angeles',-118.24,34.05],['Phoenix',-112.07,33.45],['Kansas City',-94.58,39.1],['Dallas',-96.8,32.78],['Indianapolis',-86.16,39.77],['Des Moines',-93.62,41.59],['Ottawa',-75.7,45.42],['Kingston',-76.49,44.23],['London',-81.25,42.98],['Lansing',-84.55,42.73],['Joliet',-88.08,41.53],['Springfield',-89.65,39.78],['Tucumcari',-103.72,35.17],['Kingman',-114.05,35.19],['Barstow',-117.02,34.9],['Gallup',-108.74,35.53],['Santa Fe',-105.94,35.69],['Denver',-104.99,39.74]];
 const pos=k=>{const R=G.route;let a=0,b=R.length-1;while(b-a>1){const m=(a+b)>>1;R[m][2]<=k?a=m:b=m}const p=R[a],q=R[b],f=Math.max(0,Math.min(1,(k-p[2])/((q[2]-p[2])||1)));return[p[0]+f*(q[0]-p[0]),p[1]+f*(q[1]-p[1])]};
@@ -667,17 +819,17 @@ const S=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setA
 const loin=c=>!etat.autre&&(PLAN.DET[c]||0)>12&&G.detours[c];
 const villeNet=v=>v.includes('Santa Fe')?'Santa Fe, NM':v.replace(/^Près de /,'').replace(/^.* à (?=.*, [A-Z]{2}$)/,'').replace(/ \/ [^,]*(?=,)/,'').replace(/, [A-Z]{2} \/ /,', ').replace(/ \([^)]*\)/,'');
 function reperes(){
-  if(mode=='tout')return res.jours.map((j,i)=>({t:String(j.no),nom:`Jour ${j.no} : ${j.nuit?j.nuit.nom:'nuitée à choisir, '+j.pres}`,court:j.nuit?j.nuit.ville.split(',')[0]:j.pres.split(',')[0],p:j.nuit&&loin(j.nuit.c)||pos(j.kmFin),c:i==no?'var(--vif)':'#4a3f8f',jour:i}));
+  if(mode=='tout')return res.jours.map((j,i)=>({t:String(j.no),nom:`Jour ${j.no} : ${j.nuit?j.nuit.nom:arrive(j)?etat.autre.arrivee:'nuitée à choisir, '+(j.entre||j.pres)}`,court:j.nuit?j.nuit.ville.split(',')[0]:j.pres.split(',')[0],p:j.nuit&&loin(j.nuit.c)||pos(j.kmFin),c:i==no?'var(--vif)':'#4a3f8f',jour:i}));
   const j=res.jours[no],o=[{t:'D',nom:'Départ : '+j.depart.nom,court:j.depart.nom,p:pos(j.kmDebut),c:'#0b6e74',fort:1}];let n=0;
-  const coul={tour:'#c62f22',essence:'#1f5fae',epicerie:'#2d7a3a',vidange:'#8a5a12',passage:'#5b6668'};
-  for(const l of j.lignes)if(l.t=='arret'&&l.cat!='prep'){n++;const d=loin(l.c);o.push({t:String(n),nom:l.nom,court:net(l.nom),p:d||pos(l.km),de:d?pos(l.km):null,c:coul[l.cat],cle:l.cle})}
-  o.push({t:'A',nom:'Arrivée : '+(j.nuit?j.nuit.nom:'nuitée à choisir, près de '+j.pres),court:j.nuit?j.nuit.nom:j.pres,p:j.nuit&&loin(j.nuit.c)||pos(j.kmFin),de:j.nuit&&loin(j.nuit.c)?pos(j.kmFin):null,c:'#4a3f8f',fort:1});return o}
+  const coul={tour:'#c62f22',resto:'#c2550f',essence:'#1f5fae',epicerie:'#2d7a3a',vidange:'#8a5a12',passage:'#5b6668'};
+  for(const l of j.lignes)if(l.t=='arret'&&l.cat!='prep'&&!estArr(l)){n++;const d=loin(l.c);o.push({t:String(n),nom:l.nom,court:net(l.nom),p:d||pos(l.km),de:d?pos(l.km):null,c:coul[l.cat],cle:l.cle})}
+  o.push({t:'A',nom:'Arrivée : '+(j.nuit?j.nuit.nom:arrive(j)?etat.autre.arrivee:'nuitée à choisir, '+(j.entre||'près de '+j.pres)),court:j.nuit?j.nuit.nom:arrive(j)?etat.autre.arrivee:j.pres,p:j.nuit&&loin(j.nuit.c)||pos(j.kmFin),de:j.nuit&&loin(j.nuit.c)?pos(j.kmFin):null,c:'#4a3f8f',fort:1});return o}
 function urlGoogle(){
   const q=j=>j.nuit?lieuCarte(j.nuit):villeNet(j.pres),D='https://www.google.com/maps/dir/?api=1&travelmode=driving';
   let o,d,w,coupe=0;const J=res.jours;
   const dep=i=>i?q(J[i-1]):etat.autre?etat.autre.depart:adresse;
   if(mode=='tout'){o=dep(0);d=q(J.at(-1));w=J.slice(0,-1).map(q)}
-  else{const j=J[no];o=dep(no);d=q(j);w=j.lignes.filter(l=>l.t=='arret'&&l.cat!='prep').map(l=>l.c=='DOUANE'?'Blue Water Bridge, Port Huron, MI':lieuCarte(l))}
+  else{const j=J[no];o=dep(no);d=q(j);w=j.lignes.filter(l=>l.t=='arret'&&l.cat!='prep'&&!estArr(l)).map(l=>l.c=='DOUANE'?'Blue Water Bridge, Port Huron, MI':lieuCarte(l))}
   w=w.filter((x,i)=>x!=d&&x!=o&&x!=w[i-1]);
   if(w.length>9){coupe=w.length;const n=w.length;w=Array.from({length:9},(_,i)=>w[Math.round(i*(n-1)/8)])}
   return{u:D+'&origin='+encodeURIComponent(o)+'&destination='+encodeURIComponent(d)+(w.length?'&waypoints='+encodeURIComponent(w.join('|')):''),coupe}}
@@ -686,12 +838,15 @@ function cadrer(){
   const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),mg=w<600?40:70;
   vue={x:(x0+x1)/2,y:(y0+y1)/2,k:Math.min((w-2*mg)/Math.max(x1-x0,1.5),(h-2*mg)/Math.max(y1-y0,1.5))}}
 function carte(){
-  if(!res?.jours.length||!G||$('carte').hidden)return;
+  if(!res?.jours.length||$('carte').hidden)return;
+  choisirCarte();const sans=!!etat.autre&&!etat.trace;$('cadre').hidden=sans;$('arr').hidden=sans;$('src').textContent=etat.autre?'Tracé calculé avec OSRM (OpenStreetMap), sans circulation. Frontières, routes et villes : Natural Earth.':'Tracé approximatif sur les autoroutes principales, sans GPS. Routes et frontières : Natural Earth. Localités : GeoNames.';$('src').hidden=sans;
+  if(sans){$('ct').textContent='Carte';$('gmap').href=urlGoogle().u;$('gmap').textContent='Ouvrir dans Google Maps';$('cnote').textContent='Ce fichier n’a pas encore de tracé. Écris à Claude « Ajoute la carte à ce voyage ». En attendant, le bouton ouvre le trajet dans Google Maps.';return}
+  if(!G)return;
   const j=res.jours[no],tout=mode=='tout',c=[mode,no,j.kmDebut,j.kmFin,res.jours.length].join();if(c!=cleVue||!vue){cleVue=c;cadrer()}
   $('c-jour').setAttribute('aria-pressed',!tout);$('c-tout').setAttribute('aria-pressed',tout);
   $('ct').textContent=tout?`Carte du trajet complet, ${res.jours.length} ${res.jours.length>1?'journées':'journée'}`:`Carte du jour ${j.no}`;
   const g=urlGoogle();$('gmap').href=g.u;$('gmap').textContent=tout?'Ouvrir le trajet dans Google Maps':`Ouvrir le jour ${j.no} dans Google Maps`;
-  $('cnote').textContent='Google Maps choisit son propre chemin entre les arrêts et ne connaît pas ta roulotte : vérifier les hauteurs, les péages et les routes interdites.'+(g.coupe?` Il accepte 9 étapes au plus : ${g.coupe} étapes ont été réduites à 9.`:'');
+  $('cnote').textContent=(etat.reg.rou===false?'Google Maps choisit son propre chemin entre les arrêts : il peut différer un peu du tracé.':'Google Maps choisit son propre chemin entre les arrêts et ne connaît pas ta roulotte : vérifier les hauteurs, les péages et les routes interdites.')+(g.coupe?` Il accepte 9 étapes au plus : ${g.coupe} étapes ont été réduites à 9.`:'');
   const R=reperes();$('arr').innerHTML=R.map(r=>`<li style="--c:${r.c}"><b>${E(r.t)}</b><span>${E(r.nom)}</span></li>`).join('');
   const s=$('svg');s.replaceChildren();s.setAttribute('aria-label',`${$('ct').textContent}. ${R.map(r=>r.nom).join(', ')}`);
   const m=S('g',{id:'monde','stroke-linejoin':'round','stroke-linecap':'round'},s),V={'vector-effect':'non-scaling-stroke'};
@@ -713,7 +868,7 @@ function placer(R=dernR){
   for(const g of gr){const a=g.L.find(r=>r.fort)||g.L.find(r=>r.jour===no)||g.L[0],t=g.L.length>1?(g.L.length==2?g.L[0].t+', '+g.L[1].t:g.L[0].t+' à '+g.L.at(-1).t):a.t;g.t=t;g.a=a;g.w=Math.max(26,t.length*8+12);pris.push([g.x-g.w/2-2,g.y-15,g.x+g.w/2+2,g.y+15])}
   const txt=(x,y,t,cl,l)=>{for(const[tx,ty,an]of[[x+l,y+5,'start'],[x-l,y+5,'end'],[x,y-20,'middle'],[x,y+30,'middle']]){const W=t.length*(cl?6.8:7.8),x0=an=='start'?tx:an=='end'?tx-W:tx-W/2,q=[x0-2,ty-14,x0+W+2,ty+5];if(libre(q)){pris.push(q);const e=S('text',{x:tx,y:ty,'text-anchor':an,...(cl?{class:cl}:{})},o);e.textContent=t;return}}};
   for(const g of [...gr].sort((a,b)=>(b.a.fort||0)-(a.a.fort||0)))txt(g.x,g.y,g.a.court.length>30?g.a.court.slice(0,29)+'…':g.a.court,'',g.w/2+6);
-  for(const[n,a,c]of VILLES){const x=X([a,c]),y=Y([a,c]);if(x<0||y<0||x>w||y>h||!libre([x-4,y-4,x+4,y+4]))continue;S('circle',{cx:x,cy:y,r:3,fill:'var(--fond)'},o);txt(x,y,n,'v',8)}
+  for(const[n,a,c]of etat.autre?G.villes||[]:VILLES){const x=X([a,c]),y=Y([a,c]);if(x<0||y<0||x>w||y>h||!libre([x-4,y-4,x+4,y+4]))continue;S('circle',{cx:x,cy:y,r:3,fill:'var(--fond)'},o);txt(x,y,n,'v',8)}
   for(const g of gr){const e=S('g',{class:'m'},o);S('rect',{x:g.x-g.w/2,y:g.y-13,width:g.w,height:26,rx:13,fill:g.a.c,stroke:'#fff','stroke-width':2},e);const t=S('text',{x:g.x,y:g.y+5,class:'n'},e);t.textContent=g.t;S('title',{},e).textContent=g.L.map(r=>r.nom).join('\n');
     e.addEventListener('click',()=>{if(bouge)return;if(g.a.jour!=null){mode='jour';aller(g.a.jour)}else if(g.L.length>1)zoomer(2.2,g.x,g.y);else if(g.a.cle){ouvrir('route');$('f-'+g.a.cle.replace(/\W/g,'_'))?.closest('li').scrollIntoView({block:'center'})}})}}
 let bouge=false,att=0;const redessin=()=>{if(!att)att=requestAnimationFrame(()=>{att=0;placer()})};
@@ -735,19 +890,34 @@ let file=Promise.resolve();
 const titreDe=e=>e.titre||(e.file=='Arrets US-66 a cocher v5.xls'?'Voyage US-66 : arrêts à cocher, de Saint-Anicet à Santa Monica':String(e.file||'').replace(/\.[^.]+$/,''))||'Choisir un voyage';
 // Chaque fichier garde ses propres ajouts et sa progression
 let dbh=null,ancien=null;const cleV=n=>'v-'+(sansAcc(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'voyage');
-async function archiver(e){if(!e.file)return false;let ok=false;const c=cleV(e.file),d=JSON.parse(JSON.stringify(e));try{localStorage.setItem('r66-'+c,JSON.stringify(d));ok=true}catch{}if(dbh)try{await dbh.doc('voyages/'+c).set(d);ok=true}catch{ok=false}return ok}
+async function archiver(e){if(!e.file)return false;let ok=false;const c=cleV(e.file),d=sansB(JSON.parse(JSON.stringify(e)));try{localStorage.setItem('r66-'+c,JSON.stringify(d));ok=true}catch{}if(dbh)try{await dbh.doc('voyages/'+c).set(d);ok=true}catch{ok=false}return ok}
 // Terminé = toutes les journées du voyage sont faites ET la dernière arrive à destination.
 const tousFaits=()=>!!etat.file&&!ex&&res.jours.length>0&&etat.gel.length>=res.jours.length;
 const auBout=()=>res.jours.at(-1).kmFin>=Math.max(...toutes(M()).map(x=>+x[5]||0))-60;
 // Voyage terminé : on le garde à part, puis la page se vide jusqu'au prochain choix.
 async function finir(){const v=JSON.parse(JSON.stringify(etat)),titre=titreDe(v);if(!v.file)return;await file;if(!await archiver(v)){$('msg').textContent='Voyage terminé, mais il n’a pas pu être gardé à part. Il reste donc affiché.';return}if(etat.file!=v.file||etat.gel.length!=v.gel.length)return;
-  appliquer({titre:'',file:'',at:'',reg:v.reg,dernier:{file:v.file,titre,reg:v.reg}});choisi=false;no=0;$('msg').textContent='';$('reprendre').hidden=true;garder();calc();scrollTo({top:0});$('entete').scrollIntoView({block:'nearest'})}
+  appliquer({titre:'',file:'',at:'',reg:v.reg,dernier:{file:v.file,titre,reg:v.reg}});bro=null;etat.reg=unJour(etat.reg,false);choisi=false;no=0;$('msg').textContent='';$('reprendre').hidden=true;garder();calc();scrollTo({top:0});$('entete').scrollIntoView({block:'nearest'})}
 async function archive(n){const c=cleV(n);if(dbh)try{const s=await Promise.race([dbh.doc('voyages/'+c).get(),new Promise((_,x)=>setTimeout(x,6000))]);if(s.exists)return JSON.parse(JSON.stringify(s.data()))}catch{}try{return JSON.parse(localStorage.getItem('r66-'+c))}catch{return null}}
-function garder(){if(ex)return;const s=JSON.parse(JSON.stringify(etat));try{localStorage.setItem('r66',JSON.stringify(s))}catch{}
+// Restaurants du fichier (codes B) : longue liste gardée à part. L'état enregistré contient seulement ceux qui sont choisis.
+let RB={f:'',l:[]};const estB=r=>/^B\d/.test(r[0]),nbB=()=>etat.extra.filter(estB).length;
+const sansB=e=>({...e,extra:(e.extra||[]).filter(r=>!estB(r)||(e.ajouts||[]).includes(r[0])||(e.ticks||[]).includes(r[0]))});
+const poserB=()=>{if(RB.f!=etat.file||!RB.l.length)return false;etat.extra=[...etat.extra.filter(r=>!estB(r)),...RB.l];return true};
+const lireB=wb=>{const w=wb.Sheets.Restaurants;if(!w)return[];const a=XLSX.utils.sheet_to_json(w,{header:1,raw:true,defval:''}),q=i=>x=>typeof x[i]=='number'?x[i]:String(x[i]??'');return a.filter(r=>estB([String(r[1]).trim()])&&Number.isFinite(+r[5])).map(r=>[String(r[1]).trim(),'',q(2)(r),q(3)(r),q(4)(r),+r[5],q(6)(r),q(7)(r),'','',String(r[10]??'')])};
+const garderB=t=>{RB={f:etat.file,t,l:etat.extra.filter(estB)};try{localStorage.setItem('restos',JSON.stringify(RB))}catch{}};
+async function completerB(){const f=etat.file;if(!f||!etat.autre)return;try{
+  if(RB.f!=f){let c=null;try{c=JSON.parse(localStorage.getItem('restos'))}catch{}if(c?.f==f)RB=c}
+  if(nbB()<RB.l.length&&poserB())calc();
+  // Version appli : le fichier vient du dépôt (copie sur l'appareil). Version Claude : de copies.json.
+  let t,b;if(self.VOYAGES_DEPOT){const y=(await self.VOYAGES_DEPOT()).find(y=>y.ch.split('/').at(-1)==f);if(!y)return;b=await y.f();t=b.lastModified;if(RB.f==f&&RB.t==t&&etat.trace)return;b=new Uint8Array(await b.arrayBuffer())}
+  else{const y=(await(await fetch('copies.json')).json()).fichiers.find(y=>y.ch.split('/').at(-1)==f&&y.nb);if(!y||RB.f==f&&RB.t==y.t&&nbB()>=y.nb)return;t=y.t;b=Uint8Array.from(atob(y.b),c=>c.charCodeAt(0))}
+  await biblio();const wb=XLSX.read(b,{type:'array'}),l=lireB(wb);if(etat.file!=f)return;
+  if(!etat.trace){const q=tracer(wb);if(q)etat.trace=q.map(([x,y,k])=>({x,y,k}))}
+  etat.extra=[...etat.extra.filter(r=>!estB(r)),...l];garderB(t);calc()}catch{}}
+function garder(){if(ex)return;const s=sansB(JSON.parse(JSON.stringify(etat)));try{localStorage.setItem('r66',JSON.stringify(s))}catch{}
   if(dbdoc)file=file.then(()=>dbdoc.set(s)).catch(()=>{$('msg').textContent="Enregistré sur cet appareil seulement : la sauvegarde partagée n'a pas répondu."})}
 // Le verrou s'arrête à la dernière journée dont « Arrivé » est vraiment coché.
 const degel=(g,f)=>{let n=g.length;while(n&&!f['fin-'+new Date(...g[n-1].date).toDateString()])n--;return g.slice(0,n)};
-const appliquer=s=>{etat={...etat,...s,reg:{...REG,...s.reg,libre:2,voulu:Math.min(5,+(s.reg?.voulu??REG.voulu)||0)},dur:{...s.dur},sleep:{...s.sleep},fait:{...s.fait},ajouts:[...(s.ajouts||[])],retires:[...(s.retires||[])],pleins:[...(s.pleins||[])],odo0:s.odo0??null,gel:[...(s.gel||[])],hist:[...(s.hist||[])],autre:s.autre||null,dernier:s.dernier||null,perso:[...(s.perso||[])],ticks:[...(s.ticks||[])],extra:[...(s.extra||[])]};etat.gel=degel(etat.gel,etat.fait)};
+const appliquer=s=>{etat={...etat,...s,reg:{...REG,...s.reg,rou:s.reg?.rou??!s.autre,res:s.reg?.res??((s.reg?.rou??!s.autre)?20:10),libre:2,voulu:Math.min(5,+(s.reg?.voulu??REG.voulu)||0)},dur:{...s.dur},sleep:{...s.sleep},fait:{...s.fait},ajouts:[...(s.ajouts||[])],retires:[...(s.retires||[])],pleins:[...(s.pleins||[])],odo0:s.odo0??null,gel:[...(s.gel||[])],hist:[...(s.hist||[])],autre:s.autre||null,dernier:s.dernier||null,trace:s.trace||null,perso:[...(s.perso||[])],ticks:[...(s.ticks||[])],extra:[...(s.extra||[])]};etat.gel=degel(etat.gel,etat.fait);poserB()};
 
 function biblio(){return self.XLSX?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src='xlsx.full.min.js';s.onload=r;s.onerror=()=>x(Error('lecteur .xls non chargé, vérifier la connexion'));document.head.append(s)})}
 const coche=v=>/[☑✓✔✅☒]/.test(v)||/^(x|oui|1|vrai|true)$/i.test(String(v).trim());
@@ -760,10 +930,10 @@ async function charger(f){
       const a=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});
       const t=a.findIndex(r=>String(r[0]).trim()=='Choix'&&String(r[1]).trim()=='Code');if(t<0)continue;
       const R=/Type/.test(a[t][2]);
-      for(const r of a.slice(t+1)){const c=String(r[1]).trim();if(!/^(VG|VP|[HWTGCANER])\d+$/.test(c))continue;vus++;
+      for(const r of a.slice(t+1)){const c=String(r[1]).trim();if(!/^(VG|VP|[HWTGCANERB])\d+$/.test(c))continue;vus++;
         if(coche(r[0]))ticks.push(c);
         const v=i=>typeof r[i]=='number'?r[i]:String(r[i]??''),b=base.get(c);
-        const x=R?[c,v(2),v(3),`${v(4)}, ${v(5)}`,'',+r[6],'',v(8),v(7),'',b?.[10]||'']:[c,'',v(2),v(3),v(4),+r[5],v(6),v(7),'',String(r[10]??''),b?.[10]||''];
+        const x=R?[c,v(2),v(3),`${v(4)}, ${v(5)}`,'',+r[6],'',v(8),v(7),'',b?.[10]||'']:[c,'',v(2),v(3),v(4),+r[5],v(6),v(7),'',c[0]=='B'?'':String(r[10]??''),c[0]=='B'?String(r[10]??''):b?.[10]||''];
         if(!Number.isFinite(x[5]))continue;
         if(!b||x.some((q,i)=>String(q)!=String(b[i])))extra.push(x);
       }}
@@ -772,17 +942,17 @@ async function charger(f){
     const autre=etat.file!=f.name&&!!(etat.file||etat.dernier);let repris=true;ancien=null;
     if(autre){const v=JSON.parse(JSON.stringify(etat));await archiver(v);const a=await archive(f.name);repris=!!a;appliquer({titre:'',autre:null,dernier:null,gel:[],hist:[],pleins:[],odo0:null,fait:{},ajouts:[],retires:[],perso:[],sleep:{},dur:{},reg:v.reg,...(a||{})});if(!a&&(v.ajouts.length||v.pleins.length||v.perso.length||Object.keys(v.fait).length))ancien=v}
     if(autreV&&(!autre||!repris)){const A=String(wb.Sheets[wb.SheetNames[0]]?.A2?.v??''),q=x=>+(A.match(x)?.[1]||'').replace(',','.'),c=q(/Consommation : ([\d,.]+) L\/100 km/),t=q(/Réservoir : ([\d,.]+) L/);if(c>=3&&c<=60)etat.reg={...etat.reg,conso:c};if(t>=20&&t<=400)etat.reg={...etat.reg,tank:t}}
-    ex=false;choisi=false;no=0;avant=null;$('chg').hidden=true;etat.titre=titre;etat.autre=autreV;
-    etat.ticks=[...new Set(ticks)];etat.extra=extra;etat.file=f.name;etat.at=new Date().toLocaleString('fr-CA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-    noter('voyage',`Fichier lu : ${f.name}`,`${ticks.length} cases cochées sur ${vus} arrêts.`);garder();calc();$('msg').textContent=ticks.length?`${ticks.length} cases cochées trouvées sur ${vus} arrêts.`:`Fichier lu : ${vus} arrêts, mais aucune case cochée. As-tu enregistré le fichier après avoir coché?`;
+    if(autre&&!repris)etat.reg=unJour(etat.reg,false);if(!repris||!autre&&autreV&&!etat.ajouts.length)etat.reg={...etat.reg,rou:autreV?/Avec roulotte/.test(String(wb.Sheets[wb.SheetNames[0]]?.A2?.v??'')):true},etat.reg.res=etat.reg.rou?20:10;bro=null;ex=false;choisi=false;no=0;avant=null;$('chg').hidden=true;etat.titre=titre;etat.autre=autreV;etat.trace=(autreV&&tracer(wb)||null)?.map(([x,y,k])=>({x,y,k}))||null;
+    etat.ticks=[...new Set(ticks)];etat.extra=extra;etat.file=f.name;garderB(f.lastModified);etat.at=new Date().toLocaleString('fr-CA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+    noter('voyage',`Fichier lu : ${f.name}`,`${vus} endroits dans le fichier.`);garder();calc();$('msg').textContent=ticks.length?`Voyage ouvert : ${vus} arrêts dans le fichier, ${ticks.length} déjà ${ticks.length>1?'choisis':'choisi'}.`:res.jours.length?`Voyage ouvert : ${vus} endroits dans le fichier. Choisis tes arrêts dans l’onglet Ajouter.`:`Voyage ouvert : ${vus} endroits dans le fichier, aucun arrêt choisi. Utilise l’onglet Ajouter ou « Suggérer un trajet ».`;
     if(ancien&&(autreV||ancien.autre)){$('msg').textContent+=` Les ajouts et la progression de « ${titreDe(ancien)} » sont gardés à part.`;ancien=null}
     if(ancien){$('msg').textContent+=` C'est un autre fichier que « ${ancien.file} » : ses arrêts ajoutés et sa progression sont gardés à part.`;$('reprendre').hidden=false}
   }catch(e){$('msg').textContent=`Impossible de lire ce fichier : ${e.message}.`}
 }
 $('xls').onchange=e=>{charger(e.target.files[0]);e.target.value=''};
 $('fin-b').onclick=()=>finir();
-$('v-ret').onclick=async()=>{const d=etat.dernier;if(!d)return;const a=await archive(d.file);if(!a){$('msg').textContent='Ce voyage n’a pas pu être rouvert. Vérifie ta connexion Internet, puis réessaie.';return}appliquer(a);choisi=false;no=0;garder();calc()};
-$('reprendre').onclick=()=>{if(!ancien)return;const a=JSON.parse(JSON.stringify(ancien));for(const k of['gel','pleins','odo0','fait','ajouts','retires','perso','sleep','dur'])etat[k]=a[k];ancien=null;noter('voyage',`Ajouts et progression repris de « ${a.file} »`);$('reprendre').hidden=true;$('msg').textContent='Tes arrêts ajoutés et ta progression sont repris dans ce voyage.';garder();calc()};
+$('v-ret').onclick=async()=>{const d=etat.dernier;if(!d)return;const a=await archive(d.file);if(!a){$('msg').textContent='Ce voyage n’a pas pu être rouvert. Vérifie ta connexion Internet, puis réessaie.';return}appliquer(a);choisi=false;no=0;garder();calc();completerB()};
+$('reprendre').onclick=()=>{if(!ancien)return;const a=JSON.parse(JSON.stringify(ancien));for(const k of['gel','pleins','odo0','fait','ajouts','retires','perso','sleep','dur'])etat[k]=a[k];ancien=null;noter('voyage',`Ajouts et progression repris de « ${a.file} »`);$('reprendre').hidden=true;$('msg').textContent='Tes arrêts ajoutés et ta progression sont repris dans ce voyage.';garder();calc();completerB()};
 
 // ---- Téléphones et tablettes : à l'horizontale ----
 {let passe=false;const o=self.screen?.orientation,tact=matchMedia('(hover:none) and (pointer:coarse)'),mq=matchMedia('(orientation:portrait)');
@@ -797,32 +967,47 @@ const DOSSIER='';let bur=null,mode='',inst='',info2='';
 const bureauP=(async()=>{try{bur=await self.claude?.use?.('desktop')||null;if(bur?.app?.dock)icone();if(bur&&!bur.fs)inst=await bur.install?.state?.()||''}catch{}})();
 function icone(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),P=(f,...a)=>{x.fillStyle=f;x.beginPath();a.forEach(([u,v],i)=>x[i?'lineTo':'moveTo'](u,v));x.fill()};x.fillStyle='#0b6e74';x.fillRect(0,0,256,256);P('#07484c',[92,215],[116,40],[140,40],[164,215]);x.fillStyle='#fff';x.beginPath();x.arc(128,90,34,0,7);x.fill();x.fillStyle='#0b6e74';x.beginPath();x.arc(128,90,15,0,7);x.fill();x.fillStyle='#f2b632';x.fillRect(124,140,8,26);x.fillRect(124,180,8,26);bur.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}
 async function*marcheB(d,ch,p){for(const x of await bur.fs.readdir(d)){const q=d+'/'+x.name;if(x.isFile){if(bon(x.name))yield{q,ch:ch+x.name,f:async()=>{const[b,t]=await Promise.all([bur.fs.readFile(q),bur.fs.stat(q)]);return new File([b],x.name,{lastModified:t.mtimeMs})}}}else if(x.isDirectory&&p<3&&!sauter(x.name))yield*marcheB(q,ch+x.name+'/',p+1)}}
+// Un fichier refait par Claude prend la place de l'ancien, sans rien demander. Les réglages restent.
+self.REMPLACER=async()=>{try{const j=await(await fetch('copies.json')).json(),x=j.fichiers.find(x=>(x.remplace||[]).includes(etat.file));if(!x){ // même fichier, mais ouvert avant l'ajout du tracé
+      const y=etat.autre&&!etat.trace&&j.fichiers.find(y=>y.ch.split('/').at(-1)==etat.file);if(!y)return;await biblio();const t=tracer(XLSX.read(Uint8Array.from(atob(y.b),c=>c.charCodeAt(0)),{type:'array'}));if(t){etat.trace=t.map(([x,y,k])=>({x,y,k}));garder();calc()}return}
+  const r=JSON.parse(JSON.stringify(etat.reg)),vieux=etat.file;
+  await charger(new File([Uint8Array.from(atob(x.b),c=>c.charCodeAt(0))],x.ch.split('/').at(-1),{lastModified:x.t}));if(etat.file==vieux)return;etat.reg={...etat.reg,...r};garder();calc();$('msg').textContent='Ton voyage utilise maintenant le nouveau fichier, avec tous les postes d’essence. Tes réglages sont gardés.'}catch{}};
 async function*copies(){const j=await(await fetch('copies.json')).json();info2=j.date;for(const x of j.fichiers)yield{ch:x.ch,f:async()=>new File([Uint8Array.from(atob(x.b),c=>c.charCodeAt(0))],x.ch.split('/').at(-1),{lastModified:x.t})}}
 const peut=()=>{try{return'showDirectoryPicker'in self&&self===self.top}catch{return false}};
 const idb=(m,v)=>new Promise((ok,ko)=>{const o=indexedDB.open('pv-dossier',1);o.onupgradeneeded=()=>o.result.createObjectStore('d');o.onerror=()=>ko(o.error);o.onsuccess=()=>{const t=o.result.transaction('d',m),q=v===undefined?t.objectStore('d').get('d'):t.objectStore('d').put(v,'d');t.oncomplete=()=>{o.result.close();ok(q.result)};t.onerror=()=>ko(t.error)}});
 const sauter=n=>n.startsWith('.')||/^(PlanificationVoyage(-Data)?|node_modules|source)$/i.test(n),bon=n=>/\.xlsx?$/i.test(n)&&!/^(~\$|\.)/.test(n);
 async function*marche(d,ch,p){for await(const[n,h]of d.entries()){if(h.kind=='file'){if(bon(n))yield{ch:ch+n,f:()=>h.getFile()}}else if(p<3&&!sauter(n))yield*marche(h,ch+n+'/',p+1)}}
 function info(b){const wb=XLSX.read(new Uint8Array(b),{type:'array'});let n=0,c=0;
-  for(const nm of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''}),t=a.findIndex(r=>String(r[0]).trim()=='Choix'&&String(r[1]).trim()=='Code');if(t<0)continue;for(const r of a.slice(t+1))if(/^(VG|VP|[HWTGCANER])\d+$/.test(String(r[1]).trim())){n++;if(coche(r[0]))c++}}
+  for(const nm of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''}),t=a.findIndex(r=>String(r[0]).trim()=='Choix'&&String(r[1]).trim()=='Code');if(t<0)continue;for(const r of a.slice(t+1))if(/^(VG|VP|[HWTGCANERB])\d+$/.test(String(r[1]).trim())){n++;if(coche(r[0]))c++}}
   const w=wb.Sheets[wb.SheetNames[0]]?.A1;return n?{titre:String(w?.w??w?.v??'').trim(),n,c}:null}
 const empreinte=b=>{let h=2166136261;for(const v of new Uint8Array(b))h=Math.imul(h^v,16777619);return b.byteLength+':'+h};
 async function lire(src){const moi=++tour;L=null;aEff=null;ok_='';await lireM();if(moi!=tour)return;lu=0;cache=0;er='';dessiner();const R=[];
   try{await biblio();for await(const x of src){if(moi!=tour)return;if(R.length+cache>=80)break;try{const f=await x.f(),b=await f.arrayBuffer(),i=info(b);if(i)R.push({...i,h:empreinte(b),titre:i.titre||f.name.replace(/\.[^.]+$/,''),ch:x.ch,q:x.q,f:x.f,d:f.lastModified,nom:f.name});else cache++}catch{cache++}lu++;if(moi==tour&&!L)$('sv-m')&&($('sv-m').textContent=`Lecture des fichiers… ${lu}`)}}
   catch(e){const m=String(e?.message||e);er=mode=='b'?(m.startsWith('ENOENT')?'Le dossier PlanificationVoyage est introuvable sur cet ordinateur.':m.startsWith('EPERM')?'L’appli n’a pas la permission de lire tes fichiers.':`Le dossier n’a pas pu être lu : ${m}.`):mode=='c'?'La liste n’a pas pu être chargée. Vérifie ta connexion Internet, puis réessaie.':e?.name=='NotFoundError'?'Ce dossier n’existe plus à cet endroit. Choisis-le de nouveau.':e?.name=='NotAllowedError'?'Le navigateur n’a pas donné accès au dossier.':`Le dossier n’a pas pu être lu : ${e?.message||e}.`}
   if(moi!=tour)return;const prof=x=>x.ch.split('/').length;for(const x of R)x.id=R.filter(y=>y.nom==x.nom&&y.h==x.h);L=R.filter((x,i)=>!R.some((y,j)=>j!=i&&y.nom==x.nom&&y.h==x.h&&(prof(y)>prof(x)||prof(y)==prof(x)&&j<i))).sort((a,b)=>b.d-a.d);dessiner()}
+// Détails d'un voyage de la liste : info-bulle au survol, au toucher ou au clavier
+const nomI=(t,l)=>`<div class="ti" data-ib="${E(l.join('\n'))}"><b>${E(t)}</b><button type="button" class="ib" aria-label="Détails de ${E(t)}" aria-description="${E(l.join('. '))}">i</button></div>`;
+const IB=$('ibulle');let ibZ=null;
+const ibX=()=>{ibZ=null;if(IB.matches(':popover-open'))IB.hidePopover()};
+const ibO=z=>{if(ibZ==z)return;ibX();if(!z.dataset.ib)return;ibZ=z;IB.replaceChildren(...z.dataset.ib.split('\n').map(t=>{const d=document.createElement('div');d.textContent='- '+t;return d}));IB.showPopover();const c=z.querySelector('.ib').getBoundingClientRect(),w=IB.offsetWidth,h=IB.offsetHeight;IB.style.left=Math.max(12,Math.min(innerWidth-w-12,c.left+c.width/2-w/2))+'px';IB.style.top=(c.bottom+h+8>innerHeight?c.top-h-4:c.bottom+4)+'px'};
+{const z=e=>e.target.closest?.('.ti'),O=document;let av=null;
+  O.addEventListener('pointerover',e=>{if(e.pointerType!='touch'){const t=z(e);t?ibO(t):ibX()}});O.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!='touch')ibX()});
+  O.addEventListener('focusin',e=>{if(e.target.matches('.ib:focus-visible'))ibO(z(e))});O.addEventListener('focusout',ibX);
+  O.addEventListener('pointerdown',e=>{av=ibZ;if(e.pointerType=='touch')ibX()},true);O.addEventListener('click',e=>{const t=z(e);if(!t)return;if(e.pointerType=='touch'&&av==t)ibX();else ibO(t)});
+  O.addEventListener('keydown',e=>{if(e.key=='Escape')ibX()});addEventListener('scroll',ibX,{passive:true});dl.addEventListener('scroll',ibX,{passive:true});dl.addEventListener('close',ibX)}
 const vu=x=>mode=='b'||mode=='g'||!masq.includes(x.ch);
-function dessiner(){const g=(self.VOYAGES_GARDES?.()||[]).filter(x=>mode!='g'||!L?.some(y=>y.nom==x.file)),caches=mode!='b'&&mode!='g'&&L?L.filter(x=>!vu(x)).length:0;
-  C.innerHTML=`${mode=='g'?'<h3>Tes voyages</h3>':nomD?`<h3>Dossier « ${E(nomD)} »</h3>`:''}${mode=='c'&&info2?`<p>Copie de tes fichiers prise le ${E(info2)}. Les cases cochées depuis n’y sont pas.</p>`:''}${er?`<p class="er" role="alert">${E(er)}</p>`:''}${ok_?`<p role="status" style="color:var(--ink);font-weight:700">${E(ok_)}</p>`:''}${!nomD&&mode!='g'?`<p style="margin-top:12px">Choisis le dossier où sont tes fichiers de voyage. La page lit aussi ses sous-dossiers et affiche la liste.${peut()?' Elle le retiendra pour les prochaines fois.':' Ici, le navigateur demande de le choisir à chaque visite.'}</p>`:!L?'<p id="sv-m" role="status">Lecture des fichiers…</p>':L.some(vu)?L.map((x,i)=>!vu(x)?'':`<div class="vc"><div><b>${E(x.titre)}</b><p>${E(x.ch)}<br>Modifié le ${E(new Date(x.d).toLocaleString('fr-CA',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}))}. ${x.c} ${x.c>1?'cases cochées':'case cochée'} sur ${x.n} arrêts.</p></div>${aEff==i?`<div class="vb" role="group" aria-label="Confirmer"><p style="flex:1 1 100%;color:var(--ink)"><b>${etat.file==x.nom?'C’est le voyage ouvert en ce moment. Ouvre un autre voyage avant de l’effacer.':mode=='b'?`Mettre ${x.id.length>1?`ce fichier et sa copie identique (${x.id.length} fichiers)`:'ce fichier'} à la corbeille de Windows?`:mode=='g'?'Effacer ce fichier de ton dépôt GitHub? Il disparaîtra de la liste sur tous tes appareils.':'Enlever ce voyage de la liste? Le fichier .xls reste sur ton ordinateur.'}</b></p>${etat.file==x.nom?'':`<button type="button" data-s="eo" data-i="${i}">Oui, effacer</button>`}<button type="button" data-s="en">${etat.file==x.nom?'Compris':'Non'}</button></div>`:`<span class="vb"><button type="button" data-s="f" data-i="${i}" aria-label="Ouvrir ${E(x.nom)}">Ouvrir</button><button type="button" data-s="e" data-i="${i}" aria-label="Effacer ${E(x.nom)}">Effacer</button></span>`}</div>`).join(''):er?'':'<p>Aucun fichier de voyage dans ce dossier.</p>'}${er&&mode=='b'&&/permission/.test(er)?'<div class="bt" style="margin-top:10px"><button type="button" data-s="p">Donner la permission</button></div>':''}${nomD&&L&&cache?`<p style="margin-top:8px">${cache} ${cache>1?'autres fichiers .xls ne sont pas affichés : ils n’ont pas':'autre fichier .xls n’est pas affiché : il n’a pas'} de liste d’arrêts à cocher.</p>`:''}
-    ${g.length?`<h3>Voyages déjà dans l’appli</h3><p>Avec tes cases cochées et ta progression, même sans le fichier .xls.</p>${g.map(x=>`<div class="vc"><div><b>${E(x.titre)}</b><p>${E(x.file)}</p></div>${x.ici?'<b>Ouvert</b>':`<button type="button" data-s="g" data-i="${E(x.k)}" aria-label="Ouvrir ${E(x.titre)}">Ouvrir</button>`}</div>`).join('')}`:''}
+function dessiner(){ibX();const g=(self.VOYAGES_GARDES?.()||[]).filter(x=>mode!='g'||!L?.some(y=>y.nom==x.file)),caches=mode!='b'&&mode!='g'&&L?L.filter(x=>!vu(x)).length:0;
+  C.innerHTML=`${mode=='g'?'<h3>Tes voyages</h3>':nomD?`<h3>Dossier « ${E(nomD)} »</h3>`:''}${mode=='c'&&info2?`<p>Copie de tes fichiers prise le ${E(info2)}. Les changements faits depuis dans Excel n’y sont pas.</p>`:''}${er?`<p class="er" role="alert">${E(er)}</p>`:''}${ok_?`<p role="status" style="color:var(--ink);font-weight:700">${E(ok_)}</p>`:''}${!nomD&&mode!='g'?`<p style="margin-top:12px">Choisis le dossier où sont tes fichiers de voyage. La page lit aussi ses sous-dossiers et affiche la liste.${peut()?' Elle le retiendra pour les prochaines fois.':' Ici, le navigateur demande de le choisir à chaque visite.'}</p>`:!L?'<p id="sv-m" role="status">Lecture des fichiers…</p>':L.some(vu)?L.map((x,i)=>!vu(x)?'':`<div class="vc">${nomI(x.titre,[...(x.ch.includes('/')?[x.ch.split('/').slice(0,-1).join(' / ')]:[x.titre]),x.ch.split('/').at(-1),`Modifié le ${new Date(x.d).toLocaleString('fr-CA',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}`,`${x.n} endroits dans le fichier`])}${aEff==i?`<div class="vb" role="group" aria-label="Confirmer"><p style="flex:1 1 100%;color:var(--ink)"><b>${etat.file==x.nom?'C’est le voyage ouvert en ce moment. Ouvre un autre voyage avant de l’effacer.':mode=='b'?`Mettre ${x.id.length>1?`ce fichier et sa copie identique (${x.id.length} fichiers)`:'ce fichier'} à la corbeille de Windows?`:mode=='g'||mode=='c'?'Effacer ce voyage? Il disparaîtra de tous tes appareils, avec sa progression.':'Enlever ce voyage de la liste? Le fichier .xls reste sur ton ordinateur.'}</b></p>${(mode=='g'||mode=='c')&&etat.file!=x.nom?'<label for="sv-o" style="flex:1 1 100%;display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="sv-o" style="width:24px;height:24px;flex:none">Effacer aussi le fichier .xls sur l’ordinateur</label>'+(mode=='c'?'<p style="flex:1 1 100%">Essai : tes vrais fichiers ne seront pas touchés.</p>':''):''}${etat.file==x.nom?'':`<button type="button" data-s="eo" data-i="${i}">Oui, effacer</button>`}<button type="button" data-s="en">${etat.file==x.nom?'Compris':'Non'}</button></div>`:`<span class="vb"><button type="button" data-s="f" data-i="${i}" aria-label="Ouvrir ${E(x.nom)}">Ouvrir</button><button type="button" data-s="e" data-i="${i}" aria-label="Effacer ${E(x.nom)}">Effacer</button></span>`}</div>`).join(''):er?'':'<p>Aucun fichier de voyage dans ce dossier.</p>'}${er&&mode=='b'&&/permission/.test(er)?'<div class="bt" style="margin-top:10px"><button type="button" data-s="p">Donner la permission</button></div>':''}${nomD&&L&&cache?`<p style="margin-top:8px">${cache} ${cache>1?'autres fichiers .xls ne sont pas affichés : ils n’ont pas':'autre fichier .xls n’est pas affiché : il n’a pas'} de liste d’arrêts à cocher.</p>`:''}
+    ${g.length?`<h3>Voyages déjà dans l’appli</h3><p>Avec tes arrêts choisis et ta progression, même sans le fichier .xls.</p>${g.map(x=>`<div class="vc">${nomI(x.titre,[x.titre,x.file])}${x.ici?'<b>Ouvert</b>':`<button type="button" data-s="g" data-i="${E(x.k)}" aria-label="Ouvrir ${E(x.titre)}">Ouvrir</button>`}</div>`).join('')}`:''}
     ${caches?`<div class="bt" style="margin-top:12px"><button type="button" data-s="rm">Remontrer ${caches>1?`les ${caches} voyages effacés`:'le voyage effacé'}</button></div>`:''}
-    ${mode=='c'&&(inst=='available'||inst=='installed')?`<h3>Pour toujours voir tes vrais fichiers</h3><p style="color:var(--ink)">Dans Claude, cette fenêtre montre une copie de tes fichiers. Si tu coches une case dans Excel, la copie ne change pas. Le programme installé, lui, lit tes vrais fichiers sur ton ordinateur chaque fois que tu ouvres cette fenêtre.</p>`:''}
+    ${mode=='c'&&(inst=='available'||inst=='installed')?`<h3>Pour toujours voir tes vrais fichiers</h3><p style="color:var(--ink)">Dans Claude, cette fenêtre montre une copie de tes fichiers. Si tu modifies un fichier dans Excel, la copie ne change pas. Le programme installé, lui, lit tes vrais fichiers sur ton ordinateur chaque fois que tu ouvres cette fenêtre.</p>`:''}
     <div class="op">${mode=='c'&&inst=='available'?'<button type="button" data-s="i">Installer sur l’ordinateur</button><p>Ajoute « Planification de Voyage » à Windows, comme un autre programme. À faire une seule fois. Claude te demandera ensuite la permission de lire tes fichiers.</p>':mode=='c'&&inst=='installed'?'<button type="button" data-s="i">Ouvrir le programme installé</button><p>Ouvre « Planification de Voyage » dans sa propre fenêtre, avec tes fichiers à jour.</p>':''}${mode=='p'?`<button type="button" data-s="d">${nomD?'Changer de dossier':'Choisir le dossier'}</button><p>Le dossier où sont tes fichiers de voyage.</p>`:mode=='g'&&peut()?`<button type="button" data-s="r">${relie?'Relier un autre dossier':'Relier un dossier'}</button><p>${relie?`Le dossier « ${E(relie)} » est relié. Les fichiers .xls y sont copiés, et ceux que tu changes partent vers ton dépôt.`:'Facultatif. Choisis ton dossier PlanificationVoyage. Les fichiers .xls y sont copiés, et ceux que tu changes dans Excel partent vers ton dépôt.'}</p>`:''}<button type="button" data-s="x">Ouvrir un autre fichier</button><p>Pour un fichier .xls qui n’est pas dans la liste${mode=='c'?', ou pour relire un fichier que tu viens de changer dans Excel':''}.</p><button type="button" data-s="z">Fermer</button><p>Revient à la page sans rien changer.</p></div>`}
 async function rafraichir(){const t=$('sv-c').querySelector('[data-s=r]');if(t){t.disabled=true;t.textContent='Synchronisation…'}await self.SYNCHRONISER();if(!dl.open||mode!='g')return;const G=await self.VOYAGES_DEPOT();await lire((async function*(){yield*G})());const e=$('sye')?.textContent;if(e){er=e;dessiner()}}
 async function relier(){let h;try{h=await self.showDirectoryPicker({id:'voyages',startIn:'documents',mode:'readwrite'})}catch(e){if(e?.name!='AbortError'){er='Ce dossier ne peut pas être relié sur cet appareil.';dessiner()}return}
   if(!/^planification ?voyages?$/i.test(h.name)){er=`Tu as choisi « ${h.name} ». Choisis le dossier qui s’appelle PlanificationVoyage, celui qui contient un dossier par voyage.`;return dessiner()}
   let git=false;try{await h.getDirectoryHandle('.git');git=true}catch{}if(git){er='Ce dossier est celui de GitHub Desktop. Choisis plutôt le dossier PlanificationVoyage au-dessus.';return dessiner()}
   er='';doss=h;relie=h.name;await idb('readwrite',h);rafraichir()}
-self.RECHARGER=f=>{if(etat.file==f.name)charger(f)};
+self.RECHARGER=f=>{if(etat.file==f.name)charger(f)};self.COMPLETER=completerB;
 async function choisir(){if(peut()){let h;try{h=await self.showDirectoryPicker({id:'voyages',startIn:'documents'})}catch(e){if(e?.name=='AbortError')return;return $('dos').click()}
     doss=h;nomD=h.name;idb('readwrite',h).catch(()=>{});return lire(marche(h,'',0))}$('dos').click()}
 $('dos').onchange=e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;nomD=F[0].webkitRelativePath.split('/')[0]||'Dossier';const G=F.map(f=>({f,p:f.webkitRelativePath.split('/').slice(1)})).filter(x=>bon(x.f.name)&&x.p.length<5&&!x.p.slice(0,-1).some(sauter)).map(x=>({ch:x.p.join('/'),f:async()=>x.f}));doss=null;lire((async function*(){yield*G})())};
@@ -844,7 +1029,8 @@ C.onclick=async e=>{const b=e.target.closest('[data-s]'),a=b?.dataset.s;if(!a)re
   if(a=='i'){b.disabled=true;try{const o=inst=='installed'&&bur.install.open,z=await bur.install[o?'open':'request']();if(z=='installed')inst=z;if(z=='failed'||z=='unavailable')er='Le programme n’a pas pu être '+(o?'ouvert':'installé')+'.'}catch(e){er='Installation impossible : '+(e?.message||e)}dessiner()}
   if(a=='e'){aEff=+b.dataset.i;er=ok_='';dessiner();C.querySelector('[data-s=en]')?.focus()}if(a=='en'){aEff=null;dessiner()}
   if(a=='rm'){try{await ecrireM([]);ok_=''}catch(e){er=`La liste n’a pas pu être changée : ${e?.message||e}.`}dessiner()}
-  if(a=='eo'){const x=L[+b.dataset.i];b.disabled=true;er=ok_='';try{if(mode=='b'){for(const y of x.id)await bur.shell.trashItem(y.q);L=L.filter(y=>y!=x);ok_=`« ${x.nom} » est dans la corbeille de Windows.`}else if(mode=='g'){await self.EFFACER_DEPOT(x.ch);L=L.filter(y=>y!=x);ok_=`« ${x.nom} » est effacé du dépôt.`}else{await ecrireM([...masq,x.ch]);ok_=`« ${x.nom} » est enlevé de la liste.`}}catch(e){er=`« ${x.nom} » n’a pas pu être effacé : ${e?.message||e}. S’il est ouvert dans Excel, ferme-le et réessaie.`}aEff=null;dessiner()}
+  if(a=='eo'){const x=L[+b.dataset.i];b.disabled=true;er=ok_='';try{if(mode=='b'){for(const y of x.id)await bur.shell.trashItem(y.q);L=L.filter(y=>y!=x);ok_=`« ${x.nom} » est dans la corbeille de Windows.`}else if(mode=='g'){const o=$('sv-o')?.checked;await self.EFFACER_DEPOT(x.ch,o);L=L.filter(y=>y!=x);ok_=`« ${x.nom} » est effacé.`+(o?' Sur l’ordinateur, il le sera à la prochaine synchronisation de l’appli.':'')}else if(mode=='c'){const o=$('sv-o')?.checked,k=cleV(x.nom);await ecrireM([...masq,x.ch]);try{localStorage.removeItem('r66-'+k)}catch{}try{await dbh.doc('voyages/'+k).delete()}catch{}
+    ok_=`Essai : « ${x.nom} » est effacé. Dans l’appli Voyage, le fichier serait ${o?'aussi effacé de l’ordinateur':'gardé sur l’ordinateur'}.`}else{await ecrireM([...masq,x.ch]);ok_=`« ${x.nom} » est enlevé de la liste.`}}catch(e){er=`« ${x.nom} » n’a pas pu être effacé : ${e?.message||e}. S’il est ouvert dans Excel, ferme-le et réessaie.`}aEff=null;dessiner()}
   if(a=='x')$('xls').click();
   if(a=='g'){dl.close();self.OUVRIR_GARDE(b.dataset.i)}
   if(a=='f'){const x=L[+b.dataset.i];b.disabled=true;try{const f=await x.f();dl.close();charger(f)}catch{er='Ce fichier a changé ou a été déplacé. Choisis le dossier de nouveau.';dessiner()}}};
@@ -872,34 +1058,39 @@ $('fil').onchange=e=>{const q=e.target.dataset.f;if(q){const f=F();maint=Date.no
   garder();dessiner();$(id)?.focus({preventScroll:true});return}const c=e.target.dataset.c;if(!c)return;const v=Math.max(0,Math.min(720,Math.round(+e.target.value||0)));const av=res.jours[no].no;{const l=res.tous.find(x=>x.c==c)||res.jours[no].lignes.find(x=>x.cle==c),a=l?.min;if(a!==v)noter('duree',`${l?.nom||c} : ${a!=null?D(a)+' → ':''}${D(v)}`)}M().dur[c]=v;choisi=true;garder();calc();
   const k=res.jours.findIndex(j=>j.lignes.some(l=>l.c==c));if(k>=0&&k!=no){no=k;dessiner()}if(res.jours[no].no!=av)$('msg').textContent=`Cet arrêt passe au jour ${res.jours[no].no}.`};
 $('nuit').onclick=e=>{const n1=e.target.closest('[data-nuit]');if(n1)return ajouter(n1.dataset.nuit,'nuit');if(e.target.closest('[data-autre]')){$('ajt').value='nuit';$('ajq').value='';candidats();ouvrir('ajouter',1);return}const b=e.target.closest('[data-dormir]');if(!b)return;{const q=c=>res.tous.find(x=>x.c==c)?.nom||c;noter('nuit',`Nuitée choisie : ${q(b.dataset.dormir)}`,`Au lieu de ${q(b.dataset.pas)}.`)}delete M().sleep[b.dataset.pas];M().sleep[b.dataset.dormir]=true;choisi=true;garder();calc()};
-const libelle=v=>{v=+v||0;$('r-vo').textContent=v?D(v*60):'0 h';$('r-vd').textContent=v?`La page vise environ ${D((etat.reg.max-v)*60)} de route et d'arrêts par jour.`:'Journées bien remplies : le moins de temps libre possible.'};
+const libelle=v=>{v=+v||0;$('r-vo').textContent=v?D(v*60):'0 h';$('r-vd').textContent=regV().un?'Tout le voyage dans la même journée, sans nuitée.':v?`La page vise environ ${D((regV().max-v)*60)} de route et d'arrêts par jour.`:'Journées bien remplies : le moins de temps libre possible.'};
 $('r-voulu').oninput=e=>libelle(e.target.value);
 let prop=null;
 // État proposé avec de nouveaux réglages. Les nuitées, vidanges et épiceries ajoutées sont rechoisies, sauf dans les journées gelées.
 function avecReglages(reg,refaire){
   const m=copier();m.reg=reg;const gc=new Set(etat.gel.flatMap(PLAN.codesDe)),q=c=>/^(V[GP]|[HWTGC])\d/.test(c)&&!m.fait[c]&&!gc.has(c),serv=m.ajouts.filter(q);
   if(refaire&&serv.length){m.ajouts=m.ajouts.filter(c=>!q(c));for(const c in m.sleep)if(q(c))delete m.sleep[c];
-    const P=PLAN.proposer(toutes(m),[...new Set([...etat.ticks,...m.ajouts])].filter(c=>!m.retires.includes(c)),{reg,dur:m.dur,sleep:m.sleep,portee:portee(),gel:etat.gel,auj:Date.now(),fait:etat.fait},{portee:'coches',jour:0,types:{essence:0,visite:0,nuit:1,vidange:1,epicerie:1},exclus:m.retires},PX_);
+    const P=PLAN.proposer(toutes(m),[...new Set([...etat.ticks,...m.ajouts])].filter(c=>!m.retires.includes(c)),{reg,dur:m.dur,sleep:m.sleep,portee:portee(reg),gel:etat.gel,auj:Date.now(),fait:etat.fait},{portee:'coches',jour:0,types:{essence:0,visite:0,nuit:1,vidange:1,epicerie:1},exclus:m.retires},PX_);
     for(const a of P.aj){if(!etat.ticks.includes(a.c))m.ajouts.push(a.c);if(a.k=='nuit')m.sleep[a.c]=true;if(a.k=='epicerie')m.sleep[a.c]=false}}
   return m}
 function apercu(reg,refaire){
-  const m=avecReglages(reg,refaire),A=res.jours,B=simuler(m).jours,g=etat.gel.length,fi=J=>J.at(-1),lib=J=>{const L=J.slice(g,-1);return L.length?D(L.reduce((a,j)=>a+Math.max(0,etat.reg.max*60-j.total),0)/L.length):'–'},pb=J=>J.slice(g).filter(j=>j.alertes.some(a=>a.n=='mal')).length,gr=J=>`${J.filter(j=>j.nuit?.gratuit).length} sur ${J.filter(j=>j.nuit).length}`,d=j=>jolie(j.date,{weekday:'short',day:'numeric',month:'long'});
-  const L=[['Nombre de journées',A.length,B.length],['Arrivée finale',d(fi(A)),d(fi(B))],['Temps libre moyen par jour',lib(A),lib(B)],['Nuits gratuites',gr(A),gr(B)],['Journées avec un point à corriger',pb(A),pb(B)],['Nuitées à choisir',A.filter(j=>!j.nuit&&!j.fini).length,B.filter(j=>!j.nuit&&!j.fini).length]];
+  const m=avecReglages(reg,refaire),A=res.jours,B=simuler(m).jours,g=etat.gel.length,fi=J=>J.at(-1),lib=(J,r)=>{const L=J.slice(g,-1);return L.length?D(L.reduce((a,j)=>a+Math.max(0,r.max*60-j.total),0)/L.length):'–'},pb=J=>J.slice(g).filter(j=>j.alertes.some(a=>a.n=='mal')).length,gr=J=>`${J.filter(j=>j.nuit?.gratuit).length} sur ${J.filter(j=>j.nuit).length}`,d=j=>jolie(j.date,{weekday:'short',day:'numeric',month:'long'});
+  const L=[['Nombre de journées',A.length,B.length],['Arrivée finale',d(fi(A)),d(fi(B))],['Temps libre moyen par jour',lib(A,etat.reg),lib(B,reg)],['Nuits gratuites',gr(A),gr(B)],['Journées avec un point à corriger',pb(A),pb(B)],['Nuitées à choisir',A.filter(j=>!j.nuit&&!j.fini).length,B.filter(j=>!j.nuit&&!j.fini).length]];
   const nA=A.slice(g).filter(j=>j.nuit).map(j=>j.nuit),nB=B.slice(g).filter(j=>j.nuit).map(j=>j.nuit),cA=new Set(nA.map(n=>n.c)),cB=new Set(nB.map(n=>n.c)),moins=nA.filter(n=>!cB.has(n.c)),plus=nB.filter(n=>!cA.has(n.c)),nm=L=>L.map(n=>`${E(n.nom)}, ${E(n.ville)}`).join('</li><li>');
-  $('ap-r').innerHTML=`<table><thead><tr><th></th><th>Avant</th><th>Après</th></tr></thead><tbody>${L.map(([t,a,b])=>`<tr><td>${t}</td><td>${E(a)}</td><td>${String(a)!=String(b)?`<b>${E(b)}</b>`:E(b)}</td></tr>`).join('')}</tbody></table>${plus.length?`<p><b>Nouvelles nuitées</b></p><ul><li>${nm(plus)}</li></ul>`:''}${moins.length?`<p><b>Nuitées enlevées</b></p><ul><li>${nm(moins)}</li></ul>`:''}<p>${g?`${g>1?`Tes ${g} journées terminées ne changent pas.`:'Ta journée terminée ne change pas.'} `:''}Ton fichier .xls et tes pleins ne changent pas.</p>`;
+  $('ap-r').innerHTML=`<p>${E(diffReg(etat.reg,reg))}.</p><table><thead><tr><th></th><th>Avant</th><th>Après</th></tr></thead><tbody>${L.map(([t,a,b])=>`<tr><td>${t}</td><td>${E(a)}</td><td>${String(a)!=String(b)?`<b>${E(b)}</b>`:E(b)}</td></tr>`).join('')}</tbody></table>${plus.length?`<p><b>Nouvelles nuitées</b></p><ul><li>${nm(plus)}</li></ul>`:''}${moins.length?`<p><b>Nuitées enlevées</b></p><ul><li>${nm(moins)}</li></ul>`:''}<p>${g?`${g>1?`Tes ${g} journées terminées ne changent pas.`:'Ta journée terminée ne change pas.'} `:''}Ton fichier .xls et tes pleins ne changent pas.</p>`;
   prop=m;$('ap').showModal();$('ap').scrollTop=0}
-$('ap-ok').onclick=()=>{const m=prop;prop=null;$('ap').close();if(m)appliquerChangement(m,'Réglages changés.',null)};
+$('ap-ok').onclick=()=>{const m=prop;prop=null;if(m)bro=null;$('ap').close();if(m)appliquerChangement(m,'Réglages changés.',null)};
 $('ap-x').onclick=()=>$('ap').close();$('ap').addEventListener('close',()=>{prop=null;dessiner()});
-for(const k of ['debut','dep','max','voulu','vit','lente','tank','conso','detour'])$('r-'+k).onchange=e=>{let v=e.target.value;if(!v)return calc();if(k=='dep'){const[a,b]=v.split(':');v=+a*60+ +b}else if(k!='debut')v=k=='vit'?Math.min(110,Math.max(60,+v)):k=='lente'?Math.min(90,Math.max(30,+v)):k=='tank'?Math.min(140,Math.max(60,+v)):k=='conso'?Math.min(45,Math.max(10,+v)):k=='detour'?Math.min(50,Math.max(0,+v)):+v;
-  e.target.blur();if(v===etat.reg[k])return dessiner();
-  if(k=='tank'||k=='conso'||k=='detour'||!res.jours.length){const a={...etat.reg};etat.reg[k]=v;noter('reglage',diffReg(a,etat.reg));garder();calc();return}
-  apercu({...etat.reg,[k]:v},['max','voulu','vit','lente'].includes(k))};
+// Réglages : les changements attendent, puis un seul aperçu les montre tous.
+function changerReg(r){if(!res.jours.length){const a={...etat.reg};bro=null;if(diffReg(a,r)){etat.reg=r;noter('reglage',diffReg(a,r));garder()}calc();return}
+  bro=diffReg(etat.reg,r)?r:null;dessiner()}
+for(const k of ['debut','dep','max','voulu','vit','lente','tank','conso','detour','res'])$('r-'+k).onchange=e=>{let v=e.target.value;if(!v)return dessiner();if(k=='dep'){const[a,b]=v.split(':');v=+a*60+ +b}else if(k!='debut')v=k=='vit'?Math.min(110,Math.max(60,+v)):k=='lente'?Math.min(90,Math.max(30,+v)):k=='tank'?Math.min(140,Math.max(60,+v)):k=='conso'?Math.min(45,Math.max(10,+v)):k=='res'?Math.round(Math.min(50,Math.max(0,+v))):k=='detour'?Math.min(50,Math.max(0,+v)):+v;
+  e.target.blur();changerReg({...regV(),[k]:v})};
+$('r-rou').onchange=e=>changerReg({...regV(),rou:e.target.checked,res:e.target.checked?20:10});
+$('r-un').onchange=e=>changerReg(unJour(regV(),e.target.checked));
+$('rb-ok').onclick=()=>{if(bro)apercu(bro,['max','voulu','vit','lente','un'].some(k=>bro[k]!==etat.reg[k]))};
+$('rb-x').onclick=()=>{bro=null;dessiner()};
 $('raf').onclick=async()=>{const b=$('raf');b.disabled=true;b.textContent='Mise à jour…';
   if(dbdoc&&!ex)try{await file;const s=await Promise.race([dbdoc.get(),new Promise((_,x)=>setTimeout(x,6000))]);if(s.exists)appliquer(s.data())}catch{$('msg').textContent='Heures recalculées, mais les données de tes autres appareils ne répondent pas.'}
   maint=Date.now();const g=no;choisi=true;calc();no=Math.min(g,res.jours.length-1);b.disabled=false;b.textContent='Rafraîchir les temps';
   if(!suivre(res.jours[no]).actif)$('etat').textContent=`Temps recalculés à ${H(min0(maint))}. Cette journée n'est pas commencée : l'horaire prévu reste affiché.`};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&res?.jours.length&&!document.activeElement?.matches('input,select')){maint=Date.now();dessiner()}});
-$('rgd').onclick=()=>{const g={...REG};if(etat.gel.length)g.debut=etat.reg.debut;if(!res.jours.length){noter('reglage',diffReg(etat.reg,g));etat.reg=g;garder();calc()}else apercu(g,true)};
+$('rgd').onclick=()=>{const g={...REG};if(etat.gel.length)g.debut=etat.reg.debut;if(!res.jours.length){noter('reglage',diffReg(etat.reg,g));etat.reg=g;garder();calc()}else{bro=g;dessiner();apercu(g,true)}};
 $('raz').onclick=()=>{if(Object.keys(M().dur).length)noter('duree','Durées d’arrêt remises par défaut');M().dur={};garder();calc()};
 addEventListener('claude:export',e=>{try{e.detail.setRows('#bande',res.jours.map(j=>({Jour:j.no,Date:jolie(j.date),Départ:j.depart.nom,Arrêts:j.lignes.filter(l=>l.c).map(l=>`${l.c} ${l.nom} (${D(l.min)})`).join('; '),Nuitée:j.nuit?j.nuit.nom:'à choisir',Route:D(j.route),Total:D(j.total),Km:Math.round(j.km)})))}catch{}});
 (async()=>{
@@ -907,10 +1098,12 @@ addEventListener('claude:export',e=>{try{e.detail.setRows('#bande',res.jours.map
   try{rows=await(await fetch('arrets.json')).json()}catch{$('fic').textContent="La liste des arrêts n'a pas chargé. Recharger la page.";return}
   calc();
   fetch('prix.json').then(r=>r.json()).then(p=>{PX_=p;calc()}).catch(()=>{});
-  fetch('carte.json').then(r=>r.json()).then(g=>{G=g;carte()}).catch(()=>{$('msg').textContent="La carte n'a pas chargé. Recharger la page."});
+  fetch('carte.json').then(r=>r.json()).then(g=>{G66=g;carte()}).catch(()=>{$('msg').textContent="La carte n'a pas chargé. Recharger la page."});
   // Données reçues d'un autre appareil (version appli) : la page les reprend sans perdre ta place.
-  addEventListener('voyage:donnees',e=>{const d=e.detail;if(d.defauts){REG={...REG,...d.defauts.reg};adresse=d.defauts.adresse||adresse}if(d.etat){appliquer(d.etat);const g=no;avant=null;$('chg').hidden=true;try{localStorage.setItem('r66',JSON.stringify(etat))}catch{}calc();if(choisi)no=Math.min(g,Math.max(0,res.jours.length-1));if(res.jours.length)dessiner();if(onglet=='historique')historique()}});
+  addEventListener('voyage:donnees',e=>{const d=e.detail;if(d.defauts){REG={...REG,...d.defauts.reg};adresse=d.defauts.adresse||adresse}if(d.etat){appliquer(d.etat);const g=no;avant=null;$('chg').hidden=true;try{localStorage.setItem('r66',JSON.stringify(etat))}catch{}calc();if(choisi)no=Math.min(g,Math.max(0,res.jours.length-1));if(res.jours.length)dessiner();if(onglet=='historique')historique();completerB()}});
   try{const db=await self.claude?.use?.('db');if(!db)return;dbh=db;const d=db.doc('plan/etat');const s=await d.get();if(s.exists)appliquer(s.data());dbdoc=d;calc()}catch{}
+  if(!self.VOYAGE_APP)await self.REMPLACER?.();
+  completerB()
 })();
 }
 </script>
