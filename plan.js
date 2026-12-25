@@ -26,7 +26,7 @@ const RANG={passage:0,tour:1,prep:0,essence:2,vidange:3,resto:3,epicerie:4,nuit:
 const etat=v=>(String(v).match(/\b([A-Z]{2})\s*$/)||[])[1]||'';
 function lire(r,dur={}){ // ligne du fichier -> arrêt
   const[c,type,nom,ville,route,km,cout,det,roul,prop,url]=r,k=cat(c,r);
-  let min=k=='nuit'||AUTRE&&/^Arrivée/.test(nom)?0:r[12]!=null?r[12]:k=='essence'?20:k=='vidange'?30:k=='epicerie'?45:(MIN[c]??TYPE[type]??30);
+  let min=k=='nuit'||AUTRE&&/^Arrivée/.test(nom)?0:r[12]!=null?r[12]:k=='essence'?20:k=='vidange'?30:k=='epicerie'?45:/^B\d/.test(c)?50:(MIN[c]??TYPE[type]??30);
   const base=min;if(dur[c]!=null)min=+dur[c];
   return{c,type,nom:nom.replace(/^PLEIN : |^Partiel : /,''),plein:/^PLEIN/.test(nom)?'Plein complet':/^Partiel/.test(nom)?'Plein partiel':'',ville,route,dkm:r[13]||0,km:c[0]=='X'?+km:c[0]=='R'?(LENT[c]?.[0]??+km):uni(+km),cout,det,roul,prop,url,cat:k,min,base,
     seul:!!SEUL[c]||/Camion seul|Interdit/.test(roul)&&c!='R210',

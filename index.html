@@ -379,6 +379,8 @@ button:disabled{opacity:1;background:light-dark(#dfe8e8,#22393d);border-color:li
 .fil .t input,.li input,.li select,.un,.ajf input,.ajf select,.hf input,.hf select,#nvd .vx input,.opts select{border:1px solid var(--champ)}
 .un input{border:0!important}
 .fil .f{font-size:var(--t-txt)}
+/* Cases « Parti », « Fait », « Arrivé » : toujours l'une sous l'autre */
+.fil .f{width:92px;justify-content:flex-start}@media(max-width:520px){.fil .d .f{order:-1}}
 .fil .x,.fil .x:hover{border:0;min-height:40px;padding:0;color:var(--lien);font-size:var(--t-comp);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .liens{gap:0 18px}.liens a{color:var(--lien);font-size:var(--t-comp);font-weight:600;text-underline-offset:3px;text-decoration-thickness:1px;padding:5px 0}
 .cote section{background:var(--pan);border-radius:12px;padding:18px 20px;margin-bottom:16px}.al li:first-child{border-top:0;padding-top:0}.al li:last-child{border-bottom:0;padding-bottom:0}
@@ -903,16 +905,26 @@ let RB={f:'',l:[]};const estB=r=>/^B\d/.test(r[0]),nbB=()=>etat.extra.filter(est
 const sansB=e=>({...e,extra:(e.extra||[]).filter(r=>!estB(r)||(e.ajouts||[]).includes(r[0])||(e.ticks||[]).includes(r[0]))});
 const poserB=()=>{if(RB.f!=etat.file||!RB.l.length)return false;etat.extra=[...etat.extra.filter(r=>!estB(r)),...RB.l];return true};
 const lireB=wb=>{const w=wb.Sheets.Restaurants;if(!w)return[];const a=XLSX.utils.sheet_to_json(w,{header:1,raw:true,defval:''}),q=i=>x=>typeof x[i]=='number'?x[i]:String(x[i]??'');return a.filter(r=>estB([String(r[1]).trim()])&&Number.isFinite(+r[5])).map(r=>[String(r[1]).trim(),'',q(2)(r),q(3)(r),q(4)(r),+r[5],q(6)(r),q(7)(r),'','',String(r[10]??'')])};
-const garderB=t=>{RB={f:etat.file,t,l:etat.extra.filter(estB)};try{localStorage.setItem('restos',JSON.stringify(RB))}catch{}};
+// Page « Réglages » du fichier : réglages propres au voyage, posés une seule fois. Ensuite, ce sont ceux de la page qui comptent.
+const RGF={'voyage en une journee':'un','heure de depart':'dep','date de depart':'debut','vitesse sur la route':'vit','duree maximale par jour':'max','heures libres voulues':'voulu','avec roulotte':'rou','consommation':'conso','reservoir':'tank','reserve a garder':'res','detour maximum pour un plein':'detour'},RGB={dep:[0,1439],vit:[30,130],max:[8,12],voulu:[0,5],conso:[3,60],tank:[20,400],res:[0,50],detour:[0,50]};
+function lireRg(wb){const w=wb.Sheets['Réglages'];if(!w)return null;const o={};
+  for(const r of XLSX.utils.sheet_to_json(w,{header:1,raw:true,defval:''})){const k=RGF[sansAcc(String(r[0]).trim())],v=r[1],t=String(v).trim();if(!k||t==='')continue;
+    if(k=='un'||k=='rou'){if(/^(oui|non)$/i.test(t))o[k]=/^oui$/i.test(t);continue}
+    if(k=='debut'){const m=t.match(/^\d{4}-\d{2}-\d{2}$/);if(m)o[k]=t;continue}
+    let n;if(k=='dep'){const m=t.match(/^(\d{1,2})\s*[h:]\s*(\d{2})?$/i);n=m?+m[1]*60+ +(m[2]||0):NaN}else n=typeof v=='number'?v:parseFloat(t.replace(',','.'));
+    if(n>=RGB[k][0]&&n<=RGB[k][1])o[k]=n}
+  return Object.keys(o).length?o:null}
+const poserRg=(r,o)=>{const{un,...q}=o,b=unJour(r,false);return{...unJour({...b,...q},un??!!r.un),xls:o}};
+const garderB=t=>{RB={v:2,f:etat.file,t,l:etat.extra.filter(estB)};try{localStorage.setItem('restos',JSON.stringify(RB))}catch{}};
 async function completerB(){const f=etat.file;if(!f||!etat.autre)return;try{
   if(RB.f!=f){let c=null;try{c=JSON.parse(localStorage.getItem('restos'))}catch{}if(c?.f==f)RB=c}
   if(nbB()<RB.l.length&&poserB())calc();
   // Version appli : le fichier vient du dépôt (copie sur l'appareil). Version Claude : de copies.json.
-  let t,b;if(self.VOYAGES_DEPOT){const y=(await self.VOYAGES_DEPOT()).find(y=>y.ch.split('/').at(-1)==f);if(!y)return;b=await y.f();t=b.lastModified;if(RB.f==f&&RB.t==t&&etat.trace)return;b=new Uint8Array(await b.arrayBuffer())}
-  else{const y=(await(await fetch('copies.json')).json()).fichiers.find(y=>y.ch.split('/').at(-1)==f&&y.nb);if(!y||RB.f==f&&RB.t==y.t&&nbB()>=y.nb)return;t=y.t;b=Uint8Array.from(atob(y.b),c=>c.charCodeAt(0))}
+  let t,b;if(self.VOYAGES_DEPOT){const y=(await self.VOYAGES_DEPOT()).find(y=>y.ch.split('/').at(-1)==f);if(!y)return;b=await y.f();t=b.lastModified;if(RB.v==2&&RB.f==f&&RB.t==t&&etat.trace)return;b=new Uint8Array(await b.arrayBuffer())}
+  else{const y=(await(await fetch('copies.json')).json()).fichiers.find(y=>y.ch.split('/').at(-1)==f&&y.nb);if(!y||RB.v==2&&RB.f==f&&RB.t==y.t&&nbB()>=y.nb)return;t=y.t;b=Uint8Array.from(atob(y.b),c=>c.charCodeAt(0))}
   await biblio();const wb=XLSX.read(b,{type:'array'}),l=lireB(wb);if(etat.file!=f)return;
   if(!etat.trace){const q=tracer(wb);if(q)etat.trace=q.map(([x,y,k])=>({x,y,k}))}
-  etat.extra=[...etat.extra.filter(r=>!estB(r)),...l];garderB(t);calc()}catch{}}
+  etat.extra=[...etat.extra.filter(r=>!estB(r)),...l];garderB(t);const q=lireRg(wb);if(q&&!etat.reg.xls){etat.reg=poserRg(etat.reg,q);garder()}calc()}catch{}}
 function garder(){if(ex)return;const s=sansB(JSON.parse(JSON.stringify(etat)));try{localStorage.setItem('r66',JSON.stringify(s))}catch{}
   if(dbdoc)file=file.then(()=>dbdoc.set(s)).catch(()=>{$('msg').textContent="Enregistré sur cet appareil seulement : la sauvegarde partagée n'a pas répondu."})}
 // Le verrou s'arrête à la dernière journée dont « Arrivé » est vraiment coché.
@@ -943,7 +955,7 @@ async function charger(f){
     if(autre){const v=JSON.parse(JSON.stringify(etat));await archiver(v);const a=await archive(f.name);repris=!!a;appliquer({titre:'',autre:null,dernier:null,gel:[],hist:[],pleins:[],odo0:null,fait:{},ajouts:[],retires:[],perso:[],sleep:{},dur:{},reg:v.reg,...(a||{})});if(!a&&(v.ajouts.length||v.pleins.length||v.perso.length||Object.keys(v.fait).length))ancien=v}
     if(autreV&&(!autre||!repris)){const A=String(wb.Sheets[wb.SheetNames[0]]?.A2?.v??''),q=x=>+(A.match(x)?.[1]||'').replace(',','.'),c=q(/Consommation : ([\d,.]+) L\/100 km/),t=q(/Réservoir : ([\d,.]+) L/);if(c>=3&&c<=60)etat.reg={...etat.reg,conso:c};if(t>=20&&t<=400)etat.reg={...etat.reg,tank:t}}
     if(autre&&!repris)etat.reg=unJour(etat.reg,false);if(!repris||!autre&&autreV&&!etat.ajouts.length)etat.reg={...etat.reg,rou:autreV?/Avec roulotte/.test(String(wb.Sheets[wb.SheetNames[0]]?.A2?.v??'')):true},etat.reg.res=etat.reg.rou?20:10;bro=null;ex=false;choisi=false;no=0;avant=null;$('chg').hidden=true;etat.titre=titre;etat.autre=autreV;etat.trace=(autreV&&tracer(wb)||null)?.map(([x,y,k])=>({x,y,k}))||null;
-    etat.ticks=[...new Set(ticks)];etat.extra=extra;etat.file=f.name;garderB(f.lastModified);etat.at=new Date().toLocaleString('fr-CA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+    etat.ticks=[...new Set(ticks)];etat.extra=extra;etat.file=f.name;garderB(f.lastModified);if(autre&&!repris)delete etat.reg.xls;{const q=lireRg(wb);if(q&&!etat.reg.xls)etat.reg=poserRg(etat.reg,q)}etat.at=new Date().toLocaleString('fr-CA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
     noter('voyage',`Fichier lu : ${f.name}`,`${vus} endroits dans le fichier.`);garder();calc();$('msg').textContent=ticks.length?`Voyage ouvert : ${vus} arrêts dans le fichier, ${ticks.length} déjà ${ticks.length>1?'choisis':'choisi'}.`:res.jours.length?`Voyage ouvert : ${vus} endroits dans le fichier. Choisis tes arrêts dans l’onglet Ajouter.`:`Voyage ouvert : ${vus} endroits dans le fichier, aucun arrêt choisi. Utilise l’onglet Ajouter ou « Suggérer un trajet ».`;
     if(ancien&&(autreV||ancien.autre)){$('msg').textContent+=` Les ajouts et la progression de « ${titreDe(ancien)} » sont gardés à part.`;ancien=null}
     if(ancien){$('msg').textContent+=` C'est un autre fichier que « ${ancien.file} » : ses arrêts ajoutés et sa progression sont gardés à part.`;$('reprendre').hidden=false}
@@ -1090,7 +1102,7 @@ $('raf').onclick=async()=>{const b=$('raf');b.disabled=true;b.textContent='Mise 
   maint=Date.now();const g=no;choisi=true;calc();no=Math.min(g,res.jours.length-1);b.disabled=false;b.textContent='Rafraîchir les temps';
   if(!suivre(res.jours[no]).actif)$('etat').textContent=`Temps recalculés à ${H(min0(maint))}. Cette journée n'est pas commencée : l'horaire prévu reste affiché.`};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&res?.jours.length&&!document.activeElement?.matches('input,select')){maint=Date.now();dessiner()}});
-$('rgd').onclick=()=>{const g={...REG};if(etat.gel.length)g.debut=etat.reg.debut;if(!res.jours.length){noter('reglage',diffReg(etat.reg,g));etat.reg=g;garder();calc()}else{bro=g;dessiner();apercu(g,true)}};
+$('rgd').onclick=()=>{const g=etat.reg.xls?poserRg({...REG,un:false},etat.reg.xls):{...REG};if(etat.gel.length)g.debut=etat.reg.debut;if(!res.jours.length){noter('reglage',diffReg(etat.reg,g));etat.reg=g;garder();calc()}else{bro=g;dessiner();apercu(g,true)}};
 $('raz').onclick=()=>{if(Object.keys(M().dur).length)noter('duree','Durées d’arrêt remises par défaut');M().dur={};garder();calc()};
 addEventListener('claude:export',e=>{try{e.detail.setRows('#bande',res.jours.map(j=>({Jour:j.no,Date:jolie(j.date),Départ:j.depart.nom,Arrêts:j.lignes.filter(l=>l.c).map(l=>`${l.c} ${l.nom} (${D(l.min)})`).join('; '),Nuitée:j.nuit?j.nuit.nom:'à choisir',Route:D(j.route),Total:D(j.total),Km:Math.round(j.km)})))}catch{}});
 (async()=>{
