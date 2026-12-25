@@ -21,7 +21,7 @@
 const S=PageSuivi(document.getElementById('s')),[id,cle]=location.hash.slice(1).split('.'),qui=location.hostname.split('.')[0];
 if(!/^[0-9a-f]{20,64}$/.test(id||'')||!cle)return S.montrer(null,null);
 const deB=t=>Uint8Array.from(atob(t.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-let k=null,V=null,nv=0,vus=false,rate=0,cours=false,der=0;
+let minut=0,k=null,V=null,nv=0,vus=false,rate=0,cours=false,der=0;
 const lire1=async t=>{k??=await crypto.subtle.importKey('raw',deB(cle),'AES-GCM',false,['decrypt']);const b=deB(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},k,b.subarray(12))))};
 // L'API d'abord (toujours à jour, 60 lectures par heure par connexion), sinon les fichiers bruts (jusqu'à 5 min de retard)
 async function fichiers(){
@@ -31,7 +31,7 @@ async function fichiers(){
   try{return{p:await g('position'),v:await g('voyage')}}catch(x){if(x?.fini)return null;throw x}}
 async function tour(){if(cours)return;cours=true;der=Date.now();
   try{const f=await fichiers();if(!f){rate=0;vus=true;V=null;S.montrer(null,null);return}
-    const{nv:n,...p}=await lire1(f.p);if(!V||n!=nv){V=await lire1(f.v);nv=n}vus=true;rate=0;S.montrer(V,p.phase?p:null)}
+    const{nv:n,...p}=await lire1(f.p);if(!V||n!=nv){V=await lire1(f.v);nv=n}vus=true;rate=0;S.montrer(V,p.phase?p:null);clearTimeout(minut);if(p.essai)minut=setTimeout(()=>{if(!document.hidden)tour()},2e4)}
   catch(x){if(!vus&&++rate>1)S.erreur(x?.name=='OperationError'?'Ce lien est incomplet ou abîmé. Demande qu’on te le renvoie.':'Le suivi ne répond pas. Vérifie ta connexion Internet : la page réessaie toute seule.')}
   finally{cours=false;if(!vus&&rate==1)setTimeout(tour,1500)}}
 tour();setInterval(()=>{if(!document.hidden)tour()},9e4);

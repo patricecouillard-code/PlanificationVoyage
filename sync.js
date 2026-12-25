@@ -67,7 +67,7 @@ async function gh(c,u,o={}){let r;try{r=await fetch('https://api.github.com/repo
   if(r.status==401||r.status==403)throw Error('GitHub refuse le jeton. Il est peut-être expiré, ou il n’a pas accès au dépôt de données.');return r}
 // Partage du trajet : gists du même compte. Le jeton a besoin de la permission de compte « Gists : Read and write ».
 g.GIST=async(m,id,corps)=>{const c=cfg();if(!c.jeton)throw Error('GitHub n’est pas relié à cet appareil : voir Réglages.');let r;
-  try{r=await fetch('https://api.github.com/gists'+(id?'/'+id:''),{method:m,cache:'no-store',headers:{Authorization:'Bearer '+c.jeton,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},...(corps?{body:txt(corps)}:{})})}catch{throw Error('Pas de connexion Internet.')}
+  try{r=await fetch('https://api.github.com/gists'+(id?'/'+id:''),{method:m,cache:'no-store',keepalive:document.hidden,headers:{Authorization:'Bearer '+c.jeton,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},...(corps?{body:txt(corps)}:{})})}catch{throw Error('Pas de connexion Internet.')}
   if(m=='DELETE'&&(r.ok||r.status==404))return null;
   if(r.status==401)throw Error('GitHub refuse le jeton. Il est peut-être expiré.');
   if(r.status==403||r.status==404&&!id)throw Error('Il manque la permission « Gists » à ton jeton GitHub.');

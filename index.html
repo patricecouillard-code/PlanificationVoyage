@@ -71,7 +71,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <p><span class="ti" id="ent"><b id="entete">Planification de Voyage</b><button type="button" class="ib" id="ent-i" hidden>i</button></span><span id="fic">Chargement…</span></p>
       <span class="barre"><button type="button" id="xlsl">Sélectionner un voyage</button><input id="xls" type="file" accept=".xls,.xlsx" aria-label="Fichier de voyage" hidden><input id="dos" type="file" webkitdirectory multiple aria-label="Dossier des voyages" hidden><button type="button" id="nv">Créer un nouveau voyage</button></span>
     </div>
-    <p id="msg" role="status" class="sous"></p><button type="button" id="par-x" style="margin-top:8px" hidden>Arrêter le partage du trajet</button><div id="fin" hidden style="margin-top:12px"><p id="fin-t" role="status" style="margin-bottom:8px;max-width:70ch"></p><button type="button" id="fin-b">Terminer ce voyage</button></div><button type="button" id="reprendre" hidden>Reprendre mes ajouts et ma progression</button>
+    <p id="msg" role="status" class="sous"></p><div id="es-b" role="status" hidden><p><b>Mode essai</b> : ta position est simulée et le vrai GPS est ignoré.</p><button type="button" id="es-x">Quitter l’essai</button></div><button type="button" id="par-x" style="margin-top:8px" hidden>Arrêter le partage du trajet</button><div id="fin" hidden style="margin-top:12px"><p id="fin-t" role="status" style="margin-bottom:8px;max-width:70ch"></p><button type="button" id="fin-b">Terminer ce voyage</button></div><button type="button" id="reprendre" hidden>Reprendre mes ajouts et ma progression</button>
     <div id="vide" class="vide" hidden>
       <div id="v-fini" hidden><h2 id="v-nom"></h2><p>Il est gardé avec ta progression, tes pleins et son historique. Si tu as coché le dernier « Arrivé » par erreur, reviens au voyage et décoche-le.</p><button type="button" id="v-ret">Revenir à ce voyage</button></div>
       <div id="v-coche"><h1>Aucun arrêt choisi pour l'instant</h1>
@@ -86,7 +86,7 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
       <p id="etat" role="status"></p>
       <p id="sys" role="status" style="font-size:15px;margin:0 0 4px"></p><p id="sye" role="alert" style="font-weight:700;margin:0 0 10px"></p>
       <div class="direct"><button type="button" id="maj" hidden>Installer la nouvelle version</button><button type="button" id="syb">Synchroniser</button><button type="button" id="raf">Rafraîchir les temps</button><button type="button" class="sug-b" data-sug>Suggérer un trajet</button><button type="button" id="par" hidden>Partager mon trajet</button></div>
-      <div id="gs" hidden><label for="gs-k">Essai dans Claude : glisse pour simuler ta position sur le trajet<input type="range" id="gs-k" min="0" max="100" step="1" value="0"></label></div>
+      <div id="gs" hidden><label for="gs-k">Essai : glisse pour simuler ta position sur le trajet<input type="range" id="gs-k" min="0" max="100" step="1" value="0"></label></div>
       <div id="gp" role="status" hidden></div>
       <div class="prog" id="prog"></div>
       <details class="rep"><summary>Voir la répartition du temps</summary><div class="chif" id="chif"></div><div class="jauge" id="jauge"></div><div class="cle" id="cle"></div></details>
@@ -235,9 +235,10 @@ button:hover:not(:disabled),.btn:hover{background:#0a5e63}
     </section>
     <section class="rc"><h3>Suivi en route</h3>
       <label class="li cu" for="g-auto"><span>Suivre ma position en route<small>De « Parti » à « Arrivé », sur cet appareil seulement</small></span><input type="checkbox" id="g-auto" checked></label>
+      <label class="li cu" for="g-es" id="g-esl" hidden><span>Mode essai<small>Un curseur remplace le GPS, sur cet appareil. En quittant, tes cases reviennent comme avant</small></span><input type="checkbox" id="g-es"></label>
       <p id="g-non" hidden>Pas offert pour ce voyage : son fichier n’a pas de tracé précis.</p>
     </section>
-    <section class="rc large"><h3>Version de l’appli</h3><p><b>25 décembre 2026, 16 h 48</b></p><p>L’appli se met à jour toute seule quand tu l’ouvres avec Internet.</p></section>
+    <section class="rc large"><h3>Version de l’appli</h3><p><b>25 décembre 2026, 17 h 42</b></p><p>L’appli se met à jour toute seule quand tu l’ouvres avec Internet.</p></section>
     <section class="rc large" id="p-sync"><h3>Mes voyages</h3><div id="sy-v"></div></section>
     <section class="rc large"><h3>Synchronisation avec GitHub</h3>
       <p>Tes données restent sur cet appareil et sont copiées dans ton dépôt privé. À faire une fois par appareil.</p>
@@ -423,6 +424,7 @@ button:disabled{opacity:1;background:light-dark(#dfe8e8,#22393d);border-color:li
 #ptd .bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}#ptd .ct .bt{margin:0}#ptd .ch{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}#ptd .ch label{font-size:15px;font-weight:600}#ptd .ch input{display:block;width:100%;margin-top:4px;border:1px solid var(--champ)}
 #ptd .ms{background:var(--pan);border-radius:10px;padding:12px 16px;margin-top:8px;color:var(--ink);overflow-wrap:anywhere}#ptd button:disabled{opacity:.5;cursor:default}@media(max-width:520px){#ptd{padding:18px 16px}#ptd .ch{grid-template-columns:1fr}}
 /* Suivi GPS */
+#es-b{background:#ffc933;color:#2a1d00;border-radius:10px;padding:10px 16px;margin-top:12px;max-width:720px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}#es-b[hidden]{display:none}#es-b p{color:#2a1d00;font-size:16px;flex:1 1 260px}
 #gp{background:#07484c;border-radius:10px;padding:14px 18px;margin:14px 0 4px;max-width:720px}#gp p{margin:0 0 6px;font-size:16px}#gp p:last-child{margin:0}#gp .gm{font-size:14px;opacity:.85}#gp .ga{color:#ffd54a;font-weight:700}
 #gs{margin-top:14px;max-width:720px;font-size:15px}#gs input{display:block;width:100%;min-height:44px;padding:0;margin:0;border:0;background:none;accent-color:#f2b632}#gp button{margin-top:6px}
 /* Choix des postes d'essence */
@@ -544,7 +546,7 @@ function dessiner(){
   for(const k of ['debut','max','voulu','vit','lente','tank','conso','detour','res'])if(document.activeElement!=$('r-'+k))$('r-'+k).value=regV()[k];
   libelle(regV().voulu);$('r-un').checked=!!regV().un;$('r-rou').checked=regV().rou!==false;{const r=regV();$('r-resd').textContent=`${Math.round(r.tank*r.res/100)} L, environ ${Math.round(r.tank*r.res/r.conso)} km`}$('r-max').disabled=$('r-voulu').disabled=!!regV().un;$('r-bar').hidden=!bro||!ok;$('rb-t').textContent=bro?(n=>`${n} ${n>1?'réglages changés, pas encore appliqués':'réglage changé, pas encore appliqué'}.`)(Object.keys(LR).filter(k=>bro[k]!==etat.reg[k]).length):'';$('rgd').disabled=Object.keys(REG).every(k=>regV()[k]===REG[k]||k=='debut'&&etat.gel.length);
   $('r-dep').value=`${String(Math.floor(regV().dep/60)).padStart(2,'0')}:${String(regV().dep%60).padStart(2,'0')}`;
-  if(!ok){montrer();voirGps();voirPar();return}
+  if(!ok){montrer();voirGps();voirPar();voirEs();return}
   const j=J[no],vers=j.nuit?j.nuit.ville:j.pres;
   const auj0=new Date().toDateString();
   $('bande').innerHTML=J.map((x,i)=>{const fi=!!F()[cleFin(x)],au=x.date.toDateString()==auj0,pb=!fi&&x.alertes.some(a=>a.n=='mal');return`<li><button type="button" data-j="${i}" class="${fi?'fini':au?'auj':''}${pb?' pb':''}"${pb?' aria-describedby="bulle"':''} aria-current="${i==no}" aria-label="Jour ${x.no}, ${E(jolie(x.date,{day:'numeric',month:'long'}))}, ${E(x.nuit?x.nuit.ville:x.pres)}, ${D(x.total)}${fi?', terminé':''}${au?', aujourd’hui':''}${pb?', point à corriger':''}">${fi?'✓ ':''}${x.no}<small>${E(jolie(x.date,{day:'numeric',month:'short'}))}</small></button></li>`}).join('');
@@ -587,7 +589,7 @@ function dessiner(){
   const ord={mal:0,att:1,info:2,bon:3};al.sort((a,b)=>ord[a.n]-ord[b.n]);
   $('al').innerHTML=al.map(a=>`<li class="${a.n}"><b>${NIV[a.n]}</b>${E(a.x)}</li>`).join('')||'<li>Rien à signaler.</li>';
   $('tjt').textContent=`${J.length} ${J.length>1?'journées':'journée'}, ${KM(J.reduce((a,x)=>a+x.km,0))} en tout${J.some(x=>x.alertes.some(a=>a.n=='mal'))?'. « ! » : un point à corriger, passe la souris ou touche la case pour le voir.':''}`;
-  noteDetour();journal();candidats();montrer();voirGps();voirPar();diffuser(true);$('g-non').hidden=!!etat.trace;$('g-auto').disabled=!etat.trace;
+  noteDetour();journal();candidats();montrer();voirGps();voirPar();diffuser(true);$('g-non').hidden=!!etat.trace;$('g-auto').disabled=!etat.trace;voirEs();
 }
 // ---- Ravitaillement et ajout d'arrêts ----
 const $CA=v=>v.toLocaleString('fr-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0}),PL=v=>v.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $/L';
@@ -1165,22 +1167,24 @@ function paquet(){const J=res.jours,f=F(),e=enRoute(),der=J.findLastIndex(j=>f[c
   if(e<0)P=der<0?{phase:'avant',j:0,k:0,t:Date.now()}:der==J.length-1&&auBout()?{phase:'fin',j:der,k:V.km,t:Date.now(),...lieu}:{phase:'nuit',j:der,k:J[der].kmFin,t:Date.now(),lieu:J[der].nuit?.nom||(J[der].pres?'Près de '+J[der].pres:''),...lieu};
   else if(GP&&GP.ok!=null){const t0=min0(GP.t),x=etape(GP.ok,t0),h=m=>GP.t+(m-t0)*6e4;P={phase:'route',j:J.indexOf(x.jj),k:GP.ok,t:GP.t,lon:GP.lon,lat:GP.lat,ville:x.ville,ici:x.ici?.nom||'',hors:GP.d>HORS?GP.d:0,proch:x.v?{nom:x.v.nom,km:x.v.km-GP.ok,h:h(x.eta(x.v.km))}:null,fin:x.reste>1?{nom:x.fin,km:x.reste,h:h(x.eta(x.jj.kmFin))}:null}}
   else if(parP?.phase!='route')P={phase:'route',j:e,k:J[e].kmDebut,t:Date.now()}; // parti, mais pas encore de signal GPS
-  return{V,P}}
-function diffuser(vite){if(!partageOn()||!etat.trace||!res?.jours.length)return;if(APPLI&&!vite&&parP?.lon!=null&&Date.now()-parT<15e3)return;parT=Date.now();
+  if(P&&APPLI&&essai)P.essai=1;return{V,P}}
+function diffuser(vite){if(!partageOn()||!etat.trace||!res?.jours.length)return;if(APPLI&&!vite&&!essai&&parP?.lon!=null&&Date.now()-parT<15e3)return;parT=Date.now();
   const{V,P}=paquet(),sv=JSON.stringify(V);
   const memeP=P&&parP&&P.phase!='route'&&parP.phase==P.phase&&parP.j==P.j; // à l'arrêt : l'heure de la dernière nouvelle ne bouge pas
   const neufV=sv!=parV,urgent=neufV||P&&(P.phase!=parP?.phase||P.lon!=null&&parP?.lon==null);
   parA={V:neufV?V:parA?.V||null,P:P&&!memeP?P:parA?.P||null};parV=sv;if(P&&!memeP)parP=P;
   if(!parA.V&&!parA.P)return;if(APPLI&&urgent&&parH){clearTimeout(parH);parH=null}
-  if(!parH)parH=setTimeout(envoyerPar,!APPLI?700:urgent?3e3:12e4)}
+  if(!parH)parH=setTimeout(envoyerPar,!APPLI?700:urgent?3e3:essai?4e3:12e4)}
 // Vrai si tout est parti. Un échec s'affiche sous le titre, et le prochain envoi reprend tout.
 function envoyerPar(){clearTimeout(parH);parH=null;const a=parA,g=parG;parA=null;if(!a||!g)return parF;
   return parF=parF.then(async()=>{if(parG!==g)return false;await transmettre(a);if(parE){parE=false;$('msg').textContent=''}return true}).catch(x=>{parV='';parE=true;$('msg').textContent='Ta position n’a pas pu être partagée. '+(x?.message&&APPLI?x.message:'Nouvel essai au prochain changement.');return false})}
 async function commencerPar(){if(parG&&(parG.eff||parG.f!=etat.file))try{await arreterPar()}catch{$('msg').textContent='L’ancien partage n’a pas pu être effacé. Vérifie ta connexion, puis réessaie.';return false}
-  if(!partageOn())garderPar({f:etat.file,...(APPLI?{cle:b64u(crypto.getRandomValues(new Uint8Array(16)))}:{})});parV='';diffuser(true);const e=envoyerPar();voirPar();voirGps();return Promise.race([e,new Promise(r=>setTimeout(()=>r(false),15e3))])}
+  if(!partageOn())garderPar({f:etat.file,...(essai?{essai:1}:{}),...(APPLI?{cle:b64u(crypto.getRandomValues(new Uint8Array(16)))}:{})});parV='';diffuser(true);const e=envoyerPar();voirPar();voirGps();return Promise.race([e,new Promise(r=>setTimeout(()=>r(false),15e3))])}
 async function arreterPar(){clearTimeout(parH);parH=null;parA=null;const g=parG;if(!g)return;g.eff=1;garderPar(g);await parF;
   if(APPLI){if(g.id)await self.GIST('DELETE',g.id)}else{await dbh.doc('partage/voyage').delete();await dbh.doc('partage/position').delete()}garderPar(null)}
 // Effacement manqué faute d'Internet, ou voyage terminé depuis 12 h : on efface à la prochaine ouverture
+// On quitte l'appli : ce qui attendait part tout de suite
+document.addEventListener('visibilitychange',()=>{if(APPLI&&document.hidden&&parH)envoyerPar()});
 const nettoyerPar=()=>{if(parG&&peutPar()&&(parG.eff||parG.p?.phase=='fin'&&Date.now()-parG.p.t>432e5))arreterPar().then(voirPar,()=>{})};addEventListener('online',nettoyerPar);
 // Essai : le même écran que la personne qui a le lien, mis à jour en direct par la base de données de la page
 let vueS=null,vueU=[];
@@ -1236,6 +1240,9 @@ $('pt-c').onclick=async e=>{const b=e.target.closest('[data-ct]');if(!b)return;c
 // ---- Suivi GPS : la position reste en mémoire, jamais enregistrée ni envoyée ----
 let gAuto=true,gRef='',gJour=null;try{gAuto=localStorage.getItem('pv-suivi')!='non'}catch{} // réglage propre à chaque appareil
 let gOn=false,GP=null,gId=null,gEr='',gEcran=null,gFich='',gMin=null;
+// Mode essai de l'appli : {f: fichier, fait, gel, k: curseur}. Garde les cases d'avant l'essai, remises en quittant.
+let essai=null;try{essai=self.VOYAGE_APP&&JSON.parse(localStorage.getItem('pv-essai'))||null}catch{}
+const garderEs=()=>{try{essai?localStorage.setItem('pv-essai',JSON.stringify(essai)):localStorage.removeItem('pv-essai')}catch{}},simu=()=>SIMU||!!essai; // simu : position donnée par le curseur
 const SIMU=!self.VOYAGE_APP,HORS=2; // km du tracé au-delà desquels on n'est plus sur le trajet
 function surTrace(lon,lat){let b={d:1e9,k:0};const T=etat.trace,cx=Math.cos(lat*Math.PI/180)*111.32,cy=111.19;
   for(let i=1;i<T.length;i++){const A=T[i-1],B=T[i],ax=(A.x-lon)*cx,ay=(A.y-lat)*cy,dx=(B.x-A.x)*cx,dy=(B.y-A.y)*cy,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0,d=Math.hypot(ax+t*dx,ay+t*dy);if(d<b.d)b={d,k:A.k+t*(B.k-A.k)}}return b}
@@ -1256,10 +1263,10 @@ function voirGps(){const e=etat.trace&&gAuto?enRoute():-1,J=e<0?null:res.jours[e
   if(gRef&&gRef!=cle){gRef='';gEr=''}
   if(gOn&&(!J||gFich!=etat.file))return arreterGps();
   if(J&&!gOn&&!gRef)return demarrerGps(J,cle);
-  if(gOn&&SIMU&&gJour!=cle){gJour=cle;$('gs-k').value=Math.round(J.kmDebut);return simuler_()}
-  gJour=cle;$('gs').hidden=!gOn||!SIMU;const p=$('gp');p.hidden=!gOn&&!gEr;if(p.hidden)return;
+  if(gOn&&simu()&&gJour!=cle){gJour=cle;$('gs-k').value=Math.round(J.kmDebut);return simuler_()}
+  gJour=cle;$('gs').hidden=!gOn||!simu();const p=$('gp');p.hidden=!gOn&&!gEr;if(p.hidden)return;
   const h=[],al=t=>h.push(`<p class="ga">${E(t)}</p>`);if(gEr)al(gEr);if(gRef)h.push('<button type="button" id="g-re">Réessayer</button>');if(!GP){if(!gEr)h.push('<p>Recherche de ta position…</p>');p.innerHTML=h.join('');return}
-  const vieux=Date.now()-GP.t>9e4,k=GP.ok,t0=min0(GP.t);
+  const vieux=!simu()&&Date.now()-GP.t>9e4,k=GP.ok,t0=min0(GP.t);
   if(vieux&&!gEr)al(`Signal GPS perdu. Dernière position à ${H(t0)}.`);
   if(GP.d>HORS)al(`Tu es à ${KM(GP.d)} du trajet.${k==null?' Le suivi commencera quand tu y seras.':' La progression reprendra quand tu y reviendras.'}`);
   if(k!=null){const{ville,ici,v,eta,fin,reste,jj}=etape(k,t0);
@@ -1267,18 +1274,27 @@ function voirGps(){const e=etat.trace&&gAuto?enRoute():-1,J=e<0?null:res.jours[e
     if(ici)h.push(`<p>Tu es à ton arrêt : <b>${E(ici.nom)}</b></p>`);
     if(v)h.push(`<p>Prochain arrêt : <b>${E(v.nom)}</b>, dans ${KM(v.km-k)}, vers ${H(eta(v.km))}</p>`);
     h.push(reste<=1?`<p>Tu es arrivé : <b>${E(fin)}</b></p>`:`<p>Arrivée : <b>${E(fin)}</b>, dans ${KM(reste)}, vers ${H(eta(jj.kmFin))}</p>`)}
-  if(!vieux)h.push(`<p class="gm">${SIMU?'Position simulée':`Position reçue à ${H(t0)}, précise à environ ${Math.max(1,Math.round(GP.prec))} m`}. ${partageOn()?'Elle est envoyée aux personnes qui ont le lien':'Elle reste sur cet appareil'}.</p>`);
+  if(!vieux)h.push(`<p class="gm">${simu()?'Position simulée':`Position reçue à ${H(t0)}, précise à environ ${Math.max(1,Math.round(GP.prec))} m`}. ${partageOn()?'Elle est envoyée aux personnes qui ont le lien':'Elle reste sur cet appareil'}.</p>`);
   p.innerHTML=h.join('')}
-const eveiller=async()=>{if(SIMU||!gOn||document.hidden)return;try{gEcran=await navigator.wakeLock.request('screen')}catch{}};
+const eveiller=async()=>{if(simu()||!gOn||document.hidden)return;try{gEcran=await navigator.wakeLock.request('screen')}catch{}};
 function arreterGps(er=''){gOn=false;GP=null;gEr=er;if(gId!=null)navigator.geolocation.clearWatch(gId);gId=null;clearInterval(gMin);gEcran?.release?.().catch(()=>{});gEcran=null;if(res?.jours.length)progres();voirGps();if(onglet=='carte'&&G&&$('monde'))redessin()}
 function simuler_(){const k=+$('gs-k').value,T=etat.trace;let i=1;while(i<T.length-1&&T[i].k<k)i++;const A=T[i-1],B=T[i],f=Math.max(0,Math.min(1,(k-A.k)/((B.k-A.k)||1)));recu(A.x+f*(B.x-A.x),A.y+f*(B.y-A.y),10,Date.now())}
-$('gs-k').oninput=simuler_;
-function demarrerGps(J,cle){gOn=true;GP=null;gEr='';gFich=etat.file;gJour=cle;clearInterval(gMin);gMin=setInterval(()=>{if(!SIMU)voirGps()},15e3);
-  if(SIMU){$('gs-k').max=Math.round(etat.trace.at(-1).k);$('gs-k').value=Math.round(J.kmDebut);voirGps();return simuler_()}
+$('gs-k').oninput=()=>{if(essai){essai.k=+$('gs-k').value;garderEs()}simuler_()};
+function demarrerGps(J,cle){gOn=true;GP=null;gEr='';gFich=etat.file;gJour=cle;clearInterval(gMin);gMin=setInterval(()=>{if(!simu())voirGps()},15e3);
+  if(simu()){$('gs-k').max=Math.round(etat.trace.at(-1).k);$('gs-k').value=essai?.k!=null&&essai.k>=J.kmDebut&&essai.k<=J.kmFin?essai.k:Math.round(J.kmDebut);voirGps();return simuler_()}
   const refus=t=>{gRef=cle;arreterGps(t)}; // pas de nouvel essai avant « Réessayer » ou un autre « Parti »
   if(!navigator.geolocation)return refus('Cet appareil ne donne pas sa position.');voirGps();eveiller();
   gId=navigator.geolocation.watchPosition(p=>recu(p.coords.longitude,p.coords.latitude,p.coords.accuracy,p.timestamp),e=>{if(e.code==1)return refus('Localisation refusée. Permets la localisation à Voyage dans les réglages de ton appareil, puis réessaie.');gEr=e.code==2?'Position introuvable. Vérifie que la localisation est allumée.':GP?'':'Pas encore de signal GPS. Va dehors ou près d’une fenêtre.';voirGps()},{enableHighAccuracy:true,maximumAge:5e3,timeout:3e4})}
 $('gp').onclick=e=>{if(e.target.id=='g-re'){gRef='';gEr='';voirGps()}};
+function voirEs(){$('es-b').hidden=!essai;$('g-esl').hidden=SIMU;$('g-es').checked=!!essai;$('g-es').disabled=!essai&&!etat.trace}
+$('g-es').onchange=e=>{if(!e.target.checked)return quitterEs();if(!gAuto){gAuto=true;$('g-auto').checked=true;try{localStorage.setItem('pv-suivi','oui')}catch{}}
+  essai={f:etat.file,fait:{...etat.fait},gel:JSON.parse(JSON.stringify(etat.gel)),k:null};garderEs();if(gOn)arreterGps();voirEs();voirGps();ouvrir('route');$('msg').textContent=gOn?'L’essai est commencé. Glisse le curseur pour avancer.':'L’essai est commencé. Coche « Parti » : le curseur va apparaître.';scrollTo({top:0})};
+async function quitterEs(){const x=essai;if(!x)return;$('es-x').disabled=true;let note='';
+  if(parG?.essai)try{await arreterPar()}catch{note=' Le lien d’essai sera effacé dès que tu auras Internet.'}
+  if(!etat.file&&etat.dernier?.file==x.f){const a=await archive(x.f);if(a){appliquer(a);choisi=false;no=0}} // l'essai est allé jusqu'à l'arrivée
+  essai=null;garderEs();gOn&&arreterGps();const m=etat.file==x.f;if(m){etat.fait=x.fait;etat.gel=x.gel;choisi=false;garder()}
+  calc();voirPar();voirEs();$('es-x').disabled=false;$('msg').textContent=(m?'L’essai est terminé. Tes cases sont revenues comme avant.':'L’essai est terminé. Un autre voyage est ouvert : vérifie les cases du voyage essayé.')+note}
+$('es-x').onclick=quitterEs;
 $('g-auto').onchange=e=>{gAuto=e.target.checked;gRef='';gEr='';try{localStorage.setItem('pv-suivi',gAuto?'oui':'non')}catch{}voirGps()};$('g-auto').checked=gAuto;
 document.addEventListener('visibilitychange',eveiller);
 $('raf').onclick=async()=>{const b=$('raf');b.disabled=true;b.textContent='Mise à jour…';
