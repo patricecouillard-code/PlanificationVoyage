@@ -73,6 +73,10 @@ g.GIST=async(m,id,corps)=>{const c=cfg();if(!c.jeton)throw Error('GitHub n’est
   if(r.status==403||r.status==404&&!id)throw Error('Il manque la permission « Gists » à ton jeton GitHub.');
   if(r.status==404)throw Error('Ce partage n’existe plus. Arrête-le, puis recommence.');
   if(!r.ok)throw Error('GitHub a répondu '+r.status+'.');return r.json()};
+// Robot de création de voyage : une demande déposée ici fait partir le travail dans GitHub (.github/workflows/creer-voyage.yml)
+g.ROBOT={pret:()=>!!(cfg().jeton&&cfg().depot),
+  demander:async(id,d)=>{const r=await gh(cfg(),'/contents/demandes/'+id+'.json',{method:'PUT',body:txt({message:'Nouveau voyage demandé',content:b64(JSON.stringify(d))})});if(!r.ok&&r.status!=422)throw Error('La demande n’est pas partie : GitHub a répondu '+r.status+'. Réessaie.')},
+  etat:async id=>{const r=await gh(cfg(),'/contents/robot/etats/'+id+'.json');if(r.status==404)return null;if(!r.ok)throw Error('GitHub a répondu '+r.status);return JSON.parse(de64((await r.json()).content))}};
 async function lire(c){const r=await gh(c,'/contents/'+FICHIER);if(r.status==404)return null;if(!r.ok)throw Error('GitHub a répondu '+r.status+'. Réessaie plus tard.');
   const j=await r.json();let t=j.content;if(!t&&j.size){const q=await gh(c,'/git/blobs/'+j.sha);if(!q.ok)throw Error('Le fichier de données n’a pas pu être lu.');t=(await q.json()).content}
   let d;try{d=JSON.parse(de64(t||''))}catch{}if(!valide(d))throw Error('Le fichier de données sur GitHub est illisible. Je n’y touche pas, pour ne rien effacer.');return{sha:j.sha,d}}
